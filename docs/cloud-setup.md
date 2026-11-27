@@ -58,7 +58,7 @@ If several sites share this Supabase project, add their app ids to the `check (a
 ## 2. Create a GitHub OAuth app
 
 1. GitHub → **Settings → Developer settings → OAuth Apps → New OAuth App**.
-2. **Application name:** e.g. "Java Academy". **Homepage URL:** your site URL, e.g. `https://java-academy.example.com` (use your real site URL).
+2. **Application name:** e.g. "Java Academy". **Homepage URL:** your site URL, e.g. `https://alexkolov.github.io/java-academy` (use your real site URL).
 3. **Authorization callback URL:** `https://<project-ref>.supabase.co/auth/v1/callback` – Supabase shows the exact address under **Authentication → Sign In / Providers → GitHub**.
 4. After creating the app, click **Generate a new client secret**.
 
@@ -71,9 +71,9 @@ If several sites share this Supabase project, add their app ids to the `check (a
 
 Supabase → **Authentication → URL Configuration** (use your real site URL instead of the placeholder):
 
-- **Site URL:** `https://java-academy.example.com`
+- **Site URL:** `https://alexkolov.github.io/java-academy/`
 - **Redirect URLs:**
-  - `https://java-academy.example.com/**`
+  - `https://alexkolov.github.io/java-academy/**`
   - the URLs of any other sites that share this project
   - for local testing: `http://localhost:4200/**` (plus any other local ports you use)
 

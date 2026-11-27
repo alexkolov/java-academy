@@ -116,17 +116,26 @@ must pass all of them.
 
 ## Deployment
 
-The site is static (`dist/java-academy/browser`) and can be served by any web server or static host
-(a `netlify.toml` is included). Two things to set up:
+The site is static and is published to **GitHub Pages** at https://alexkolov.github.io/java-academy/ by the
+`deploy` job in `.github/workflows/ci.yml` – after every push to `master` whose tests and example checks pass.
 
-1. **Code runner** – deploy `runner/` (see [runner/README.md](runner/README.md)) and route `/api/runner/*` on the
-   site's domain to it (reverse proxy, or the commented redirect in `netlify.toml`). Alternatively set an absolute
-   `SITE.runner.url` in `src/app/core/site.ts` and allow the site's origin in the runner (`ALLOWED_ORIGINS`).
-2. **Site facts** in `src/app/core/site.ts` – public URL, repository URL (enables "Report a mistake" links) and the
-   operator details for the imprint and privacy policy. Review `src/app/pages/legal/privacy-page.html` before
-   publishing.
+- **One-time setup:** repository *Settings → Pages → Build and deployment → Source: GitHub Actions*.
+- **Subfolder:** the site lives under `/<repo>/`, so the job builds with `--base-href /java-academy/`. With a custom
+  domain, add it under *Settings → Pages*, set the repository variable `BASE_HREF` to `/` and update `SITE.url`.
+- **Not-found pages:** the job copies `index.csr.html` to `404.html`; Pages serves it for unknown paths and the app
+  shows its own not-found page.
+- **Try a subfolder build locally:** `npm run build -- --base-href /java-academy/` (in Git Bash prefix
+  `MSYS_NO_PATHCONV=1`), copy `dist/java-academy/browser` into a folder `java-academy/` and serve its parent.
 
-Search engines are blocked by `noindex` (meta tag in `src/index.html`, `X-Robots-Tag` in `netlify.toml`).
+The **code runner** is a separate service (Pages can only host static files): deploy `runner/` on a server with Docker
+(see [runner/README.md](runner/README.md)), then put its public HTTPS address into `SITE.runner.url` in
+`src/app/core/site.ts`. Pages cannot proxy, so the site calls the runner cross-origin – the site's origin
+(`https://alexkolov.github.io`) must be in the runner's `ALLOWED_ORIGINS` (already set in `docker-compose.yml`).
+In development, `npm start` keeps using the `/api/runner` proxy.
+
+Before publishing, fill in the operator details for the imprint and privacy policy in `src/app/core/site.ts` and
+review `src/app/pages/legal/privacy-page.html`. Search engines are blocked by the `noindex` meta tag in
+`src/index.html` (GitHub Pages cannot send custom headers).
 
 ---
 

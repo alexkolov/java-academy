@@ -1,10 +1,12 @@
+import { isDevMode } from '@angular/core';
+
 /** Public facts about this site and its deployment – everything that is not course content. */
 export const SITE = {
   name: 'Java Academy',
   /** Git repository for "Report a problem" links. Empty: those links are hidden. */
-  repoUrl: '',
-  /** Public URL of the site (used in issue reports). */
-  url: 'https://java-academy.example.com',
+  repoUrl: 'https://github.com/alexkolov/java-academy',
+  /** Public URL of the site without trailing slash (GitHub Pages, see README "Deployment"). */
+  url: 'https://alexkolov.github.io/java-academy',
   /** Storage keys in the visitor's browser, listed in the privacy policy. */
   storagePrefix: 'java-academy',
   /** Operator for the imprint and privacy policy. TODO: fill in before publishing. */
@@ -17,12 +19,13 @@ export const SITE = {
   },
   /**
    * Java code runner (see runner/README.md): "Run" and exercise checks POST the code here.
-   * A relative URL goes through the same origin – `npm start` proxies /api/runner to
-   * http://localhost:8090 (proxy.conf.json); production needs the same proxy rule.
-   * Empty: playgrounds show the code read-only.
+   * In development `npm start` proxies /api/runner to http://localhost:8090 (proxy.conf.json).
+   * GitHub Pages cannot proxy, so the deployed site calls the runner directly – its origin must be in
+   * the runner's ALLOWED_ORIGINS. Empty: playgrounds show the code read-only.
    */
   runner: {
-    url: '/api/runner',
+    // TODO: the runner's public address once it is deployed (runner/README.md "Deploy it").
+    url: isDevMode() ? '/api/runner' : 'https://runner.example.com',
     /** Java release the runner compiles for – shown in the playground. */
     javaVersion: 25,
   },

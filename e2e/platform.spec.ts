@@ -23,7 +23,9 @@ async function storedProgress(page: Page) {
   });
 }
 
-test('the course mode chosen on the home page applies to lessons and is remembered', async ({ page }) => {
+test('the course mode chosen on the home page applies to lessons and is remembered', async ({
+  page,
+}) => {
   await page.goto('/');
   await page.getByText('Quick course', { exact: true }).click();
 
@@ -40,7 +42,8 @@ test('the course mode chosen on the home page applies to lessons and is remember
 
 test('the home page leads to both levels and a level page lists its chapters', async ({ page }) => {
   await page.goto('/');
-  for (const level of curriculum) await expect(page.getByRole('link', { name: level.title, exact: true }).first()).toBeVisible();
+  for (const level of curriculum)
+    await expect(page.getByRole('link', { name: level.title, exact: true }).first()).toBeVisible();
   await page.getByRole('main').getByRole('link', { name: basics.title, exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/${basics.slug}$`));
   await expect(page.locator('main h1')).toHaveText(basics.title);
@@ -53,7 +56,11 @@ test('wrong quiz answers go into the review queue', async ({ page }) => {
 
   const questions = page.locator('.quiz fieldset');
   for (const [i, q] of quiz.entries()) {
-    await questions.nth(i).getByRole('radio').nth((q.answer + 1) % q.options.length).check();
+    await questions
+      .nth(i)
+      .getByRole('radio')
+      .nth((q.answer + 1) % q.options.length)
+      .check();
   }
   await page.getByRole('button', { name: 'Check answers' }).click();
   await expect(page.getByText(`0 of ${quiz.length} correct`)).toBeVisible();
@@ -78,11 +85,18 @@ test('wrong quiz answers go into the review queue', async ({ page }) => {
 
 test('the placement test marks known chapters as done', async ({ page }) => {
   await page.goto('/placement');
-  await page.locator('fieldset.question').first().getByRole('radio').nth(placement[0].question.answer).check();
+  await page
+    .locator('fieldset.question')
+    .first()
+    .getByRole('radio')
+    .nth(placement[0].question.answer)
+    .check();
   await page.getByRole('button', { name: 'See results' }).click();
 
   await expect(
-    page.getByRole('heading', { name: `You already know your way around 1 of ${chapters.length} chapters.` }),
+    page.getByRole('heading', {
+      name: `You already know your way around 1 of ${chapters.length} chapters.`,
+    }),
   ).toBeFocused();
   await page.getByRole('button', { name: /as done/ }).click();
   await expect(page.getByText(/marked as done/)).toBeVisible();
@@ -107,42 +121,76 @@ test('search finds lessons and opens them', async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(`/${target.id}`));
 });
 
-test('the playground runs code on the runner and shows output and compiler errors', async ({ page }) => {
-  // The static build has no runner – answer like runner/src/RunnerServer.java would.
-  let calls = 0;
-  await page.route('**/api/runner/run', async (route) => {
-    calls++;
-    const body = route.request().postDataJSON() as { files: { path: string; content: string }[] };
-    const broken = !body.files[0].content.includes(';');
-    await route.fulfill({
-      json: broken
-        ? {
-            compile: { ok: false, durationMs: 50, diagnostics: [{ file: body.files[0].path, line: 2, column: 5, kind: 'error', message: "';' expected" }] },
-            run: null,
-          }
-        : {
-            compile: { ok: true, durationMs: 50, diagnostics: [] },
-            run: { stdout: 'Hello from the runner\n', stderr: '', exitCode: 0, timedOut: false, truncated: false, durationMs: 42 },
-          },
+test.describe('playground', () => {
+  // Once the Angular service worker controls the page, it makes the fetch itself and page.route never sees it.
+  test.use({ serviceWorkers: 'block' });
+
+  test('the playground runs code on the runner and shows output and compiler errors', async ({
+    page,
+  }) => {
+    // The static build has no runner – answer like runner/src/RunnerServer.java would.
+    let calls = 0;
+    // Matches the dev proxy path as well as an absolute runner URL in production builds.
+    await page.route(/\/run$/, async (route) => {
+      calls++;
+      const body = route.request().postDataJSON() as { files: { path: string; content: string }[] };
+      const broken = !body.files[0].content.includes(';');
+      await route.fulfill({
+        json: broken
+          ? {
+              compile: {
+                ok: false,
+                durationMs: 50,
+                diagnostics: [
+                  {
+                    file: body.files[0].path,
+                    line: 2,
+                    column: 5,
+                    kind: 'error',
+                    message: "';' expected",
+                  },
+                ],
+              },
+              run: null,
+            }
+          : {
+              compile: { ok: true, durationMs: 50, diagnostics: [] },
+              run: {
+                stdout: 'Hello from the runner\n',
+                stderr: '',
+                exitCode: 0,
+                timedOut: false,
+                truncated: false,
+                durationMs: 42,
+              },
+            },
+      });
     });
+    const withExample =
+      lessons.find((l) => l.id === 'basics/getting-started/first-program') ?? first;
+    await page.goto(`/${withExample.id}`);
+    await page
+      .getByRole('main')
+      .getByRole('button', { name: /Try it yourself/ })
+      .first()
+      .click();
+    const editor = page.getByRole('textbox', { name: /Java code:/ }).first();
+    await expect(editor).toBeVisible();
+
+    await page.getByRole('button', { name: /Run/ }).first().click();
+    await expect(page.getByText('Hello from the runner')).toBeVisible();
+    await expect(page.getByText('Finished in 42 ms')).toBeVisible();
+
+    await editor.click();
+    await page.keyboard.press('Control+a');
+    await page.keyboard.type('void main() {\n  IO.println("oops")\n}');
+    await page.getByRole('button', { name: /Run/ }).first().click();
+    await expect(page.getByText('Compilation failed – 1 error:')).toBeVisible();
+    await expect(
+      page.getByRole('region', { name: 'Output' }).getByText("';' expected"),
+    ).toBeVisible();
+    expect(calls).toBe(2);
   });
-  const withExample = lessons.find((l) => l.id === 'basics/getting-started/first-program') ?? first;
-  await page.goto(`/${withExample.id}`);
-  await page.getByRole('main').getByRole('button', { name: /Try it yourself/ }).first().click();
-  const editor = page.getByRole('textbox', { name: /Java code:/ }).first();
-  await expect(editor).toBeVisible();
-
-  await page.getByRole('button', { name: /Run/ }).first().click();
-  await expect(page.getByText('Hello from the runner')).toBeVisible();
-  await expect(page.getByText('Finished in 42 ms')).toBeVisible();
-
-  await editor.click();
-  await page.keyboard.press('Control+a');
-  await page.keyboard.type('void main() {\n  IO.println("oops")\n}');
-  await page.getByRole('button', { name: /Run/ }).first().click();
-  await expect(page.getByText('Compilation failed – 1 error:')).toBeVisible();
-  await expect(page.getByText("';' expected")).toBeVisible();
-  expect(calls).toBe(2);
 });
 
 test('the cheat sheet lists every lesson and certificates need a whole level', async ({ page }) => {
@@ -150,20 +198,27 @@ test('the cheat sheet lists every lesson and certificates need a whole level', a
   await expect(page.locator('article.lesson')).toHaveCount(lessons.length);
 
   await page.goto('/certificate');
-  await expect(page.getByText(`So far you have completed 0 of ${basicsLessons.length}.`, { exact: false })).toBeVisible();
+  await expect(
+    page.getByText(`So far you have completed 0 of ${basicsLessons.length}.`, { exact: false }),
+  ).toBeVisible();
 });
 
 test('notes and bookmarks are saved and collected on the notes page', async ({ page }) => {
   await page.goto(firstUrl);
   const main = page.getByRole('main');
   await main.getByRole('button', { name: 'Bookmark lesson' }).click();
-  await expect(main.getByRole('button', { name: 'Bookmarked' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(main.getByRole('button', { name: 'Bookmarked' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await main.getByRole('textbox', { name: 'Your notes on this lesson' }).fill('Read again later');
   await expect(main.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
 
   // Survives a reload …
   await page.reload();
-  await expect(main.getByRole('textbox', { name: 'Your notes on this lesson' })).toHaveValue('Read again later');
+  await expect(main.getByRole('textbox', { name: 'Your notes on this lesson' })).toHaveValue(
+    'Read again later',
+  );
 
   // … and shows up on the notes page.
   await page.goto('/notes');
@@ -178,7 +233,10 @@ test('notes and bookmarks are saved and collected on the notes page', async ({ p
 
 test('the transfer code moves progress and notes to another browser', async ({ page, browser }) => {
   await page.goto(firstUrl);
-  await page.getByRole('main').getByRole('textbox', { name: 'Your notes on this lesson' }).fill('Take along');
+  await page
+    .getByRole('main')
+    .getByRole('textbox', { name: 'Your notes on this lesson' })
+    .fill('Take along');
   await page.getByRole('main').getByRole('button', { name: 'Mark as done' }).click();
   await page.goto('/');
   await page.getByText('Manage progress').click();
@@ -218,7 +276,10 @@ test('the glossary filters terms and links to lessons', async ({ page }) => {
   await expect(page.locator('main h1:visible').first()).toHaveText(title!.trim());
 });
 
-test('lessons stay readable offline once the service worker has cached the course', async ({ page, context }) => {
+test('lessons stay readable offline once the service worker has cached the course', async ({
+  page,
+  context,
+}) => {
   test.setTimeout(120_000);
   await page.goto(firstUrl);
 
@@ -244,7 +305,9 @@ test('lessons stay readable offline once the service worker has cached the cours
   await context.setOffline(false);
 });
 
-test('the account page offers the GitHub sign-in – or explains that accounts are off', async ({ page }) => {
+test('the account page offers the GitHub sign-in – or explains that accounts are off', async ({
+  page,
+}) => {
   if (SITE.cloud.url) {
     // Reached from the sign-in button at the top right, on every page.
     await page.goto('/');
@@ -263,7 +326,9 @@ test('the account page offers the GitHub sign-in – or explains that accounts a
     await expect(main.getByRole('button', { name: 'Create account' })).toBeVisible();
     await expect(nav.getByRole('link', { name: 'Account' })).toBeVisible();
   } else {
-    await expect(main.getByText('Accounts aren’t set up on this site yet.', { exact: false })).toBeVisible();
+    await expect(
+      main.getByText('Accounts aren’t set up on this site yet.', { exact: false }),
+    ).toBeVisible();
     await expect(nav.getByRole('link', { name: 'Account' })).toHaveCount(0);
   }
 });
@@ -272,19 +337,43 @@ test('the admin dashboard is only for admins', async ({ page }) => {
   await page.goto('/admin');
   await expect(page.locator('main h1:visible').first()).toHaveText('Dashboard');
   await expect(page.getByText('This page is for admins only.', { exact: false })).toBeVisible();
-  await expect(page.getByRole('navigation', { name: 'Course navigation' }).getByRole('link', { name: 'Admin' })).toHaveCount(0);
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Course navigation' })
+      .getByRole('link', { name: 'Admin' }),
+  ).toHaveCount(0);
 });
 
 test.describe('accessibility', () => {
-  const pages = ['/', '/basics', '/intermediate', firstUrl, lastUrl, '/placement', '/review', '/cheatsheet', '/glossary', '/notes', '/account', '/admin', '/certificate', '/imprint', '/privacy'];
+  const pages = [
+    '/',
+    '/basics',
+    '/intermediate',
+    firstUrl,
+    lastUrl,
+    '/placement',
+    '/review',
+    '/cheatsheet',
+    '/glossary',
+    '/notes',
+    '/account',
+    '/admin',
+    '/certificate',
+    '/imprint',
+    '/privacy',
+  ];
   for (const colorScheme of ['light', 'dark'] as const) {
     for (const path of pages) {
       test(`${path} has no axe violations (${colorScheme})`, async ({ page }) => {
         await page.emulateMedia({ colorScheme });
         await page.goto(path);
         await expect(page.locator('main h1:visible').first()).toBeVisible();
-        const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'best-practice']).analyze();
-        expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
+        const results = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'best-practice'])
+          .analyze();
+        expect(
+          results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`),
+        ).toEqual([]);
       });
     }
   }

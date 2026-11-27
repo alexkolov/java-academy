@@ -11,8 +11,8 @@ services:
       RUN_TIMEOUT_MS: "10000"
       RUN_MEMORY_MB: "128"
       RATE_LIMIT_PER_MINUTE: "60"
-      # Only needed when the site calls the runner cross-origin (instead of via a same-origin proxy):
-      # ALLOWED_ORIGINS: "https://java-academy.example.com"
+      # Sites allowed to call the runner from the browser (the GitHub Pages site calls it cross-origin).
+      ALLOWED_ORIGINS: "https://alexkolov.github.io"
     networks: [sandbox]
     read_only: true
     tmpfs:

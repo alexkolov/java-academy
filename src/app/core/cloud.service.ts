@@ -1,5 +1,13 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { afterNextRender, effect, inject, InjectionToken, PLATFORM_ID, Service, signal } from '@angular/core';
+import {
+  afterNextRender,
+  effect,
+  inject,
+  InjectionToken,
+  PLATFORM_ID,
+  Service,
+  signal,
+} from '@angular/core';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { BrowserStorage } from './browser-storage';
 import { mergeProgress } from './progress-merge';
@@ -18,7 +26,12 @@ export const CLOUD_CLIENT = new InjectionToken<() => Promise<SupabaseClient>>('C
     return () =>
       import('@supabase/supabase-js').then(({ createClient }) =>
         createClient(url, key, {
-          auth: { flowType: 'pkce', persistSession: true, detectSessionInUrl: true, storageKey: AUTH_KEY },
+          auth: {
+            flowType: 'pkce',
+            persistSession: true,
+            detectSessionInUrl: true,
+            storageKey: AUTH_KEY,
+          },
         }),
       );
   },
@@ -124,7 +137,8 @@ export class CloudService {
 
     const window = this.document.defaultView;
     this.document.addEventListener('visibilitychange', () => {
-      if (this.document.visibilityState === 'visible' && Date.now() - this.lastPull > PULL_INTERVAL) void this.sync();
+      if (this.document.visibilityState === 'visible' && Date.now() - this.lastPull > PULL_INTERVAL)
+        void this.sync();
     });
     window?.addEventListener('online', () => void this.sync());
   }
@@ -169,7 +183,9 @@ export class CloudService {
   async resetPassword(email: string, returnPath: string): Promise<void> {
     this.clearMessages();
     const client = await this.getClient();
-    const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: this.absolute(returnPath) });
+    const { error } = await client.auth.resetPasswordForEmail(email, {
+      redirectTo: this.absolute(returnPath),
+    });
     if (error) return this.fail(error);
     this.notice.set('reset-sent');
   }
@@ -208,7 +224,11 @@ export class CloudService {
       }
       await fetch(`${this.config.url}/rest/v1/page_views`, {
         method: 'POST',
-        headers: { apikey: this.config.key, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        headers: {
+          apikey: this.config.key,
+          'Content-Type': 'application/json',
+          Prefer: 'return=minimal',
+        },
         body: JSON.stringify(row),
         keepalive: true,
       });
@@ -253,8 +273,13 @@ export class CloudService {
       const { data, error } = await client.auth.getSession();
       const failure = url.searchParams.get('error_description') ?? error?.message;
       if (url.searchParams.has('code') || url.searchParams.has('error_description')) {
-        for (const key of ['code', 'error', 'error_code', 'error_description']) url.searchParams.delete(key);
-        this.document.defaultView?.history.replaceState(this.document.defaultView.history.state, '', url.pathname + url.search + url.hash);
+        for (const key of ['code', 'error', 'error_code', 'error_description'])
+          url.searchParams.delete(key);
+        this.document.defaultView?.history.replaceState(
+          this.document.defaultView.history.state,
+          '',
+          url.pathname + url.search + url.hash,
+        );
       }
       // An email link opened in another browser than the one that requested it: the address is
       // confirmed, but this browser can't finish the sign-in (it lacks the PKCE code verifier).
@@ -275,7 +300,8 @@ export class CloudService {
     // Another account than last time: its cloud state is unrelated to the local one, so merge.
     if (meta?.userId !== user.id) this.writeMeta({ userId: user.id, dirty: true });
     await this.run(() => this.pull());
-    const name = user.user_metadata['user_name'] ?? user.user_metadata['name'] ?? user.email ?? 'GitHub';
+    const name =
+      user.user_metadata['user_name'] ?? user.user_metadata['name'] ?? user.email ?? 'GitHub';
     this.user.set({ id: user.id, name });
     const client = await this.getClient();
     const { data } = await client.rpc('is_admin');
@@ -347,13 +373,20 @@ export class CloudService {
     const snapshot = this.progress.progress();
     const { data, error } = await client
       .from('progress')
-      .upsert({ user_id: user.id, app: SITE.storagePrefix, data: snapshot }, { onConflict: 'user_id,app' })
+      .upsert(
+        { user_id: user.id, app: SITE.storagePrefix, data: snapshot },
+        { onConflict: 'user_id,app' },
+      )
       .select('updated_at')
       .single<Pick<ProgressRow, 'updated_at'>>();
     if (error) throw error;
     this.synced = snapshot;
     // Changed again while uploading? Then it stays dirty and the effect schedules the next push.
-    this.writeMeta({ userId: user.id, base: data.updated_at, dirty: this.progress.progress() !== snapshot });
+    this.writeMeta({
+      userId: user.id,
+      base: data.updated_at,
+      dirty: this.progress.progress() !== snapshot,
+    });
   }
 
   private apply(progress: Progress, base?: string): void {
@@ -376,7 +409,8 @@ export class CloudService {
   }
 
   private absolute(path: string): string {
-    return new URL(path, this.document.location.origin).href;
+    // Relative to <base href>, so it also works when the site lives in a subfolder (GitHub Pages).
+    return new URL(path.replace(/^\//, ''), this.document.baseURI).href;
   }
 
   private clearMessages(): void {

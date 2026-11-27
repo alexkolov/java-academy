@@ -39,7 +39,7 @@ npm run content           # regenerate content after editing content/ or example
 npm run verify:examples   # all examples compile/run, exercises: starter fails, solution passes (runner must run)
 npm test                  # Vitest unit tests
 npm run lint              # ESLint (typescript-eslint + angular-eslint incl. template a11y); lint:fix to auto-fix
-npm run build             # static prerendered build → dist/java-academy/browser
+npm run build             # static prerendered build → dist/java-academy/browser (CI deploys it to GitHub Pages)
 npm run e2e               # Playwright + axe against the build
 npx ngc -p tsconfig.app.json --noEmit   # type-check app incl. templates without the Angular CLI
 ```
@@ -167,6 +167,9 @@ Same conventions as the Angular Academy:
   `src/app/core/site.ts` (`SITE`): name, storage prefix, runner URL, operator (imprint), optional Supabase.
 - Every page must pass axe (WCAG 2 A/AA + best practices) in light and dark mode; colors come from CSS custom
   properties in `src/styles.scss` (keep ≥ 4.5:1 contrast; editor syntax colors are `--syntax-*`).
+- Hosting: GitHub Pages under the subfolder `/java-academy/` (`--base-href`). Never hard-code root-relative URLs
+  (`/foo`, `location.origin`) – use `routerLink`, relative paths or `document.baseURI`. No server-side redirects,
+  headers or proxies are available; the runner is called by absolute URL in production (`SITE.runner.url`).
 - Prerendering: every route in `app.routes.ts` needs a matching entry in `app.routes.server.ts`. Code that touches
   `window`, `localStorage` or `fetch` must only run in the browser (`afterNextRender`, click handlers, `BrowserStorage`).
 - Progress (`ProgressService`, localStorage key `<prefix>.progress`) is keyed by lesson id; certificates are per level
