@@ -1,11 +1,15 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { curriculum } from '../src/app/content/generated/curriculum';
-import placement from '../src/app/content/generated/placement';
-import quizzes from '../src/app/content/generated/quizzes';
+import { readFileSync } from 'node:fs';
+import type { Level, PlacementQuestion, QuizQuestion } from '../src/app/content/content.model';
 import { SITE } from '../src/app/core/site';
 
-// Everything is derived from the generated content, so the tests keep working as lessons are added.
+// Runs against the "open" build (npm run build:open): the course loads from plain files, no sign-in needed.
+// Everything is derived from the built content, so the tests keep working as lessons are added.
+const built = <T>(key: string): T => JSON.parse(readFileSync(`content-build/${key}.json`, 'utf8')) as T;
+const curriculum = built<Level[]>('curriculum');
+const placement = built<PlacementQuestion[]>('placement');
+const quizzes = built<Record<string, QuizQuestion[]>>('quizzes');
 const chapters = curriculum.flatMap((level) => level.chapters);
 const lessons = chapters.flatMap((c) => c.lessons);
 const first = lessons[0];
@@ -261,6 +265,7 @@ test('the glossary filters terms and links to lessons', async ({ page }) => {
   await page.goto('/glossary');
   const main = page.getByRole('main');
   const terms = main.locator('dt');
+  await expect(terms.first()).toBeVisible(); // the glossary is loaded at runtime
   const total = await terms.count();
   expect(total).toBeGreaterThan(20);
 
@@ -284,16 +289,20 @@ test('lessons stay readable offline once the service worker has cached the cours
   await page.goto(firstUrl);
 
   // Going offline while the worker is still downloading would abort its installation,
-  // so wait until every file of the app group is in its cache.
+  // so wait until every file of the app and content groups is in its cache.
   await expect
     .poll(
       () =>
         page.evaluate(async () => {
           if (!navigator.serviceWorker.controller) return false;
           const manifest = await fetch('/ngsw.json', { cache: 'no-store' }).then((r) => r.json());
-          const app = manifest.assetGroups.find((group: { name: string }) => group.name === 'app');
-          const name = (await caches.keys()).find((key) => key.endsWith(':assets:app:cache'));
-          return !!name && (await (await caches.open(name)).keys()).length >= app.urls.length;
+          const keys = await caches.keys();
+          for (const group of ['app', 'content']) {
+            const urls = manifest.assetGroups.find((g: { name: string }) => g.name === group).urls;
+            const name = keys.find((key) => key.endsWith(`:assets:${group}:cache`));
+            if (!name || (await (await caches.open(name)).keys()).length < urls.length) return false;
+          }
+          return true;
         }),
       { timeout: 90_000 },
     )

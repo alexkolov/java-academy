@@ -32,15 +32,19 @@ jobs:
           echo "repo=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/java-academy-runner" >> "$GITHUB_OUTPUT"
           echo "name=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/java-academy-runner:$version" >> "$GITHUB_OUTPUT"
       - run: docker build --platform linux/amd64 --build-arg RUNNER_VERSION=${{ steps.image.outputs.version }} -t "${{ steps.image.outputs.name }}" runner
-      # Same limits and settings as on Render (render.yaml), including the per-run network namespace.
+      # Same limits and settings as on Render (render.yaml), including the per-run network namespace. Access is
+      # limited by the API token alone here; the deploy job's smoke test covers the Supabase check.
       # Ubuntu runners restrict unprivileged user namespaces by default; Docker's seccomp profile blocks them too.
       - name: Test the image
         run: |
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
           docker run -d --name runner -p 8090:8080 --memory 512m --cpus 0.1 --security-opt seccomp=unconfined \
             -e NETWORK_ISOLATION=unshare -e RUNNER_HEAP=128m -e RUN_MEMORY_MB=128 -e MAX_CONCURRENT=1 \
-            -e COMPILE_TIMEOUT_MS=60000 -e RUN_TIMEOUT_MS=30000 "${{ steps.image.outputs.name }}"
-          node scripts/smoke-runner.mjs http://localhost:8090 --expect-version ${{ steps.image.outputs.version }} --expect-no-network
+            -e COMPILE_TIMEOUT_MS=60000 -e RUN_TIMEOUT_MS=30000 \
+            -e RUNNER_API_TOKEN=ci-token \
+            "${{ steps.image.outputs.name }}"
+          RUNNER_API_TOKEN=ci-token node scripts/smoke-runner.mjs http://localhost:8090 \
+            --expect-version ${{ steps.image.outputs.version }} --expect-no-network --expect-auth
       - if: failure()
         run: docker logs runner
       - name: Push to GitHub Container Registry
@@ -60,6 +64,7 @@ jobs:
       cancel-in-progress: false
     env:
       DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+      RUNNER_API_TOKEN: ${{ secrets.RUNNER_API_TOKEN }}
       RUNNER_URL: ${{ vars.RUNNER_URL }}
     steps:
       - uses: actions/checkout@v7
@@ -68,8 +73,8 @@ jobs:
           node-version: 24
       - name: Check the setup
         run: |
-          if [ -z "$DEPLOY_HOOK" ] || [ -z "$RUNNER_URL" ]; then
-            echo "::error::Secret RENDER_DEPLOY_HOOK_URL or variable RUNNER_URL is missing – see runner/README.md 'Deploy to Render'."
+          if [ -z "$DEPLOY_HOOK" ] || [ -z "$RUNNER_API_TOKEN" ] || [ -z "$RUNNER_URL" ]; then
+            echo "::error::Secret RENDER_DEPLOY_HOOK_URL or RUNNER_API_TOKEN, or variable RUNNER_URL is missing – see runner/README.md 'Deploy to Render'."
             exit 1
           fi
       - name: Deploy the image
@@ -78,9 +83,9 @@ jobs:
           curl -fsS -X POST "$DEPLOY_HOOK&imgURL=$image"
           echo
       # Waits until the new version answers (deploy + start can take several minutes on the free plan), then checks
-      # that it runs code and that learner programs cannot reach the internet.
+      # that it runs code, that learner programs cannot reach the internet and that only members may run code.
       - name: Smoke test the deployed runner
         run: |
           node scripts/smoke-runner.mjs "$RUNNER_URL" --expect-version ${{ needs.build.outputs.version }} \
-            --expect-no-network --wait-minutes 20
+            --expect-no-network --expect-auth --wait-minutes 20
           echo "Runner ${{ needs.build.outputs.version }} is live at $RUNNER_URL" >> "$GITHUB_STEP_SUMMARY"

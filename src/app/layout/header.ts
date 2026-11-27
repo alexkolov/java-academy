@@ -1,5 +1,5 @@
 import { NgOptimizedImage } from '@angular/common';
-import { Component, inject, model, output } from '@angular/core';
+import { Component, inject, input, model, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { CloudService } from '../core/cloud.service';
@@ -11,6 +11,7 @@ import { UI_TEXT } from '../core/ui-text';
   imports: [NgOptimizedImage, RouterLink],
   host: { role: 'banner' },
   template: `
+    @if (course()) {
     <button
       type="button"
       class="icon-button menu-button"
@@ -21,17 +22,20 @@ import { UI_TEXT } from '../core/ui-text';
     >
       <span aria-hidden="true">☰</span>
     </button>
+    }
 
     <a class="brand" [routerLink]="['/']">
       <img class="logo" ngSrc="logo.svg" width="32" height="32" alt="" priority />
       <span>{{ text.appName }}</span>
     </a>
 
-    <button type="button" class="search-button" [attr.aria-keyshortcuts]="'Control+K /'" (click)="searchRequested.emit()">
-      <span aria-hidden="true">⌕</span>
-      <span class="label">{{ text.search }}</span>
-      <kbd aria-hidden="true">{{ text.searchShortcut }}</kbd>
-    </button>
+    @if (course()) {
+      <button type="button" class="search-button" [attr.aria-keyshortcuts]="'Control+K /'" (click)="searchRequested.emit()">
+        <span aria-hidden="true">⌕</span>
+        <span class="label">{{ text.search }}</span>
+        <kbd aria-hidden="true">{{ text.searchShortcut }}</kbd>
+      </button>
+    }
 
     <div class="actions">
       <button type="button" class="icon-button" [attr.aria-label]="text.toggleTheme" (click)="theme.toggle()">
@@ -215,6 +219,8 @@ export class Header {
   protected readonly theme = inject(ThemeService);
   protected readonly cloud = inject(CloudService);
   readonly menuOpen = model(false);
+  /** False while the course is closed (not signed in or not approved): no menu and no search. */
+  readonly course = input(true);
   readonly searchRequested = output<void>();
 
   protected readonly text = UI_TEXT;

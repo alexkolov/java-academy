@@ -45,7 +45,7 @@ export default class ReviewPage {
   protected readonly text = UI_TEXT;
 
   private readonly quizzes = resource({
-    loader: () => import('../../content/generated/quizzes').then((m) => m.default as Record<string, QuizQuestion[]>),
+    loader: () => this.content.get('quizzes'),
   });
   protected readonly ready = computed(() => this.progress.loaded() && this.quizzes.hasValue());
 

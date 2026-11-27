@@ -21,7 +21,10 @@ record Config(
     boolean trustProxy,
     int proxyHops,
     boolean isolateNetwork,
-    Set<String> allowedOrigins) {
+    Set<String> allowedOrigins,
+    String supabaseUrl,
+    String supabaseKey,
+    String apiToken) {
 
   static Config fromEnv() throws java.io.IOException {
     Path workDir = Path.of(env("WORK_DIR", System.getProperty("java.io.tmpdir") + "/java-academy-runs"));
@@ -45,7 +48,22 @@ record Config(
         Arrays.stream(env("ALLOWED_ORIGINS", "").split(","))
             .map(String::trim)
             .filter(s -> !s.isEmpty())
-            .collect(Collectors.toUnmodifiableSet()));
+            .collect(Collectors.toUnmodifiableSet()),
+        optionalEnv("SUPABASE_URL"),
+        requiredWith("SUPABASE_KEY", "SUPABASE_URL"),
+        optionalEnv("RUNNER_API_TOKEN"));
+  }
+
+  private static String optionalEnv(String name) {
+    String value = System.getenv(name);
+    return value == null || value.isBlank() ? null : value.trim();
+  }
+
+  /** A setting that must be present when another one is set. */
+  private static String requiredWith(String name, String other) {
+    String value = optionalEnv(name);
+    if (value == null && optionalEnv(other) != null) throw new IllegalArgumentException(name + " is required when " + other + " is set");
+    return value;
   }
 
   /** "none": the environment blocks the network (Docker internal network); "unshare": each run gets its own empty one. */

@@ -53,6 +53,26 @@ interface SyncMeta {
 }
 
 export type SyncStatus = 'signed-out' | 'syncing' | 'saved' | 'error';
+/** Approval of an account (Supabase table "members"): new accounts wait until an admin approves them. */
+export type MemberStatus = 'pending' | 'approved' | 'rejected';
+
+/** Row of the Supabase table "members", as admins see it. */
+export interface Member {
+  user_id: string;
+  email: string | null;
+  name: string | null;
+  provider: string | null;
+  status: MemberStatus;
+  created_at: string;
+  decided_at: string | null;
+}
+
+/** Thrown when course content is requested without an approved account. */
+export class ContentLocked extends Error {
+  constructor() {
+    super('The course is only available to approved members.');
+  }
+}
 export type CloudNotice = 'confirm-sent' | 'reset-sent' | 'password-updated' | 'link-other-browser';
 
 /** Result of the Supabase function admin_stats (see docs/cloud-setup.md). */
@@ -111,6 +131,10 @@ export class CloudService {
   readonly recovery = signal(false);
   /** True for accounts listed in the Supabase table "admins" (see docs/cloud-setup.md). */
   readonly isAdmin = signal(false);
+  /** Approval of the signed-in account; null while signed out or unknown (admins are always approved). */
+  readonly access = signal<MemberStatus | null>(null);
+  /** For admins: accounts waiting for approval. */
+  readonly pendingMembers = signal(0);
   /** Settles once a stored session is restored (or there is none), e.g. before counting a page view. */
   readonly ready: Promise<void>;
 
@@ -139,7 +163,7 @@ export class CloudService {
     // Every local change is uploaded shortly after – a few changes in a row become one request.
     effect(() => {
       const current = this.progress.progress();
-      if (!this.progress.loaded() || !this.user() || current === this.synced) return;
+      if (!this.progress.loaded() || !this.user() || this.access() !== 'approved' || current === this.synced) return;
       this.writeMeta({ ...this.meta()!, dirty: true });
       clearTimeout(this.pushTimer);
       this.pushTimer = setTimeout(() => void this.run(() => this.push()), PUSH_DELAY);
@@ -147,8 +171,10 @@ export class CloudService {
 
     const window = this.document.defaultView;
     this.document.addEventListener('visibilitychange', () => {
-      if (this.document.visibilityState === 'visible' && Date.now() - this.lastPull > PULL_INTERVAL)
-        void this.sync();
+      if (this.document.visibilityState !== 'visible') return;
+      // Someone waiting for approval gets in as soon as they come back after it.
+      if (this.access() === 'pending') void this.refreshAccess();
+      if (Date.now() - this.lastPull > PULL_INTERVAL) void this.sync();
     });
     window?.addEventListener('online', () => void this.sync());
   }
@@ -208,6 +234,86 @@ export class CloudService {
     if (error) return this.fail(error);
     this.recovery.set(false);
     this.notice.set('password-updated');
+  }
+
+  /**
+   * Reads whether the signed-in account is approved (table "members") and whether it is an admin. Called after
+   * signing in, from the "Check again" button and when a waiting visitor comes back to the tab.
+   */
+  async refreshAccess(userId = this.user()?.id): Promise<void> {
+    if (!userId) return;
+    const client = await this.getClient();
+    const [admin, member] = await Promise.all([
+      client.rpc('is_admin'),
+      client.from('members').select('status').eq('user_id', userId).maybeSingle<{ status: MemberStatus }>(),
+    ]);
+    const error = admin.error ?? member.error;
+    if (error) {
+      this.error.set(error.message);
+      return;
+    }
+    const before = this.access();
+    const status = admin.data === true ? 'approved' : (member.data?.status ?? 'pending');
+    this.isAdmin.set(admin.data === true);
+    this.access.set(status);
+    if (admin.data === true) void this.countPending();
+    // Just approved while signed in: bring the progress into the cloud now.
+    if (this.user() && before !== 'approved' && status === 'approved') void this.sync();
+  }
+
+  /**
+   * One entry of the course content (table "content", filled by scripts/upload-content.mjs) – null if there is no
+   * such entry. Row level security only hands it out to approved accounts.
+   */
+  async loadContent(key: string): Promise<unknown> {
+    await this.ready;
+    if (this.access() !== 'approved') throw new ContentLocked();
+    const client = await this.getClient();
+    const { data, error } = await client
+      .from('content')
+      .select('data')
+      .eq('app', SITE.storagePrefix)
+      .eq('key', key)
+      .maybeSingle<{ data: unknown }>();
+    if (error) throw error;
+    return data?.data ?? null;
+  }
+
+  /** Access token of the signed-in account, e.g. for the code runner – null when signed out. */
+  async accessToken(): Promise<string | null> {
+    if (!this.user()) return null;
+    const client = await this.getClient();
+    return (await client.auth.getSession()).data.session?.access_token ?? null;
+  }
+
+  /** All accounts with their approval state, newest first (admins only, row level security). */
+  async members(): Promise<Member[]> {
+    const client = await this.getClient();
+    const { data, error } = await client
+      .from('members')
+      .select('user_id, email, name, provider, status, created_at, decided_at')
+      .order('created_at', { ascending: false })
+      .returns<Member[]>();
+    if (error) throw error;
+    void this.countPending();
+    return data;
+  }
+
+  /** Approves or declines an account (Supabase function set_member_status, admins only). */
+  async setMemberStatus(userId: string, status: MemberStatus): Promise<void> {
+    const client = await this.getClient();
+    const { error } = await client.rpc('set_member_status', { p_user: userId, p_status: status });
+    if (error) throw error;
+    await this.countPending();
+  }
+
+  private async countPending(): Promise<void> {
+    const client = await this.getClient();
+    const { count } = await client
+      .from('members')
+      .select('user_id', { count: 'exact', head: true })
+      .eq('status', 'pending');
+    this.pendingMembers.set(count ?? 0);
   }
 
   /** Visitor statistics for the admin dashboard (Supabase function admin_stats, admins only). */
@@ -271,7 +377,7 @@ export class CloudService {
 
   /** Brings in changes from other devices and uploads local ones. */
   sync(): Promise<void> {
-    if (!this.user()) return Promise.resolve();
+    if (!this.user() || this.access() !== 'approved') return Promise.resolve();
     return this.run(() => this.pull());
   }
 
@@ -309,7 +415,9 @@ export class CloudService {
     const meta = this.meta();
     // Another account than last time: its cloud state is unrelated to the local one, so merge.
     if (meta?.userId !== user.id) this.writeMeta({ userId: user.id, dirty: true });
-    await this.run(() => this.pull());
+    // Only approved accounts keep progress in the cloud (row level security), so ask first.
+    await this.refreshAccess(user.id);
+    if (this.access() === 'approved') await this.run(() => this.pull());
     const name =
       user.user_metadata['user_name'] ??
       user.user_metadata['full_name'] ??
@@ -317,15 +425,14 @@ export class CloudService {
       user.email ??
       'Account';
     this.user.set({ id: user.id, name });
-    const client = await this.getClient();
-    const { data } = await client.rpc('is_admin');
-    this.isAdmin.set(data === true);
   }
 
   private signedOut(): void {
     clearTimeout(this.pushTimer);
     this.user.set(null);
     this.isAdmin.set(false);
+    this.access.set(null);
+    this.pendingMembers.set(0);
     this.recovery.set(false);
     this.status.set('signed-out');
     this.synced = undefined;

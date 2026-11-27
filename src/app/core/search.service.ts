@@ -1,6 +1,7 @@
-import { Service } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import type MiniSearch from 'minisearch';
 import { SearchDoc } from '../content/content.model';
+import { ContentService } from '../content/content.service';
 
 export interface SnippetPart {
   text: string;
@@ -17,6 +18,7 @@ const SNIPPET_LENGTH = 150;
 /** Full-text search over all lesson sections. Index and library are loaded on first use. */
 @Service()
 export class SearchService {
+  private readonly content = inject(ContentService);
   private indexPromise?: Promise<MiniSearch<SearchDoc>>;
 
   /** Starts loading the index in the background, e.g. when the search dialog opens. */
@@ -46,7 +48,7 @@ export class SearchService {
   private index(): Promise<MiniSearch<SearchDoc>> {
     let index = this.indexPromise;
     if (!index) {
-      index = Promise.all([import('minisearch'), import('../content/generated/search').then((m) => m.default)]).then(([{ default: MiniSearch }, docs]) => {
+      index = Promise.all([import('minisearch'), this.content.get('search')]).then(([{ default: MiniSearch }, docs]) => {
         const search = new MiniSearch<SearchDoc>({
           fields: ['lessonTitle', 'heading', 'text'],
           tokenize,

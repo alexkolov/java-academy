@@ -1,5 +1,6 @@
-import { Service } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { CHECK_MARKER, SourceFile } from '../content/content.model';
+import { CloudService } from './cloud.service';
 import { SITE } from './site';
 
 /** A compiler message, positions are 1-based. */
@@ -37,17 +38,22 @@ export interface CheckResult {
 /** Failure to reach or use the runner – the message is shown to the learner. */
 export class RunnerError extends Error {}
 
-/** Talks to the Java code runner: compiles and runs a set of source files on a real JDK. */
+/**
+ * Talks to the Java code runner: compiles and runs a set of source files on a real JDK. Signed-in visitors send their
+ * access token – the deployed runner only runs code for approved members (runner/README.md, SUPABASE_URL).
+ */
 @Service()
 export class RunnerService {
+  private readonly cloud = inject(CloudService);
   readonly enabled = !!SITE.runner.url;
 
   async run(files: SourceFile[], main: { mainFile: string } | { mainClass: string }, stdin = ''): Promise<RunResult> {
+    const token = await this.cloud.accessToken().catch(() => null);
     let response: Response;
     try {
       response = await fetch(`${SITE.runner.url}/run`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
         body: JSON.stringify({ files, ...main, stdin }),
       });
     } catch {

@@ -175,6 +175,7 @@ export const UI_TEXT = {
     'Your email address, your progress and – if you sign in with Google or GitHub – your name there are stored. Details:',
   accountUnavailable:
     'Accounts aren’t set up on this site yet. You can move your progress via “Manage progress” on the home page.',
+  courseUnavailable: 'This course isn’t open yet.',
   signingIn: 'Signing in …',
   signedInAs: (name: string) => `Signed in as ${name}`,
   syncing: 'Syncing …',
@@ -209,6 +210,20 @@ export const UI_TEXT = {
   newPassword: 'New password',
   savePassword: 'Save password',
   adminDashboard: 'Go to the admin dashboard',
+  // Closed course (production): sign in, then an admin approves the account.
+  signInTitle: 'Sign in',
+  membersIntro:
+    'This course is only open to approved members. Sign in with Google, GitHub or email – an admin then unlocks your account.',
+  pendingTitle: 'Waiting for approval',
+  pendingText:
+    'Thanks for signing up! An admin still has to approve your account. Once that has happened, the course opens here – no need to sign in again.',
+  checkAgain: 'Check again',
+  stillPending: 'Not approved yet – please try again later.',
+  rejectedTitle: 'No access',
+  rejectedText: 'Your account has not been approved for this course. If you think this is a mistake, contact the operator of this site.',
+  toCourse: 'Go to the course',
+  courseLoadError: (detail: string) => `The course could not be loaded: ${detail}`,
+  pendingBadge: (count: number) => `${count} new`,
   cloudNotice: {
     'confirm-sent':
       'Almost done: we sent you an email. Click the link in it to confirm your account.',

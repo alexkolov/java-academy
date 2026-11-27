@@ -22,6 +22,10 @@
   display: grid;
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   min-height: calc(100vh - var(--header-height));
+
+  &.closed {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 app-sidebar {

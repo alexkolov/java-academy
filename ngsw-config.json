@@ -8,7 +8,13 @@
       "installMode": "prefetch",
       "updateMode": "prefetch",
       "resources": {
-        "files": ["/index.csr.html", "/favicon.ico", "/manifest.webmanifest", "/*.css", "/*.js"]
+        "files": [
+          "/index.csr.html",
+          "/favicon.ico",
+          "/manifest.webmanifest",
+          "/*.css",
+          "/*.js"
+        ]
       }
     },
     {
@@ -16,7 +22,19 @@
       "installMode": "lazy",
       "updateMode": "prefetch",
       "resources": {
-        "files": ["/*.(svg|png|ico|webp|jpg)"]
+        "files": [
+          "/*.(svg|png|ico|webp|jpg)"
+        ]
+      }
+    },
+    {
+      "name": "content",
+      "installMode": "prefetch",
+      "updateMode": "prefetch",
+      "resources": {
+        "files": [
+          "/content/**/*.json"
+        ]
       }
     }
   ]

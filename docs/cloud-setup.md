@@ -1,9 +1,13 @@
 # Setting up accounts (Supabase + Google/GitHub login)
 
-Accounts are optional and **off** until `cloud.url` and `cloud.key` are set in `src/app/core/site.ts`. When enabled,
-learners can sign in with Google, GitHub or email. Their progress is then also stored in Supabase and available on
-every device, and page views are counted for an admin dashboard (`/admin`). As long as the two values are empty,
-there is no account page in the navigation and the privacy page does not mention accounts.
+The deployed site is a **closed course**: without an approved account it shows only the sign-in page and the legal
+pages. New accounts wait until an admin approves them on `/admin` (see [Members and approval](#members-and-approval)).
+The course content is not part of the published site at all – it lives in the Supabase table `content`, which only
+approved accounts can read.
+
+Accounts need `cloud.url` and `cloud.key` in `src/app/core/site.ts`. Learners sign in with Google, GitHub or email;
+their progress is also stored in Supabase and available on every device, and page views are counted for the admin
+dashboard (`/admin`). Without the two values there are no accounts – and the production build can't open the course.
 
 One Supabase project can serve several sites: each site stores its own row per person (`app` = the site's
 `storagePrefix`, here `java-academy`), while the account is shared.
@@ -12,7 +16,9 @@ What lives where:
 
 | Part | Where |
 |---|---|
-| Database schema, security rules, admin statistics, keep-alive function | `supabase/migrations/20261127120000_accounts.sql` |
+| Database schema, security rules, admin statistics, keep-alive function | `supabase/migrations/*.sql` |
+| Members, approval, protected course content | `supabase/migrations/20261127160000_members.sql` |
+| Migrations + course upload on every deploy | deploy job in `.github/workflows/ci.yml`, `scripts/upload-content.mjs` |
 | Login providers, redirect URLs, emails | Supabase dashboard (contain secrets – never in the repo) |
 | Project URL + publishable key | `SITE.cloud` in `src/app/core/site.ts` (public by design) |
 | Keep-alive schedule | `.github/workflows/supabase-keepalive.yml` |
@@ -27,15 +33,16 @@ database password somewhere safe; the app never needs it.
 The migration creates the tables `progress`, `page_views` and `admins` with row level security, the functions for
 "Delete account" and the admin dashboard, and `keep_alive()`.
 
-**Through the pipeline (used here):** `.github/workflows/supabase.yml` applies every new file in
-`supabase/migrations/` on push to `master` (`supabase db push`); applied migrations are recorded in the database and
-skipped next time. One-time setup: Supabase → project → **Connect** (top bar) → **Session pooler** → copy the
+**Through the pipeline (used here):** the deploy job in `.github/workflows/ci.yml` applies every new file in
+`supabase/migrations/` after each green push to `master` (`supabase db push`), then uploads the course
+(`scripts/upload-content.mjs`) and publishes the site. Applied migrations are recorded in the database and skipped
+next time. One-time setup: Supabase → project → **Connect** (top bar) → **Session pooler** → copy the
 connection string and replace `[YOUR-PASSWORD]` with the database password (URL-encode special characters, e.g.
 `@` → `%40`, `#` → `%23`). Add it in GitHub (*Settings → Secrets and variables → Actions*) as secret
 **`SUPABASE_DB_URL`**. Use the session pooler (port 5432), not the direct connection: that one is IPv6-only and
 GitHub runners have no IPv6.
 
-Then run *Actions → Supabase → Run workflow* (or push a change in `supabase/`). New schema changes: add a new file
+Then push to `master` (or re-run the latest *CI* run). New schema changes: add a new file
 `supabase/migrations/<YYYYMMDDHHMMSS>_<name>.sql` – never edit an applied one.
 
 Other ways, e.g. for a second project: the Supabase MCP server in Claude Code
@@ -89,12 +96,14 @@ These values are public – the data is protected by row level security. **Never
 
 ## 7. Make yourself an admin
 
-Sign in on the site once, then copy your user ID from **Authentication → Users** and run in the SQL Editor (or ask
-Claude via MCP):
+Sign in on the site once (you'll see "Waiting for approval"), then copy your user ID from **Authentication → Users**
+and run in the SQL Editor (or ask Claude via MCP):
 
 ```sql
 insert into public.admins (user_id) values ('<your-user-id>');
 ```
+
+Admins always have access – click **Check again** (or reload) and the course opens.
 
 The dashboard is at `/admin`. Views from `localhost` are not counted; to try it locally run
 `localStorage.setItem('java-academy.track-local', '1')` in the browser console.
@@ -121,6 +130,31 @@ repository may stay untouched that long, re-enable the workflow then, or additio
 external scheduler such as cron-job.org (method POST, headers `apikey: <publishable key>` and
 `Content-Type: application/json`, body `{}`).
 
+## Members and approval
+
+- Signing up (any provider) creates a row in `public.members` with status `pending` (trigger on `auth.users`).
+- Pending or declined accounts see only the account page ("Waiting for approval" / "No access"). They can't read the
+  course content, keep progress in the cloud or run code.
+- Admins see the list on **`/admin` → Members**, newest first with waiting accounts on top, and **Approve**,
+  **Decline** or **Revoke access** (database function `set_member_status`). The sidebar shows "n new" at *Admin*
+  while accounts are waiting. There are no notification emails – check the dashboard now and then.
+- A waiting learner gets in as soon as they reload, click **Check again** or come back to the tab after approval.
+- In SQL (e.g. to approve many at once): `update public.members set status = 'approved' where email like '%@example.com';`
+- Who counts as approved is decided by `public.has_access()` (approved member or admin). Row level security on
+  `content` and `progress` and the code runner (which calls `has_access` with the learner's token, see
+  runner/README.md) all use it.
+- Revoked access takes effect immediately for the site; the runner trusts an approval for up to 5 minutes.
+
+What is (and isn't) protected: the published site contains no course text, and the content table is only readable
+for approved accounts. The **repository itself is public**, though – `content/` and `examples/` (including the exercise
+solutions) can be read on GitHub by anyone. Make the repository private if that matters (GitHub Pages then needs a
+paid plan, or host the static site elsewhere).
+
+**Local development** (`npm start`) and the e2e tests use the "open" variant: the course loads from `content-build/`
+files, no approval needed (`src/app/content/content-source.ts`, swapped in `angular.json`). To try the closed course
+locally, run `npx ng serve --configuration production` – it uses the real Supabase project (`http://localhost:4200/**`
+must be an allowed redirect URL) and the course uploaded by the last deploy.
+
 ## Automatic setup with Claude Code
 
 The official Supabase plugin for Claude Code includes the Supabase MCP server (`https://mcp.supabase.com/mcp`).
@@ -136,6 +170,8 @@ Supabase dashboards, not handled by Claude.
 
 ## How syncing works
 
+- Only approved accounts sync (row level security); a waiting account keeps its progress in the browser and uploads it
+  once approved.
 - Progress stays stored in the browser; the cloud holds a copy (`CloudService` in `src/app/core/cloud.service.ts`).
 - Every change is uploaded after 2 seconds. When the page opens and when the tab comes back to the foreground, the
   app fetches newer data.

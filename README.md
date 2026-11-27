@@ -15,16 +15,22 @@ Requirements: Node.js ≥ 24.15 (or ≥ 22.22.3) and Docker (for the code runner
 ```bash
 npm install
 npm run runner            # Java code runner on http://localhost:8090 (Docker, keep it running)
-npm start                 # dev server on http://localhost:4200 – /api/runner is proxied to the runner
+npm start                 # dev server on http://localhost:4200 – open course from local files, /api/runner proxied
 npm test                  # unit tests (Vitest)
 npm run lint              # ESLint for TypeScript, templates and scripts (npm run lint:fix fixes what it can)
-npm run build             # static build with prerendered pages → dist/java-academy/browser
-npm run e2e               # platform tests (Playwright + axe) against the build – run npm run build first
+npm run build             # production build: closed course, no content inside → dist/java-academy/browser
+npm run build:open        # same app with the course as plain files (for e2e) → dist/java-academy-open/browser
+npm run e2e               # Playwright + axe against both builds – run both builds first
 npm run verify:examples   # every example compiles and runs, every exercise is solvable (needs the runner)
 ```
 
-`npm start`, `npm test` and `npm run build` regenerate the content first (`npm run content`). While the dev server
-is running, run `npm run content` again after changing `content/` or `examples/`.
+`npm start`, `npm test` and the builds regenerate the content first (`npm run content` → `content-build/`). While the
+dev server is running, run `npm run content` again after changing `content/` or `examples/` and reload.
+
+The course content is **never bundled into the app**. The production site is a closed course: visitors sign in, an
+admin approves them, and only then does the app load the content from Supabase
+([docs/cloud-setup.md](docs/cloud-setup.md#members-and-approval)). `npm start` and `build:open` load the same content
+from local JSON files instead (`src/app/content/content-source.ts`).
 
 ## Project structure
 
@@ -32,10 +38,13 @@ is running, run `npm run content` again after changing `content/` or `examples/`
 content/<NN-level>/_level.md                    level title and description (01-basics, 02-intermediate)
 content/<NN-level>/<NN-chapter>/_chapter.md     chapter title, description, placement-test question
 content/<NN-level>/<NN-chapter>/<NN-lesson>.md  lesson: Markdown + frontmatter (title, minutes, summary, quiz, exercise)
+content/glossary.yaml                           key terms for /glossary, linked to lessons
 examples/<id>/                                  runnable Java example or exercise
 examples/_check-kit/                            test harness that runs exercise checks
 runner/                                         Java code runner (Java 25, Docker)
-scripts/build-content.mjs                       Markdown + examples → TypeScript modules in src/app/content/generated/
+scripts/build-content.mjs                       content/ + examples/ → validated JSON in content-build/ (git-ignored)
+scripts/upload-content.mjs                      content-build/ → Supabase table "content" (deploy job)
+supabase/migrations/                            database schema: accounts, members, approval, course content
 src/app/                                        the Angular platform
 ```
 
@@ -117,13 +126,15 @@ must pass all of them.
 ## Deployment
 
 The site is static and is published to **GitHub Pages** at https://alexkolov.github.io/java-academy/ by the
-`deploy` job in `.github/workflows/ci.yml` – after every push to `master` whose tests and example checks pass.
+`deploy` job in `.github/workflows/ci.yml` – after every push to `master` whose tests and example checks pass. Before
+publishing, the job applies new database migrations and uploads the course to Supabase.
 
 - **One-time setup:** repository *Settings → Pages → Build and deployment → Source: GitHub Actions*.
 - **Subfolder:** the site lives under `/<repo>/`, so the job builds with `--base-href /java-academy/`. With a custom
   domain, add it under *Settings → Pages*, set the repository variable `BASE_HREF` to `/` and update `SITE.url`.
-- **Not-found pages:** the job copies `index.csr.html` to `404.html`; Pages serves it for unknown paths and the app
-  shows its own not-found page.
+- **Client-rendered pages:** only the account, admin and legal pages are prerendered. `npm run build` copies
+  `index.csr.html` to `index.html` and `404.html` (`scripts/finish-build.mjs`); Pages serves `404.html` for every course
+  URL and the app's router takes over.
 - **Try a subfolder build locally:** `npm run build -- --base-href /java-academy/` (in Git Bash prefix
   `MSYS_NO_PATHCONV=1`), copy `dist/java-academy/browser` into a folder `java-academy/` and serve its parent.
 
@@ -133,16 +144,16 @@ into `SITE.runner.url` in `src/app/core/site.ts`. Pages cannot proxy, so the sit
 (`https://alexkolov.github.io`) must be in the runner's `ALLOWED_ORIGINS` (already set in `docker-compose.yml`).
 In development, `npm start` keeps using the `/api/runner` proxy.
 
-**Accounts** (Google/GitHub/email login, progress in the cloud, admin dashboard) use a free Supabase project – setup,
-login providers and how syncing works in [docs/cloud-setup.md](docs/cloud-setup.md). Database changes are migrations in
-`supabase/migrations/`, applied by `.github/workflows/supabase.yml`; `.github/workflows/supabase-keepalive.yml` calls
-the database once a day so Supabase doesn't pause the project.
+**Accounts** (Google/GitHub/email login, admin approval, progress in the cloud, admin dashboard) and the protected
+course content use a free Supabase project – setup, login providers, approval and syncing in
+[docs/cloud-setup.md](docs/cloud-setup.md). Database changes are migrations in `supabase/migrations/`, applied by the
+deploy job; `.github/workflows/supabase-keepalive.yml` calls the database once a day so Supabase doesn't pause the
+project.
 
 | Workflow | Runs on | Needs (*Settings → Secrets and variables → Actions*) |
 |---|---|---|
-| `ci.yml` – lint, tests, examples, e2e, deploy to Pages | every push / PR | – (Pages source: GitHub Actions; optional variable `BASE_HREF`) |
-| `runner.yml` – build, test, push and deploy the runner | changes in `runner/` | secret `RENDER_DEPLOY_HOOK_URL`, variable `RUNNER_URL` |
-| `supabase.yml` – apply database migrations | changes in `supabase/` | secret `SUPABASE_DB_URL` (session pooler) |
+| `ci.yml` – lint, tests, examples, e2e; deploy: migrations, course upload, Pages | every push / PR | secret `SUPABASE_DB_URL` (session pooler); Pages source: GitHub Actions; optional variable `BASE_HREF` |
+| `runner.yml` – build, test, push and deploy the runner | changes in `runner/` | secrets `RENDER_DEPLOY_HOOK_URL`, `RUNNER_API_TOKEN`; variable `RUNNER_URL` |
 | `supabase-keepalive.yml` – keep the Supabase project awake | daily 04:17 UTC | – (reads `SITE.cloud` from `site.ts`) |
 
 Before publishing, fill in the operator details for the imprint and privacy policy in `src/app/core/site.ts` and

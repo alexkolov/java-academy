@@ -4,6 +4,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter, map, pairwise, startWith } from 'rxjs';
 import { AnalyticsService } from '../core/analytics.service';
+import { ContentService } from '../content/content.service';
 import { CloudService } from '../core/cloud.service';
 import { SITE } from '../core/site';
 import { UI_TEXT } from '../core/ui-text';
@@ -28,7 +29,9 @@ export default class Shell {
   protected readonly repoUrl = SITE.repoUrl;
   protected readonly text = UI_TEXT;
   protected readonly menuOpen = signal(false);
-  private readonly searchDialog = viewChild.required(SearchDialog);
+  private readonly searchDialog = viewChild(SearchDialog);
+  /** The course is open for this visitor – otherwise only the account and legal pages are shown. */
+  protected readonly course = inject(ContentService).available;
   /** Matches the breakpoint in shell.scss below which the sidebar becomes a slide-in menu. */
   protected readonly isMobile = signal(false);
 
@@ -77,9 +80,14 @@ export default class Shell {
     const typing = !!target?.closest('input, textarea, select, [contenteditable="true"]');
     const ctrlK = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k';
     if (ctrlK || (event.key === '/' && !typing)) {
+      if (!this.course()) return;
       event.preventDefault();
-      this.searchDialog().open();
+      this.openSearch();
     }
+  }
+
+  protected openSearch(): void {
+    this.searchDialog()?.open();
   }
 
   protected skipToContent(event: Event): void {

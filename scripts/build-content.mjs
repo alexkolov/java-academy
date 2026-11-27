@@ -1,5 +1,8 @@
-// Reads content/ and examples/ and generates TypeScript modules under
-// src/app/content/generated/ that the app imports (lazy-loaded per lesson).
+// Reads content/ and examples/, validates them and writes the course as JSON files to content-build/:
+//   curriculum.json, lessons/<lesson id>.json, examples/<id>.json, search.json, placement.json, quizzes.json,
+//   summaries.json, glossary.json (from content/glossary.yaml)
+// The app loads them at runtime, never from its bundle: from Supabase for approved members (production build,
+// uploaded by scripts/upload-content.mjs) or as plain files next to the app (`npm start`, the "open" build).
 //
 // content/<NN-level>/_level.md                 level title + description
 // content/<NN-level>/<NN-chapter>/_chapter.md  chapter title, description, placement question
@@ -7,7 +10,7 @@
 // examples/<id>/                               runnable Java example or exercise (see CLAUDE.md)
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
 import { Marked } from 'marked';
@@ -16,7 +19,7 @@ import { createHighlighter } from 'shiki';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CONTENT_DIR = join(ROOT, 'content');
 const EXAMPLES_DIR = join(ROOT, 'examples');
-const OUT_DIR = join(ROOT, 'src/app/content/generated');
+const OUT_DIR = join(ROOT, 'content-build');
 /** Must match LEVELS in src/app/content/content.model.ts. */
 const LEVELS = ['basics', 'intermediate'];
 const THEMES = { light: 'github-light-default', dark: 'github-dark-default' };
@@ -136,7 +139,6 @@ async function buildExamples() {
   const ids = await sortedDirs(EXAMPLES_DIR);
   /** exercise id → check ids declared in its checks/Checks.java */
   const exercises = new Map();
-  await mkdir(join(OUT_DIR, 'examples'), { recursive: true });
   for (const id of ids) {
     const dir = join(EXAMPLES_DIR, id);
     const where = `examples/${id}`;
@@ -165,20 +167,13 @@ async function buildExamples() {
     } else if (existsSync(join(dir, 'checks')) || existsSync(join(dir, 'solution'))) {
       throw new Error(`${where}: checks/ or solution/ found, but meta.json lacks "exercise": true`);
     }
-    await writeTs(join(OUT_DIR, 'examples', `${id}.ts`), `export default ${JSON.stringify(example, null, 2)} satisfies Example;`, "import type { Example } from '../../content.model';");
+    await writeJson(`examples/${id}`, example);
   }
-  const loaders = ids.map((id) => `  '${id}': () => import('./examples/${id}').then((m) => m.default),`).join('\n');
-  await writeTs(
-    join(OUT_DIR, 'examples.ts'),
-    `export const exampleLoaders: Record<string, () => Promise<Example>> = {\n${loaders}\n};`,
-    "import type { Example } from '../content.model';",
-  );
   return { examples: new Set(ids), exercises };
 }
 
 async function buildLessons(examples, exercises) {
   const curriculum = [];
-  const loaders = [];
   const searchDocs = [];
   const placement = [];
   /** All quiz questions per lesson id, for the review page. */
@@ -233,10 +228,7 @@ async function buildLessons(examples, exercises) {
           ...(data.exercise ? { exercise: buildExercise(data.exercise, exercises, where) } : {}),
         };
         chapter.lessons.push({ id, level: levelSlug, chapter: chapterSlug, slug: lessonSlug, title: data.title, minutes: lesson.minutes, summaryMinutes: lesson.summaryMinutes });
-        const out = join(OUT_DIR, 'lessons', `${id}.ts`);
-        await mkdir(join(out, '..'), { recursive: true });
-        await writeTs(out, `export default ${JSON.stringify(lesson, null, 2)} satisfies Lesson;`, "import type { Lesson } from '../../../../content.model';");
-        loaders.push(`  '${id}': () => import('./lessons/${id}').then((m) => m.default),`);
+        await writeJson(`lessons/${id}`, lesson);
         searchDocs.push(...searchDocsFor(lesson, `${level.title} · ${chapter.title}`));
         quizzes.set(lessonSlug, lesson.quiz);
         allQuizzes[id] = lesson.quiz;
@@ -247,17 +239,31 @@ async function buildLessons(examples, exercises) {
     }
     curriculum.push(level);
   }
-  await writeTs(join(OUT_DIR, 'search.ts'), `export default ${JSON.stringify(searchDocs)} satisfies SearchDoc[];`, "import type { SearchDoc } from '../content.model';");
-  await writeTs(join(OUT_DIR, 'placement.ts'), `export default ${JSON.stringify(placement, null, 2)} satisfies PlacementQuestion[];`, "import type { PlacementQuestion } from '../content.model';");
-  await writeTs(join(OUT_DIR, 'summaries.ts'), `export default ${JSON.stringify(allSummaries)} satisfies Record<string, string>;`, '');
-  await writeTs(join(OUT_DIR, 'quizzes.ts'), `export default ${JSON.stringify(allQuizzes)} satisfies Record<string, QuizQuestion[]>;`, "import type { QuizQuestion } from '../content.model';");
-  await writeTs(
-    join(OUT_DIR, 'curriculum.ts'),
-    `export const curriculum: Level[] = ${JSON.stringify(curriculum, null, 2)};\n\n` +
-      `export const lessonLoaders: Record<string, () => Promise<Lesson>> = {\n${loaders.join('\n')}\n};`,
-    "import type { Lesson, Level } from '../content.model';",
-  );
-  return loaders.length;
+  await writeJson('search', searchDocs);
+  await writeJson('placement', placement);
+  await writeJson('summaries', allSummaries);
+  await writeJson('quizzes', allQuizzes);
+  await writeJson('curriculum', curriculum);
+  return Object.keys(allQuizzes);
+}
+
+/** content/glossary.yaml: key terms with links to the lessons that explain them – every linked lesson must exist. */
+async function buildGlossary(lessonIds) {
+  const file = 'content/glossary.yaml';
+  const yaml = (await readFile(join(ROOT, file), 'utf8')).replace(/\r\n/g, '\n');
+  const entries = matter(`---\nentries:\n${yaml.replace(/^/gm, '  ')}\n---\n`).data.entries ?? [];
+  const ids = new Set(lessonIds);
+  const seen = new Set();
+  const glossary = entries.map((entry) => {
+    if (!entry?.id || !entry.term || !entry.text) throw new Error(`${file}: entry ${JSON.stringify(entry?.id)} needs id, term and text.`);
+    if (seen.has(entry.id)) throw new Error(`${file}: duplicate id "${entry.id}".`);
+    seen.add(entry.id);
+    const lessons = entry.lessons ?? [];
+    const missing = lessons.filter((id) => !ids.has(id));
+    if (missing.length) throw new Error(`${file}: "${entry.id}" links to unknown lessons: ${missing.join(', ')}`);
+    return { id: String(entry.id), term: String(entry.term), text: String(entry.text), lessons };
+  });
+  await writeJson('glossary', glossary);
 }
 
 async function readMeta(file) {
@@ -378,12 +384,15 @@ function buildExercise(def, exercises, file) {
   };
 }
 
-async function writeTs(path, body, imports) {
-  await writeFile(path, `// Generated by scripts/build-content.mjs – do not edit.\n${imports}\n\n${body}\n`);
+async function writeJson(key, data) {
+  const path = join(OUT_DIR, `${key}.json`);
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, JSON.stringify(data));
 }
 
 await rm(OUT_DIR, { recursive: true, force: true });
 await mkdir(OUT_DIR, { recursive: true });
 const { examples, exercises } = await buildExamples();
-const lessonCount = await buildLessons(examples, exercises);
-console.log(`Content built: ${lessonCount} lessons, ${examples.size} examples (${exercises.size} exercises).`);
+const lessonIds = await buildLessons(examples, exercises);
+await buildGlossary(lessonIds);
+console.log(`Content built into content-build/: ${lessonIds.length} lessons, ${examples.size} examples (${exercises.size} exercises).`);

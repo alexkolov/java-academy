@@ -14,14 +14,16 @@ Runner: [runner/README.md](runner/README.md)
 content/<NN-level>/_level.md                   level title + description (levels: 01-basics, 02-intermediate)
 content/<NN-level>/<NN-chapter>/_chapter.md    chapter title, description, placement question
 content/<NN-level>/<NN-chapter>/<NN-lesson>.md lesson: Markdown + frontmatter
+content/glossary.yaml                          key terms for /glossary with links to lessons
 examples/<id>/                                 runnable Java example or exercise (see below)
 examples/_check-kit/                           CheckKit.java + CheckRunner.java, added to every exercise run
 materials/                                     raw source material from the user (git-ignored) – input for lessons
 runner/                                        Java 25 code runner service (Docker), no dependencies
-supabase/migrations/                           database schema for accounts (Supabase), see docs/cloud-setup.md
-scripts/build-content.mjs                      content/ + examples/ → src/app/content/generated/*.ts (validates!)
+supabase/migrations/                           database schema: accounts, members/approval, course content (docs/cloud-setup.md)
+scripts/build-content.mjs                      content/ + examples/ → content-build/*.json (validates!, git-ignored)
+scripts/upload-content.mjs                     content-build/ → Supabase table "content" (CI deploy job)
 scripts/verify-examples.mjs                    runs every example/exercise against the runner
-src/app/content/                               data model (content.model.ts), ContentService, glossary.ts
+src/app/content/                               data model, ContentService, content-source.ts, course.guard.ts
 src/app/core/                                  progress, runner client, search, theme, ui-text.ts, site.ts
 src/app/layout/                                shell, header, sidebar (level switch), search dialog
 src/app/pages/                                 home, level, lesson (playground, exercise, quiz), tools, legal
@@ -34,14 +36,15 @@ URLs: `/` home · `/basics`, `/intermediate` level pages · `/<level>/<chapter>/
 ## Commands
 
 ```bash
-npm start                 # dev server :4200 (runs `npm run content` first); /api/runner is proxied to :8090
+npm start                 # dev server :4200, open course from content-build/ (runs `npm run content` first); /api/runner → :8090
 npm run runner            # start the Java runner (Docker) on :8090 – needed for Run/Check
 npm run content           # regenerate content after editing content/ or examples/
 npm run verify:examples   # all examples compile/run, exercises: starter fails, solution passes (runner must run)
 npm test                  # Vitest unit tests
 npm run lint              # ESLint (typescript-eslint + angular-eslint incl. template a11y); lint:fix to auto-fix
-npm run build             # static prerendered build → dist/java-academy/browser (CI deploys it to GitHub Pages)
-npm run e2e               # Playwright + axe against the build
+npm run build             # production build, closed course without content → dist/java-academy/browser (deployed to Pages)
+npm run build:open        # same app, course as files → dist/java-academy-open/browser (for e2e)
+npm run e2e               # Playwright + axe: platform.spec.ts on the open build, members.spec.ts on the production build
 npx ngc -p tsconfig.app.json --noEmit   # type-check app incl. templates without the Angular CLI
 ```
 
@@ -98,8 +101,8 @@ Rules (the build fails on most violations):
   compact source files (`void main()`, `IO.println`, `IO.readln`); classic `public static void main(String[] args)`
   is introduced in the classes chapter. Don't use preview features (`--enable-preview` is not available).
 - Tone: second person ("you"), plain English, short sentences, no filler. Explain *why*, not just *how*.
-- When a lesson introduces a term from `src/app/content/glossary.ts`, add the lesson id to that entry's `lessons`
-  (and add new key terms). `glossary.spec.ts` checks that linked lessons exist.
+- When a lesson introduces a term from `content/glossary.yaml`, add the lesson id to that entry's `lessons`
+  (and add new key terms). The content build fails on unknown lesson ids.
 - `src/app/core/search.service.spec.ts` uses the seed lessons – update it if those lessons change.
 
 ### Examples (`examples/<id>/`)
@@ -159,15 +162,28 @@ runner fails closed if that's impossible – never weaken this; `scripts/smoke-r
 The frontend calls it through `RunnerService` (`src/app/core/runner.service.ts`) at `SITE.runner.url`.
 Changing the request/response format means changing `runner/src`, `runner.service.ts` and `verify-examples.mjs` together.
 
-## Accounts (Supabase)
+## Closed course and accounts (Supabase)
 
-Optional login (Google, GitHub, email) with progress sync and an admin dashboard, on when `SITE.cloud` is set – details
-in [docs/cloud-setup.md](docs/cloud-setup.md). Code: `CloudService` (`src/app/core/cloud.service.ts`), `progress-merge.ts`,
-`pages/account`, `pages/admin`.
-- Schema changes: add a new `supabase/migrations/<YYYYMMDDHHMMSS>_<name>.sql` (never edit an applied one); the push
-  to `master` applies it (`.github/workflows/supabase.yml`, secret `SUPABASE_DB_URL` = session pooler URL – the direct
+The deployed site is a **closed course**: only the account page (sign-in, "waiting for approval"), `/admin` and the
+legal pages are public. New accounts are `pending` until an admin approves them on `/admin` (table `members`,
+function `set_member_status`, `has_access()` decides). Details: [docs/cloud-setup.md](docs/cloud-setup.md).
+- **Course content must never be bundled into the app.** Pages load it at runtime through `ContentService`
+  (`levels()`, `loadLesson`, `loadExample`, `get('search' | 'quizzes' | …)`), never by importing `content-build/`.
+  `CONTENT_SOURCE` (`src/app/content/content-source.ts`) is `members` in production (Supabase table `content`,
+  approved accounts only) and `files` in `npm start` / `build:open` (angular.json `fileReplacements` + assets).
+  `e2e/members.spec.ts` fails if lesson text shows up in the production build.
+- Course routes sit behind `courseGuard` (`app.routes.ts`) and render on the client only; only `account`, `admin`,
+  `imprint`, `privacy` are prerendered (`app.routes.server.ts`). Unauthorized visitors go to `/account?next=…`.
+- The code runner only runs code for approved members (`SUPABASE_URL` in `render.yaml`, `runner/src/Access.java`);
+  `RunnerService` sends the access token.
+- Code: `CloudService` (`src/app/core/cloud.service.ts`, `access`, `members()`), `progress-merge.ts`, `pages/account`,
+  `pages/admin` (`admin-members.ts`). Only approved accounts sync progress (RLS on `progress`).
+- Schema changes: add a new `supabase/migrations/<YYYYMMDDHHMMSS>_<name>.sql` (never edit an applied one); the deploy
+  job in `ci.yml` applies it, then uploads the course (secret `SUPABASE_DB_URL` = session pooler URL – the direct
   connection is IPv6-only and fails on GitHub runners). Every table needs RLS plus explicit `grant`s (new tables are
   not exposed to the Data API automatically).
+- The repository is public, so `content/` and `examples/` (incl. solutions) are readable on GitHub – the protection
+  covers the published site, not the repo.
 - The publishable key in `site.ts` is public by design; never put the secret/service-role key, OAuth client secrets or
   the database URL into the repo.
 - `keep_alive()` + `.github/workflows/supabase-keepalive.yml` keep the free project from pausing – don't remove them.
@@ -188,7 +204,8 @@ Same conventions as the Angular Academy:
 - Hosting: GitHub Pages under the subfolder `/java-academy/` (`--base-href`). Never hard-code root-relative URLs
   (`/foo`, `location.origin`) – use `routerLink`, relative paths or `document.baseURI`. No server-side redirects,
   headers or proxies are available; the runner is called by absolute URL in production (`SITE.runner.url`).
-- Prerendering: every route in `app.routes.ts` needs a matching entry in `app.routes.server.ts`. Code that touches
+- Prerendering: `app.routes.server.ts` prerenders only pages without course content; everything else is
+  `RenderMode.Client` (`scripts/finish-build.mjs` writes index.html/404.html). Code that touches
   `window`, `localStorage` or `fetch` must only run in the browser (`afterNextRender`, click handlers, `BrowserStorage`).
 - Progress (`ProgressService`, localStorage key `<prefix>.progress`) is keyed by lesson id; certificates are per level
   (`certificates.basics`, `certificates.intermediate`). Exercise code drafts: `<prefix>.code.<example id>`.
@@ -198,5 +215,5 @@ Same conventions as the Angular Academy:
 ## Housekeeping
 
 - Text files use LF line endings (the Windows checkout converts via `core.autocrlf`).
-- Generated files under `src/app/content/generated/` are git-ignored – never edit them.
+- `content-build/` is generated and git-ignored – never edit it.
 - Commit or push only when the user asks.

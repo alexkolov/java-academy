@@ -48,7 +48,7 @@ export default class PlacementPage {
   protected readonly dontKnow = DONT_KNOW;
 
   private readonly questions = resource({
-    loader: () => import('../../content/generated/placement').then((m) => m.default),
+    loader: () => this.content.get('placement'),
   });
 
   protected readonly chapters = computed<PlacementChapter[]>(() => {

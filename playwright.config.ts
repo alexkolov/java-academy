@@ -1,11 +1,13 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const port = 4173;
 const ci = !!process.env['CI'];
+/** "open" build: course from plain files (platform features). Production build: the closed course. */
+const OPEN = { port: 4173, dir: 'dist/java-academy-open/browser' };
+const MEMBERS = { port: 4174, dir: 'dist/java-academy/browser' };
 
 /**
  * End-to-end tests of the platform itself (not of the course examples).
- * They run against the prerendered build: `npm run build`, then `npm run e2e`.
+ * Build first: `npm run build && npm run build:open`, then `npm run e2e`.
  */
 export default defineConfig({
   testDir: './e2e',
@@ -16,19 +18,18 @@ export default defineConfig({
   retries: ci ? 1 : 0,
   reporter: ci ? [['github'], ['list']] : 'list',
   use: {
-    baseURL: `http://localhost:${port}`,
     trace: 'retain-on-failure',
+    // Locally the installed Chrome is enough; CI installs Playwright's Chromium.
+    ...devices['Desktop Chrome'],
+    channel: ci ? undefined : 'chrome',
   },
   projects: [
-    {
-      name: 'chromium',
-      // Locally the installed Chrome is enough; CI installs Playwright's Chromium.
-      use: { ...devices['Desktop Chrome'], channel: ci ? undefined : 'chrome' },
-    },
+    { name: 'open', testMatch: 'platform.spec.ts', use: { baseURL: `http://localhost:${OPEN.port}` } },
+    { name: 'members', testMatch: 'members.spec.ts', use: { baseURL: `http://localhost:${MEMBERS.port}` } },
   ],
-  webServer: {
-    command: `npx serve dist/java-academy/browser -l ${port} --no-clipboard`,
+  webServer: [OPEN, MEMBERS].map(({ port, dir }) => ({
+    command: `npx serve ${dir} -l ${port} --no-clipboard`,
     url: `http://localhost:${port}/`,
     reuseExistingServer: !ci,
-  },
+  })),
 });

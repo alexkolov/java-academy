@@ -22,7 +22,7 @@ that changes the runner (or manually via *Actions → Runner → Run workflow*):
 2. pushes it to GitHub Container Registry as `ghcr.io/<owner>/java-academy-runner:<commit>` and `:latest`,
 3. calls the service's deploy hook with that image,
 4. waits until `/health` reports the new version and smoke-tests it (`scripts/smoke-runner.mjs`) – including that
-   learner code **cannot reach the internet**.
+   learner code **cannot reach the internet** and that runs **without an approved account are refused**.
 
 One-time setup:
 
@@ -36,8 +36,12 @@ One-time setup:
 4. **Connect the pipeline:** in Render, *java-academy-runner → Settings → Deploy Hook*, copy the URL. In GitHub
    (*Settings → Secrets and variables → Actions*) add it as **secret** `RENDER_DEPLOY_HOOK_URL`, and add the service
    URL (e.g. `https://java-academy-runner.onrender.com`) as **variable** `RUNNER_URL`.
-5. **Point the site at it:** put the same URL into `SITE.runner.url` in `src/app/core/site.ts` and push.
-6. Re-run the failed workflow – from now on every runner change deploys by itself.
+5. **Pipeline token:** create a random value (e.g. `openssl rand -hex 32`, or a password manager). Add it in Render
+   (*java-academy-runner → Environment*) as `RUNNER_API_TOKEN` and in GitHub as **secret** `RUNNER_API_TOKEN`. The
+   smoke test uses it to run code without a learner account. If the service wasn't created from the Blueprint, also add
+   `SUPABASE_URL` and `SUPABASE_KEY` from `render.yaml` in the dashboard.
+6. **Point the site at it:** put the same URL into `SITE.runner.url` in `src/app/core/site.ts` and push.
+7. Re-run the failed workflow – from now on every runner change deploys by itself.
 
 Things to know about the free instance:
 
@@ -96,6 +100,12 @@ network isolation mode and the image version (`RUNNER_VERSION`), or `503` if iso
 The runner executes untrusted code. The Java process boundary alone is **not** a sandbox – isolation comes from the
 environment around it, which must be kept:
 
+- **Only approved members** (production): with `SUPABASE_URL` set, `/run` needs `Authorization: Bearer <token>` –
+  the learner's Supabase access token, which the site sends automatically. The runner asks Supabase
+  (`POST /rest/v1/rpc/has_access` with that token) whether the account is approved and caches a "yes" for 5 minutes
+  per token (`Access.java`). No or invalid token → 401, not approved → 403, Supabase unreachable → 503 (fails
+  closed). `RUNNER_API_TOKEN` is a second, static key for the pipeline. Without `SUPABASE_URL` and
+  `RUNNER_API_TOKEN` everyone may run code – fine on your machine and in CI, never on a public host.
 - **No internet access** for learner code. With Docker Compose the runner sits on an `internal` network and only the
   Caddy proxy (forwarding `/run` and `/health`) is published. On Render (`NETWORK_ISOLATION=unshare`) each learner
   JVM runs in its own empty network namespace; the runner refuses to run code if that doesn't work, and the deploy
@@ -106,10 +116,9 @@ environment around it, which must be kept:
 - Per-run limits (timeout, heap, output size) and a per-IP rate limit (`RATE_LIMIT_PER_MINUTE`).
 
 Known limits: runs of different learners share the same container and user, so a malicious program could in theory
-see files of a run that executes at the same moment, or use up the container's resources until its timeout. For an
-internal training platform this is acceptable; for a public deployment put the runner behind authentication or a
-gateway with stricter rate limits, and consider one container per run (e.g. gVisor/Firecracker) if the threat model
-requires it.
+see files of a run that executes at the same moment, or use up the container's resources until its timeout. With
+only approved members allowed to run code this is acceptable for a training platform; consider one container per run
+(e.g. gVisor/Firecracker) if the threat model requires more.
 
 ## Configuration (environment variables)
 
@@ -133,6 +142,9 @@ requires it.
 | `RUNNER_VERSION` | `dev` | shown by `/health`; set at image build time (`--build-arg`) |
 | `RUNNER_HEAP` | `384m` | heap of the runner JVM itself (the in-process compiler), set in the Dockerfile's `CMD` |
 | `ALLOWED_ORIGINS` | – | comma-separated origins for CORS, only needed for cross-origin calls |
+| `SUPABASE_URL` | – | Supabase project URL: when set, only approved members may run code (see Security model) |
+| `SUPABASE_KEY` | – | the project's publishable key, required with `SUPABASE_URL` |
+| `RUNNER_API_TOKEN` | – | static bearer token that may always run code (pipeline smoke test, `verify-examples` against a protected runner) |
 
 ## Possible extensions
 

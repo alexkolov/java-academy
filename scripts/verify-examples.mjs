@@ -8,20 +8,19 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const GENERATED = join(ROOT, 'src/app/content/generated/examples');
+const GENERATED = join(ROOT, 'content-build/examples');
 const RUNNER = process.env.RUNNER_URL ?? 'http://localhost:8090';
 const MARKER = '@@CHECK ';
 const only = process.argv[2];
 
 async function loadExample(file) {
-  const ts = await readFile(join(GENERATED, file), 'utf8');
-  return JSON.parse(ts.slice(ts.indexOf('export default ') + 'export default '.length, ts.lastIndexOf(' satisfies')));
+  return JSON.parse(await readFile(join(GENERATED, file), 'utf8'));
 }
 
 async function run(files, main, stdin = '') {
   const response = await fetch(`${RUNNER}/run`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...(process.env.RUNNER_API_TOKEN ? { Authorization: `Bearer ${process.env.RUNNER_API_TOKEN}` } : {}) },
     body: JSON.stringify({ files, ...main, stdin }),
   });
   if (!response.ok) throw new Error(`runner answered ${response.status}: ${await response.text()}`);
@@ -49,7 +48,7 @@ async function solutionFiles(example) {
 }
 
 const failures = [];
-const files = (await readdir(GENERATED)).filter((f) => f.endsWith('.ts') && (!only || f === `${only}.ts`));
+const files = (await readdir(GENERATED)).filter((f) => f.endsWith('.json') && (!only || f === `${only}.json`));
 for (const file of files) {
   const example = await loadExample(file);
   try {

@@ -6,10 +6,18 @@
   <ul>
     @if (cloud) {
       <li>There are no cookies, no third-party tracking and no ads.</li>
-      <li>
-        Your learning progress is stored in your browser. Only if you choose to sign in (with
-        Google, GitHub or email) is it also stored in your account at Supabase.
-      </li>
+      @if (members) {
+        <li>
+          The course is only open to members: you sign in (with Google, GitHub or email) and an
+          admin approves your account. Your learning progress is stored in your browser and in your
+          account at Supabase.
+        </li>
+      } @else {
+        <li>
+          Your learning progress is stored in your browser. Only if you choose to sign in (with
+          Google, GitHub or email) is it also stored in your account at Supabase.
+        </li>
+      }
       <li>
         Page views are counted without cookies – anonymously, linked to the account only for
         signed-in visitors.
@@ -102,8 +110,14 @@
   @if (cloud) {
     <h2>Account (sign in with Google, GitHub or email)</h2>
     <p>
-      An account is optional. You can create one on the
-      <a [routerLink]="['/', 'account']">account</a> page with an email address and password.
+      @if (members) {
+        The course is only open to approved members, so you need an account. You can create one on
+        the <a [routerLink]="['/', 'account']">account</a> page with Google, GitHub or an email
+        address and password.
+      } @else {
+        An account is optional. You can create one on the
+        <a [routerLink]="['/', 'account']">account</a> page with an email address and password.
+      }
       @if (site.cloud.emails) {
         You then get an email to confirm it and, if you ask for it, to reset your password.
       }
@@ -115,6 +129,14 @@
       stored so you can use them on every device. The legal basis is providing the account you
       request (Art. 6 (1) (b) GDPR).
     </p>
+    @if (members) {
+      <p>
+        To decide on your access, the admins of this site see your name, email address, the way you
+        signed in (Google, GitHub or email), when you signed up and whether your account is
+        approved. When you run code, the code runner checks with Supabase that your account is
+        approved; it only remembers the result for a few minutes and stores nothing else about you.
+      </p>
+    }
     <p>
       The data is stored by Supabase, Inc. (USA). For possible access from the USA, Supabase uses
       the European Commission's standard contractual clauses (Art. 46 GDPR); see

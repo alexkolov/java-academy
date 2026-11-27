@@ -17,6 +17,16 @@ services:
         value: unshare
       - key: ALLOWED_ORIGINS
         value: https://alexkolov.github.io
+      # Only approved members may run code: the runner checks the learner's Supabase access token (public values,
+      # same as SITE.cloud in src/app/core/site.ts).
+      - key: SUPABASE_URL
+        value: https://apmoszcxsxmiepfpvsdv.supabase.co
+      - key: SUPABASE_KEY
+        value: sb_publishable_q2GRKfK9j4ViLpF1z6VdpA_qyMRybsG
+      # Secret for the pipeline's smoke test – set it in the dashboard, and the same value as the GitHub secret
+      # RUNNER_API_TOKEN (runner/README.md "Deploy to Render").
+      - key: RUNNER_API_TOKEN
+        sync: false
       - key: TRUST_PROXY
         value: 'true'
       - key: PROXY_HOPS

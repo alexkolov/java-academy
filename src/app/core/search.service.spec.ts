@@ -1,12 +1,17 @@
 import { TestBed } from '@angular/core/testing';
+import { ContentService } from '../content/content.service';
+import searchDocs from '../../../content-build/search.json';
 import { SearchService } from './search.service';
 
-// Runs against the real generated index (npm test builds the content first).
+// Runs against the real search index (npm test builds the content first).
 // Uses the seed lessons in content/ – adjust the expectations when those lessons change.
 describe('SearchService', () => {
   let service: SearchService;
 
   beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: ContentService, useValue: { get: () => Promise.resolve(searchDocs) } }],
+    });
     service = TestBed.inject(SearchService);
   });
 

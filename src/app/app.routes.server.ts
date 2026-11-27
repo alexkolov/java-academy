@@ -1,25 +1,12 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
-import { LEVELS } from './content/content.model';
-import { curriculum } from './content/generated/curriculum';
 
-const STATIC_PAGES = ['', 'imprint', 'privacy', 'cheatsheet', 'certificate', 'notes', 'glossary', 'account', 'admin', 'review', 'placement'];
+/**
+ * Only pages without course content are prerendered. The course is loaded in the browser at runtime – for approved
+ * members only – so its pages render on the client (Pages serves 404.html = index.csr.html for them, see ci.yml).
+ */
+const STATIC_PAGES = ['account', 'imprint', 'privacy', 'admin'];
 
 export const serverRoutes: ServerRoute[] = [
   ...STATIC_PAGES.map((path): ServerRoute => ({ path, renderMode: RenderMode.Prerender })),
-  {
-    path: ':level',
-    renderMode: RenderMode.Prerender,
-    getPrerenderParams: async () => LEVELS.map((level) => ({ level })),
-  },
-  {
-    path: ':level/:chapter/:lesson',
-    renderMode: RenderMode.Prerender,
-    getPrerenderParams: async () =>
-      curriculum.flatMap((level) =>
-        level.chapters.flatMap((chapter) =>
-          chapter.lessons.map((lesson) => ({ level: level.slug, chapter: chapter.slug, lesson: lesson.slug })),
-        ),
-      ),
-  },
   { path: '**', renderMode: RenderMode.Client },
 ];

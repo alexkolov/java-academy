@@ -27,7 +27,7 @@ export default class CheatsheetPage {
     ),
   );
   protected readonly summaries = resource({
-    loader: () => import('../../content/generated/summaries').then((m) => m.default as Record<string, string>),
+    loader: () => this.content.get('summaries'),
   });
 
   constructor() {

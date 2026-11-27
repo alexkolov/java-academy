@@ -13,7 +13,7 @@ export default defineConfig(
     'coverage/',
     'test-results/',
     'playwright-report/',
-    'src/app/content/generated/',
+    'content-build/',
     'runner/',
     'examples/',
     'materials/',

@@ -1,22 +1,54 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { CONTENT_SOURCE } from '../../content/content-source';
+import { ContentService } from '../../content/content.service';
 import { CloudService } from '../../core/cloud.service';
 import { SITE } from '../../core/site';
 import { UI_TEXT } from '../../core/ui-text';
 
-/** Sign in with Google, GitHub or email so the progress is saved in the cloud and shows up on every device. */
+/**
+ * Sign in with Google, GitHub or email so the progress is saved in the cloud and shows up on every device. In the
+ * closed course (CONTENT_SOURCE "members") this is also the entrance: new accounts wait here until an admin
+ * approves them, then the page leads on to where the visitor wanted to go (`?next=`).
+ */
 @Component({
   selector: 'app-account-page',
   imports: [RouterLink],
   template: `
     <div class="prose account">
-      <h1>{{ text.account }}</h1>
+      <h1>{{ members && !cloud.user() ? text.signInTitle : text.account }}</h1>
 
       @if (!cloud.enabled) {
-        <p>{{ text.accountUnavailable }}</p>
+        <p>{{ members ? text.courseUnavailable : text.accountUnavailable }}</p>
       } @else if (cloud.restoring()) {
         <p role="status">{{ text.signingIn }}</p>
+      } @else if (members && cloud.user() && cloud.access() !== 'approved') {
+        @if (cloud.access() === 'rejected') {
+          <h2>{{ text.rejectedTitle }}</h2>
+          <p>{{ text.rejectedText }}</p>
+        } @else {
+          <h2>{{ text.pendingTitle }}</h2>
+          <p>{{ text.pendingText }}</p>
+        }
+        <p class="signed-in">{{ text.signedInAs(cloud.user()!.name) }}</p>
+        <div class="actions">
+          @if (cloud.access() !== 'rejected') {
+            <button type="button" class="button" (click)="checkAgain()" [disabled]="busy()">
+              {{ text.checkAgain }}
+            </button>
+          }
+          <button type="button" class="button secondary" (click)="cloud.signOut()">
+            {{ text.signOut }}
+          </button>
+        </div>
+        <details class="danger">
+          <summary>{{ text.deleteAccount }}</summary>
+          <p>{{ text.deleteAccountText }}</p>
+          <button type="button" class="button secondary" (click)="deleteAccount()">
+            {{ text.deleteAccount }}
+          </button>
+        </details>
       } @else if (cloud.user(); as user) {
         @if (cloud.recovery()) {
           <form class="email-form" (submit)="setPassword($event, newPassword.value)">
@@ -34,6 +66,14 @@ import { UI_TEXT } from '../../core/ui-text';
           </form>
         }
         <p class="signed-in">{{ text.signedInAs(user.name) }}</p>
+        @if (members) {
+          @if (content.loadError(); as error) {
+            <p class="message" role="alert">{{ text.courseLoadError(error) }}</p>
+          }
+          <p>
+            <a class="button" [routerLink]="next() ?? '/'">{{ text.toCourse }}</a>
+          </p>
+        }
         @if (cloud.isAdmin()) {
           <p>
             <a [routerLink]="['/', 'admin']">{{ text.adminDashboard }}</a>
@@ -78,7 +118,7 @@ import { UI_TEXT } from '../../core/ui-text';
           </button>
         </details>
       } @else {
-        <p>{{ text.accountIntro }}</p>
+        <p>{{ members ? text.membersIntro : text.accountIntro }}</p>
         <div class="providers">
           <button type="button" class="button" (click)="cloud.signIn('google', returnPath())">
             {{ text.signInGoogle }}
@@ -206,14 +246,23 @@ import { UI_TEXT } from '../../core/ui-text';
 })
 export default class AccountPage {
   private readonly title = inject(Title);
+  private readonly router = inject(Router);
   protected readonly cloud = inject(CloudService);
+  protected readonly content = inject(ContentService);
+  protected readonly members = CONTENT_SOURCE === 'members';
+  /** Where the visitor wanted to go before signing in (set by courseGuard) – only paths within this site. */
+  protected readonly next = signal(safePath(inject(ActivatedRoute).snapshot.queryParamMap.get('next')));
   protected readonly text = UI_TEXT;
   protected readonly message = signal('');
   protected readonly mode = signal<'sign-in' | 'sign-up'>('sign-in');
   protected readonly busy = signal(false);
   /** Password reset needs email delivery (see SITE.cloud.emails). */
   protected readonly emails = SITE.cloud.emails;
-  protected readonly returnPath = computed(() => '/account');
+  /** Sign-in links (OAuth, email) lead back here, keeping `next`. */
+  protected readonly returnPath = computed(() => {
+    const next = this.next();
+    return next ? `/account?next=${encodeURIComponent(next)}` : '/account';
+  });
   protected readonly noticeText = computed(() => {
     const notice = this.cloud.notice();
     return notice ? this.text.cloudNotice[notice] : '';
@@ -230,6 +279,25 @@ export default class AccountPage {
 
   constructor() {
     effect(() => this.title.setTitle(`${this.text.account} – ${this.text.appName}`));
+    // Approved (right after signing in, or after "Check again"): continue to the page the visitor came for.
+    effect(() => {
+      const next = this.next();
+      if (this.members && next && this.cloud.access() === 'approved') {
+        this.next.set(null);
+        void this.content.open().then((open) => open && this.router.navigateByUrl(next));
+      }
+    });
+  }
+
+  protected async checkAgain(): Promise<void> {
+    this.message.set('');
+    this.busy.set(true);
+    try {
+      await this.cloud.refreshAccess();
+      if (this.cloud.access() === 'pending') this.message.set(this.text.stillPending);
+    } finally {
+      this.busy.set(false);
+    }
   }
 
   protected async submitEmail(event: Event, email: string, password: string): Promise<void> {
@@ -263,4 +331,9 @@ export default class AccountPage {
     if (!confirm(this.text.deleteAccountConfirm)) return;
     if (await this.cloud.deleteAccount()) this.message.set(this.text.accountDeleted);
   }
+}
+
+/** Accepts only paths on this site ("/basics/…"), never another origin ("//evil.example"). */
+function safePath(path: string | null): string | null {
+  return path && /^\/(?![/\\])/.test(path) ? path : null;
 }

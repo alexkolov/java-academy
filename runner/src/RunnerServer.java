@@ -23,11 +23,15 @@ import java.util.concurrent.TimeUnit;
  *                "run":{"stdout":"…","stderr":"…","exitCode":0,"timedOut":false,"truncated":false,"durationMs":…}}
  * GET  /health  {"ok":true,"java":"25…"}
  * </pre>
+ * With SUPABASE_URL set, /run needs "Authorization: Bearer <token>" of an approved account (see {@link Access}).
+ * <pre>
+ * </pre>
  */
 public final class RunnerServer {
   private final Config config;
   private final Sandbox sandbox;
   private final Semaphore slots;
+  private final Access access;
   /** Why the runner must not run code (network isolation broken), or null. */
   private final String unsafe;
   private final Map<String, Deque<Long>> requestsByClient = new ConcurrentHashMap<>();
@@ -36,6 +40,7 @@ public final class RunnerServer {
     this.config = config;
     this.sandbox = new Sandbox(config);
     this.slots = new Semaphore(config.maxConcurrent(), true);
+    this.access = new Access(config);
     this.unsafe = sandbox.checkNetworkIsolation();
   }
 
@@ -47,8 +52,9 @@ public final class RunnerServer {
     server.createContext("/health", runner::handleHealth);
     server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
     server.start();
-    System.out.printf("Java Academy runner listening on :%d (Java %d, %d parallel runs, network isolation: %s)%n",
-        config.port(), config.javaRelease(), config.maxConcurrent(), config.isolateNetwork() ? "unshare" : "none");
+    System.out.printf("Java Academy runner listening on :%d (Java %d, %d parallel runs, network isolation: %s, access: %s)%n",
+        config.port(), config.javaRelease(), config.maxConcurrent(), config.isolateNetwork() ? "unshare" : "none",
+        runner.access.enabled() ? "approved members" : "everyone");
     if (runner.unsafe != null) {
       System.out.println("REFUSING TO RUN CODE – network isolation does not work: " + runner.unsafe);
     }
@@ -64,6 +70,7 @@ public final class RunnerServer {
       }
       send(exchange, 200, Map.of("ok", true, "java", Runtime.version().toString(), "release", config.javaRelease(),
           "networkIsolation", config.isolateNetwork() ? "unshare" : "none",
+          "access", access.enabled() ? "members" : "open",
           "version", System.getenv().getOrDefault("RUNNER_VERSION", "dev")));
     }
   }
@@ -82,6 +89,21 @@ public final class RunnerServer {
       if (isRateLimited(clientOf(exchange))) {
         sendError(exchange, 429, "Too many runs – please wait a moment.");
         return;
+      }
+      switch (access.check(exchange.getRequestHeaders().getFirst("Authorization"))) {
+        case ALLOWED -> { }
+        case SIGN_IN -> {
+          sendError(exchange, 401, "Please sign in to run code.");
+          return;
+        }
+        case NOT_APPROVED -> {
+          sendError(exchange, 403, "Your account has not been approved yet.");
+          return;
+        }
+        case UNAVAILABLE -> {
+          sendError(exchange, 503, "The runner can't check your account right now – please try again.");
+          return;
+        }
       }
       Sandbox.Request request;
       try {
@@ -176,7 +198,7 @@ public final class RunnerServer {
       headers.set("Access-Control-Allow-Origin", origin);
       headers.set("Vary", "Origin");
       headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-      headers.set("Access-Control-Allow-Headers", "Content-Type");
+      headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
       headers.set("Access-Control-Max-Age", "600");
     }
     if ("OPTIONS".equals(exchange.getRequestMethod())) {

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { CLOUD_CLIENT, CLOUD_CONFIG, CloudService } from './cloud.service';
+import { CLOUD_CLIENT, CLOUD_CONFIG, CloudService, MemberStatus } from './cloud.service';
 import { ProgressService } from './progress.service';
 import { SITE } from './site';
 
@@ -9,9 +9,9 @@ interface Row {
   updated_at: string;
 }
 
-/** Just enough of the Supabase client for CloudService, with the "progress" table in memory. */
-function fakeSupabase(row: Row | null) {
-  const db = { row, uploads: [] as unknown[], clock: 0 };
+/** Just enough of the Supabase client for CloudService, with the "progress" and "members" tables in memory. */
+function fakeSupabase(row: Row | null, status: MemberStatus = 'approved') {
+  const db = { row, status, uploads: [] as unknown[], clock: 0 };
   const user = { id: 'user-1', user_metadata: { user_name: 'octocat' } };
   const client = {
     auth: {
@@ -19,8 +19,12 @@ function fakeSupabase(row: Row | null) {
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => undefined } } }),
       signOut: async () => ({ error: null }),
     },
-    from: () => ({
-      select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: db.row, error: null }) }) }),
+    from: (table: string) => ({
+      select: () => ({
+        eq: () => ({
+          maybeSingle: async () => ({ data: table === 'members' ? { status: db.status } : db.row, error: null }),
+        }),
+      }),
       upsert: (value: { data: unknown }) => ({
         select: () => ({
           single: async () => {
@@ -40,8 +44,8 @@ const key = (name: string) => `${SITE.storagePrefix}.${name}`;
 const remoteProgress = (completedLessons: string[]) => ({ version: 1, completedLessons });
 
 /** Sets up the services as after a page load with a stored session, and waits for the first sync. */
-async function signedIn(row: Row | null) {
-  const supabase = fakeSupabase(row);
+async function signedIn(row: Row | null, status: MemberStatus = 'approved') {
+  const supabase = fakeSupabase(row, status);
   localStorage.setItem(key('auth'), '{"session":"stored"}');
   TestBed.configureTestingModule({
     providers: [
@@ -122,5 +126,17 @@ describe('CloudService', () => {
     expect(cloud.user()).toBeNull();
     expect(progress.progress().completedLessons).toEqual(['a/one']);
     expect(localStorage.getItem(key('cloud'))).toBeNull();
+  });
+
+  it('keeps the progress local while the account waits for approval, and syncs once it is approved', async () => {
+    localStorage.setItem(key('progress'), JSON.stringify(remoteProgress(['a/local'])));
+    const { cloud, db } = await signedIn(null, 'pending');
+    expect(cloud.access()).toBe('pending');
+    expect(db.uploads).toHaveLength(0);
+
+    db.status = 'approved';
+    await cloud.refreshAccess();
+    expect(cloud.access()).toBe('approved');
+    await vi.waitFor(() => expect(db.uploads).toHaveLength(1));
   });
 });

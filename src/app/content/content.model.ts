@@ -126,6 +126,30 @@ export const CHECK_MAIN_CLASS = 'CheckRunner';
 /** Prefix of the stdout lines in which the check kit reports one result as JSON. */
 export const CHECK_MARKER = '@@CHECK ';
 
+/** A key term on the glossary page (content/glossary.yaml). */
+export interface GlossaryEntry {
+  /** Anchor on the glossary page. */
+  id: string;
+  term: string;
+  /** Short explanation. Text in `backticks` is shown as code. */
+  text: string;
+  /** Lesson ids that explain the term in depth. */
+  lessons: string[];
+}
+
+/**
+ * Everything scripts/build-content.mjs produces, by key (content-build/<key>.json, or a row in the Supabase table
+ * "content"). Lessons and examples are loaded one by one: "lessons/<lesson id>", "examples/<example id>".
+ */
+export interface CourseContent {
+  curriculum: Level[];
+  search: SearchDoc[];
+  placement: PlacementQuestion[];
+  quizzes: Record<string, QuizQuestion[]>;
+  summaries: Record<string, string>;
+  glossary: GlossaryEntry[];
+}
+
 /** One searchable lesson section, generated at build time. */
 export interface SearchDoc {
   /** "<lesson id>#<anchor>" – unique. */

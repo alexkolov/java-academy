@@ -1,8 +1,7 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, resource, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { ContentService } from '../../content/content.service';
-import { GLOSSARY } from '../../content/glossary';
 import { UI_TEXT } from '../../core/ui-text';
 
 /** Text split at `backticks`: odd parts are code. */
@@ -24,9 +23,11 @@ export default class GlossaryPage {
   protected readonly text = UI_TEXT;
   protected readonly query = signal('');
 
+  private readonly glossary = resource({ loader: () => this.content.get('glossary') });
+
   private readonly entries = computed(() => {
     const lessons = new Map(this.content.allLessons().map((lesson) => [lesson.id, lesson]));
-    return GLOSSARY.map((entry) => {
+    return (this.glossary.value() ?? []).map((entry) => {
       const { term, text } = entry;
       return {
         id: entry.id,

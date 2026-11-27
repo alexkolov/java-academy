@@ -2,12 +2,15 @@
 //   1. /health answers (retries while the service deploys or wakes up),
 //      with --expect-version <v>: until it reports that version (a new deploy is live),
 //   2. a Hello World program compiles and prints its output,
-//   3. with --expect-no-network: a learner program cannot open outbound connections.
-// Usage: node scripts/smoke-runner.mjs <runner URL> [--expect-version <v>] [--expect-no-network] [--wait-minutes <n>]
+//   3. with --expect-no-network: a learner program cannot open outbound connections,
+//   4. with --expect-auth: /run refuses requests without a token or with a wrong one.
+// The runs authenticate with the environment variable RUNNER_API_TOKEN if it is set.
+// Usage: node scripts/smoke-runner.mjs <runner URL> [--expect-version <v>] [--expect-no-network] [--expect-auth]
+//          [--wait-minutes <n>]
 const [base, ...flags] = process.argv.slice(2);
 if (!base) {
   console.error(
-    'Usage: node scripts/smoke-runner.mjs <runner URL> [--expect-version <v>] [--expect-no-network] [--wait-minutes <n>]',
+    'Usage: node scripts/smoke-runner.mjs <runner URL> [--expect-version <v>] [--expect-no-network] [--expect-auth] [--wait-minutes <n>]',
   );
   process.exit(2);
 }
@@ -15,6 +18,7 @@ const option = (name) => (flags.includes(name) ? flags[flags.indexOf(name) + 1] 
 const url = base.replace(/\/$/, '');
 const expectedVersion = option('--expect-version');
 const waitMinutes = Number(option('--wait-minutes') ?? 5);
+const token = process.env.RUNNER_API_TOKEN;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function waitForHealth() {
@@ -39,10 +43,10 @@ async function waitForHealth() {
   }
 }
 
-async function run(source) {
-  const response = await fetch(`${url}/run`, {
+function post(source, authorization) {
+  return fetch(`${url}/run`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...(authorization ? { Authorization: authorization } : {}) },
     body: JSON.stringify({
       files: [{ path: 'Main.java', content: source }],
       mainFile: 'Main.java',
@@ -50,6 +54,10 @@ async function run(source) {
     }),
     signal: AbortSignal.timeout(120_000),
   });
+}
+
+async function run(source) {
+  const response = await post(source, token && `Bearer ${token}`);
   if (!response.ok) throw new Error(`/run answered ${response.status}: ${await response.text()}`);
   const result = await response.json();
   if (!result.compile.ok)
@@ -84,4 +92,16 @@ void main() {
   if (probe.stdout.includes('OPEN'))
     throw new Error('learner code can reach the internet – the network block is missing');
   console.log('✓ outbound network is blocked');
+}
+
+if (flags.includes('--expect-auth')) {
+  const source = 'void main() {\n    IO.println("must not run");\n}\n';
+  for (const [label, authorization] of [
+    ['no token', undefined],
+    ['a wrong token', 'Bearer not-a-valid-token'],
+  ]) {
+    const response = await post(source, authorization);
+    if (response.status !== 401) throw new Error(`/run with ${label} answered ${response.status} instead of 401`);
+  }
+  console.log('✓ runs need an approved account');
 }

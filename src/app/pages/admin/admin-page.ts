@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, linkedSignal, resource, signal } f
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { AdminStats, CloudService } from '../../core/cloud.service';
+import { AdminMembers } from './admin-members';
 import { SITE } from '../../core/site';
 import { UI_TEXT } from '../../core/ui-text';
 
@@ -48,10 +49,10 @@ const TEXT = {
 
 const CHART = { height: 160, bar: 14, gap: 4 };
 
-/** Visitor statistics for admins (Supabase function admin_stats). Not linked for anyone else. */
+/** Member approval and visitor statistics for admins (Supabase function admin_stats). Not linked for anyone else. */
 @Component({
   selector: 'app-admin-page',
-  imports: [RouterLink],
+  imports: [RouterLink, AdminMembers],
   template: `
     <div class="admin">
       <h1>{{ t().title }}</h1>
@@ -64,6 +65,7 @@ const CHART = { height: 160, bar: 14, gap: 4 };
           <a class="button" [routerLink]="['/', 'account']">{{ t().toAccount }}</a>
         }
       } @else {
+        <app-admin-members />
         <div class="filters">
           <label>
             {{ t().site }}

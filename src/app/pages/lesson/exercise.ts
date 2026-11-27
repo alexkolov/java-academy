@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { Exercise as ExerciseDef, SolutionFile } from '../../content/content.model';
-import { exampleLoaders } from '../../content/generated/examples';
+import { ContentService } from '../../content/content.service';
 import { ProgressService } from '../../core/progress.service';
 import { CheckResult } from '../../core/runner.service';
 import { UI_TEXT } from '../../core/ui-text';
@@ -21,6 +21,7 @@ type CheckState = 'pending' | 'passed' | 'failed';
 })
 export class Exercise {
   private readonly progress = inject(ProgressService);
+  private readonly content = inject(ContentService);
 
   readonly exercise = input.required<ExerciseDef>();
   readonly lessonId = input.required<string>();
@@ -61,8 +62,8 @@ export class Exercise {
 
   protected async toggleSolution(): Promise<void> {
     if (!this.solution()) {
-      const example = await exampleLoaders[this.exercise().example]();
-      this.solution.set(example.solution ?? []);
+      const example = await this.content.loadExample(this.exercise().example);
+      this.solution.set(example?.solution ?? []);
     }
     this.showSolution.update((v) => !v);
   }

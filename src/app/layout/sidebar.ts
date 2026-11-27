@@ -15,7 +15,7 @@ import { ProgressBar } from '../shared/progress-bar';
   template: `
     <nav [attr.aria-label]="text.courseNav">
       <div class="level-switch" role="group" [attr.aria-label]="text.levelNav">
-        @for (level of levels; track level.slug) {
+        @for (level of levels(); track level.slug) {
           <button type="button" [attr.aria-pressed]="level.slug === selected()" (click)="selected.set(level.slug)">
             {{ level.title }}
           </button>
@@ -195,7 +195,7 @@ export class Sidebar {
   private readonly cloud = inject(CloudService);
 
   protected readonly text = UI_TEXT;
-  protected readonly levels = this.content.levels();
+  protected readonly levels = computed(() => this.content.levels());
   private readonly router = inject(Router);
   private readonly url = toSignal(
     this.router.events.pipe(
@@ -229,7 +229,9 @@ export class Sidebar {
       { path: 'notes', icon: '✎', title: text.notes, badge: '' },
       { path: 'certificate', icon: '★', title: text.certificate, badge: '' },
       ...(this.cloud.enabled ? [{ path: 'account', icon: '☁', title: text.account, badge: this.cloud.user() ? '✓' : '' }] : []),
-      ...(this.cloud.isAdmin() ? [{ path: 'admin', icon: '▦', title: 'Admin', badge: '' }] : []),
+      ...(this.cloud.isAdmin()
+        ? [{ path: 'admin', icon: '▦', title: 'Admin', badge: this.cloud.pendingMembers() ? text.pendingBadge(this.cloud.pendingMembers()) : '' }]
+        : []),
     ];
   });
   protected readonly overall = computed(() =>

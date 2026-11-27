@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { CHECK_MAIN_CLASS, Example, SourceFile } from '../../content/content.model';
-import { exampleLoaders } from '../../content/generated/examples';
+import { ContentService } from '../../content/content.service';
 import { BrowserStorage } from '../../core/browser-storage';
 import { CheckResult, CompileDiagnostic, parseCheckOutput, ProgramRun, RunnerError, RunnerService } from '../../core/runner.service';
 import { SITE } from '../../core/site';
@@ -33,6 +33,7 @@ let nextId = 0;
 })
 export class Playground {
   private readonly runner = inject(RunnerService);
+  private readonly content = inject(ContentService);
   private readonly storage = inject(BrowserStorage);
   protected readonly text = UI_TEXT;
   protected readonly javaVersion = SITE.runner.javaVersion;
@@ -71,7 +72,8 @@ export class Playground {
   protected async open(): Promise<void> {
     this.state.set('loading');
     try {
-      const example = await exampleLoaders[this.example()]();
+      const example = await this.content.loadExample(this.example());
+      if (!example) throw new Error(`Unknown example "${this.example()}"`);
       this.data.set(example);
       const draft = this.checkable() ? this.storage.read<SourceFile[]>(this.draftKey()) : undefined;
       this.files.set(isDraftOf(draft, example) ? draft : example.files);
