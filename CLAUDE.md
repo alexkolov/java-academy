@@ -152,6 +152,9 @@ all checks with the compiler message, which is fine).
 It compiles in-process with `javax.tools` (`--release 25`, `-proc:none`) and runs each program in its own JVM
 (`-Xmx128m`, 10 s timeout, output capped). Isolation comes from the container (`runner/docker-compose.yml`): internal
 network without internet, read-only root FS, tmpfs, no capabilities, pids/memory/CPU limits, behind a Caddy proxy.
+Production: Render free web service (0.1 CPU, 512 MB, `render.yaml`), deployed by `.github/workflows/runner.yml`.
+Render can't block egress, so `NETWORK_ISOLATION=unshare` runs each learner JVM in an empty network namespace and the
+runner fails closed if that's impossible – never weaken this; `scripts/smoke-runner.mjs --expect-no-network` checks it.
 The frontend calls it through `RunnerService` (`src/app/core/runner.service.ts`) at `SITE.runner.url`.
 Changing the request/response format means changing `runner/src`, `runner.service.ts` and `verify-examples.mjs` together.
 

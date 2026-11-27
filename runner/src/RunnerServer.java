@@ -28,12 +28,15 @@ public final class RunnerServer {
   private final Config config;
   private final Sandbox sandbox;
   private final Semaphore slots;
+  /** Why the runner must not run code (network isolation broken), or null. */
+  private final String unsafe;
   private final Map<String, Deque<Long>> requestsByClient = new ConcurrentHashMap<>();
 
   private RunnerServer(Config config) {
     this.config = config;
     this.sandbox = new Sandbox(config);
     this.slots = new Semaphore(config.maxConcurrent(), true);
+    this.unsafe = sandbox.checkNetworkIsolation();
   }
 
   public static void main(String[] args) throws IOException {
@@ -44,14 +47,24 @@ public final class RunnerServer {
     server.createContext("/health", runner::handleHealth);
     server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
     server.start();
-    System.out.printf("Java Academy runner listening on :%d (Java %d, %d parallel runs)%n",
-        config.port(), config.javaRelease(), config.maxConcurrent());
+    System.out.printf("Java Academy runner listening on :%d (Java %d, %d parallel runs, network isolation: %s)%n",
+        config.port(), config.javaRelease(), config.maxConcurrent(), config.isolateNetwork() ? "unshare" : "none");
+    if (runner.unsafe != null) {
+      System.out.println("REFUSING TO RUN CODE – network isolation does not work: " + runner.unsafe);
+    }
   }
 
   private void handleHealth(HttpExchange exchange) throws IOException {
     try (exchange) {
       if (!cors(exchange)) return;
-      send(exchange, 200, Map.of("ok", true, "java", Runtime.version().toString(), "release", config.javaRelease()));
+      // Fail closed: a runner whose isolation is broken reports unhealthy, so a deploy of it never goes live.
+      if (unsafe != null) {
+        send(exchange, 503, Map.of("ok", false, "error", "network isolation does not work: " + unsafe));
+        return;
+      }
+      send(exchange, 200, Map.of("ok", true, "java", Runtime.version().toString(), "release", config.javaRelease(),
+          "networkIsolation", config.isolateNetwork() ? "unshare" : "none",
+          "version", System.getenv().getOrDefault("RUNNER_VERSION", "dev")));
     }
   }
 
@@ -60,6 +73,10 @@ public final class RunnerServer {
       if (!cors(exchange)) return;
       if (!"POST".equals(exchange.getRequestMethod())) {
         sendError(exchange, 405, "Use POST.");
+        return;
+      }
+      if (unsafe != null) {
+        sendError(exchange, 503, "The runner is not available right now.");
         return;
       }
       if (isRateLimited(clientOf(exchange))) {
@@ -142,7 +159,12 @@ public final class RunnerServer {
 
   private String clientOf(HttpExchange exchange) {
     String forwarded = exchange.getRequestHeaders().getFirst("X-Forwarded-For");
-    if (config.trustProxy() && forwarded != null && !forwarded.isBlank()) return forwarded.split(",")[0].trim();
+    if (config.trustProxy() && forwarded != null && !forwarded.isBlank()) {
+      // Each proxy appends the address it received the request from, so the client's own entries on the left
+      // can be forged. Count PROXY_HOPS trusted proxies from the right instead.
+      String[] hops = forwarded.split(",");
+      return hops[Math.max(0, hops.length - config.proxyHops())].trim();
+    }
     return exchange.getRemoteAddress().getAddress().getHostAddress();
   }
 

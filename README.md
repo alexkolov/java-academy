@@ -127,9 +127,9 @@ The site is static and is published to **GitHub Pages** at https://alexkolov.git
 - **Try a subfolder build locally:** `npm run build -- --base-href /java-academy/` (in Git Bash prefix
   `MSYS_NO_PATHCONV=1`), copy `dist/java-academy/browser` into a folder `java-academy/` and serve its parent.
 
-The **code runner** is a separate service (Pages can only host static files): deploy `runner/` on a server with Docker
-(see [runner/README.md](runner/README.md)), then put its public HTTPS address into `SITE.runner.url` in
-`src/app/core/site.ts`. Pages cannot proxy, so the site calls the runner cross-origin – the site's origin
+The **code runner** is a separate service (Pages can only host static files). It runs on Render and is deployed by
+`.github/workflows/runner.yml` – one-time setup in [runner/README.md](runner/README.md#deploy-to-render). Its URL goes
+into `SITE.runner.url` in `src/app/core/site.ts`. Pages cannot proxy, so the site calls the runner cross-origin – the site's origin
 (`https://alexkolov.github.io`) must be in the runner's `ALLOWED_ORIGINS` (already set in `docker-compose.yml`).
 In development, `npm start` keeps using the `/api/runner` proxy.
 

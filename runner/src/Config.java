@@ -19,6 +19,8 @@ record Config(
     int maxFiles,
     int rateLimitPerMinute,
     boolean trustProxy,
+    int proxyHops,
+    boolean isolateNetwork,
     Set<String> allowedOrigins) {
 
   static Config fromEnv() throws java.io.IOException {
@@ -38,10 +40,21 @@ record Config(
         intEnv("MAX_FILES", 40),
         intEnv("RATE_LIMIT_PER_MINUTE", 60),
         Boolean.parseBoolean(env("TRUST_PROXY", "false")),
+        Math.max(1, intEnv("PROXY_HOPS", 1)),
+        networkIsolation(env("NETWORK_ISOLATION", "none")),
         Arrays.stream(env("ALLOWED_ORIGINS", "").split(","))
             .map(String::trim)
             .filter(s -> !s.isEmpty())
             .collect(Collectors.toUnmodifiableSet()));
+  }
+
+  /** "none": the environment blocks the network (Docker internal network); "unshare": each run gets its own empty one. */
+  private static boolean networkIsolation(String value) {
+    return switch (value) {
+      case "none" -> false;
+      case "unshare" -> true;
+      default -> throw new IllegalArgumentException("NETWORK_ISOLATION must be \"none\" or \"unshare\", not " + value);
+    };
   }
 
   private static String env(String name, String fallback) {

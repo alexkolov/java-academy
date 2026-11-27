@@ -1,0 +1,38 @@
+# Render Blueprint for the Java code runner (https://render.com/docs/blueprint-spec).
+# Create it once: Render dashboard → New → Blueprint → this repository. Settings live here, not in the dashboard.
+# Deploys of new images come from .github/workflows/runner.yml (deploy hook), see runner/README.md.
+services:
+  - type: web
+    name: java-academy-runner
+    runtime: image
+    image:
+      url: ghcr.io/alexkolov/java-academy-runner:latest
+    plan: free
+    region: frankfurt
+    healthCheckPath: /health
+    envVars:
+      # Render cannot block outbound traffic, so every learner program runs in its own empty network namespace.
+      # If that is not possible on the host, the runner reports unhealthy instead of running code unprotected.
+      - key: NETWORK_ISOLATION
+        value: unshare
+      - key: ALLOWED_ORIGINS
+        value: https://alexkolov.github.io
+      - key: TRUST_PROXY
+        value: 'true'
+      - key: PROXY_HOPS
+        value: '1'
+      # Free instance: 0.1 CPU, 512 MB – one run at a time, generous time limits.
+      - key: RUNNER_HEAP
+        value: 128m
+      - key: RUN_MEMORY_MB
+        value: '128'
+      - key: MAX_CONCURRENT
+        value: '1'
+      - key: QUEUE_WAIT_MS
+        value: '30000'
+      - key: COMPILE_TIMEOUT_MS
+        value: '60000'
+      - key: RUN_TIMEOUT_MS
+        value: '30000'
+      - key: RATE_LIMIT_PER_MINUTE
+        value: '30'

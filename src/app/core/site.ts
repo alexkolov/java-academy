@@ -24,8 +24,8 @@ export const SITE = {
    * the runner's ALLOWED_ORIGINS. Empty: playgrounds show the code read-only.
    */
   runner: {
-    // TODO: the runner's public address once it is deployed (runner/README.md "Deploy it").
-    url: isDevMode() ? '/api/runner' : 'https://runner.example.com',
+    // TODO: check against the Render service URL (runner/README.md "Deploy to Render").
+    url: isDevMode() ? '/api/runner' : 'https://java-academy-runner.onrender.com',
     /** Java release the runner compiles for – shown in the playground. */
     javaVersion: 25,
   },

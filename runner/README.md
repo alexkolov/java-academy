@@ -12,6 +12,48 @@ curl http://localhost:8090/health
 
 `npm start` proxies `/api/runner/*` to `http://localhost:8090` (see `proxy.conf.json`).
 
+## Deploy to Render
+
+Production runs on a [Render](https://render.com/docs/deploying-an-image) free web service (0.1 CPU, 512 MB,
+Frankfurt), defined in [`render.yaml`](../render.yaml). `.github/workflows/runner.yml` runs on each push to `master`
+that changes the runner (or manually via *Actions → Runner → Run workflow*):
+
+1. builds the image and tests it under the free instance's limits, with network isolation switched on,
+2. pushes it to GitHub Container Registry as `ghcr.io/<owner>/java-academy-runner:<commit>` and `:latest`,
+3. calls the service's deploy hook with that image,
+4. waits until `/health` reports the new version and smoke-tests it (`scripts/smoke-runner.mjs`) – including that
+   learner code **cannot reach the internet**.
+
+One-time setup:
+
+1. **Push the image once:** push to `master` (or run the workflow). `build` pushes the image; `deploy` fails because
+   Render isn't set up yet – that's expected.
+2. **Make the image public:** new GHCR packages are private. On GitHub open your profile → *Packages* →
+   `java-academy-runner` → *Package settings* → *Change visibility* → **Public**.
+3. **Create the service:** Render dashboard → *New* → *Blueprint* → connect this repository. Render reads
+   `render.yaml` and creates `java-academy-runner`. Wait for the first deploy; its log should show
+   `network isolation: unshare` and no `REFUSING TO RUN CODE`.
+4. **Connect the pipeline:** in Render, *java-academy-runner → Settings → Deploy Hook*, copy the URL. In GitHub
+   (*Settings → Secrets and variables → Actions*) add it as **secret** `RENDER_DEPLOY_HOOK_URL`, and add the service
+   URL (e.g. `https://java-academy-runner.onrender.com`) as **variable** `RUNNER_URL`.
+5. **Point the site at it:** put the same URL into `SITE.runner.url` in `src/app/core/site.ts` and push.
+6. Re-run the failed workflow – from now on every runner change deploys by itself.
+
+Things to know about the free instance:
+
+- It **spins down after 15 minutes without requests**. The next request wakes it, which takes about a minute – the
+  first Run after a break is slow. Free services get 750 hours per month (sleeping time doesn't count).
+- With 0.1 CPU a run takes about 1–5 s (compile + start a JVM). Timeouts are raised accordingly
+  (`COMPILE_TIMEOUT_MS=60000`, `RUN_TIMEOUT_MS=30000`) and only one program runs at a time (`MAX_CONCURRENT=1`),
+  further requests wait up to 30 s. If that gets too slow, change `plan` in `render.yaml`.
+- Settings belong in `render.yaml` (Render syncs the Blueprint), not in the dashboard.
+- **Network isolation:** Render cannot block outbound traffic, so the runner does it itself
+  (`NETWORK_ISOLATION=unshare`): every learner JVM starts in its own empty network namespace via
+  `unshare --net --map-root-user`. This needs unprivileged user namespaces. If Render's hosts don't allow them, the
+  runner logs `REFUSING TO RUN CODE`, `/health` answers 503 and the deploy never goes live – it fails closed instead
+  of running code with internet access. In that case the runner needs a host that can block egress itself (e.g. a
+  small VPS with `docker-compose.yml`).
+
 ## API
 
 `POST /run`
@@ -36,7 +78,8 @@ packages. Response:
 
 With compile errors, `compile.ok` is `false`, `diagnostics` lists `{ file, line, column, kind, message }` and `run` is
 `null`. A program that runs too long is killed (`timedOut: true`, `exitCode: null`). Errors: `400` invalid request,
-`429` rate limit, `503` all slots busy. `GET /health` returns the JDK version.
+`429` rate limit, `503` all slots busy or network isolation broken. `GET /health` returns the JDK version, the
+network isolation mode and the image version (`RUNNER_VERSION`), or `503` if isolation is broken.
 
 ## How it works
 
@@ -50,11 +93,14 @@ With compile errors, `compile.ok` is `false`, `diagnostics` lists `{ file, line,
 ## Security model
 
 The runner executes untrusted code. The Java process boundary alone is **not** a sandbox – isolation comes from the
-container setup in `docker-compose.yml`, which must be kept in production:
+environment around it, which must be kept:
 
-- The runner sits on an `internal` Docker network: **no internet access** for learner code. Only the Caddy proxy is
-  published, and it forwards only `/run` and `/health`.
-- Read-only root file system, `/tmp` as a size-limited tmpfs, all Linux capabilities dropped,
+- **No internet access** for learner code. With Docker Compose the runner sits on an `internal` network and only the
+  Caddy proxy (forwarding `/run` and `/health`) is published. On Render (`NETWORK_ISOLATION=unshare`) each learner
+  JVM runs in its own empty network namespace; the runner refuses to run code if that doesn't work, and the deploy
+  workflow's smoke test fails if a program can open an outbound connection. Learner programs can't escape the
+  namespace: processes they start inherit it.
+- Docker Compose: read-only root file system, `/tmp` as a size-limited tmpfs, all Linux capabilities dropped,
   `no-new-privileges`, non-root user, limits for processes (`pids_limit`), memory and CPU.
 - Per-run limits (timeout, heap, output size) and a per-IP rate limit (`RATE_LIMIT_PER_MINUTE`).
 
@@ -80,7 +126,11 @@ requires it.
 | `MAX_REQUEST_BYTES` | `524288` | request size limit |
 | `MAX_FILES` | `40` | files per request |
 | `RATE_LIMIT_PER_MINUTE` | `60` | runs per client IP per minute (0 = off) |
-| `TRUST_PROXY` | `false` | use `X-Forwarded-For` for the client IP (set when behind the proxy) |
+| `TRUST_PROXY` | `false` | use `X-Forwarded-For` for the client IP (set when behind a proxy) |
+| `PROXY_HOPS` | `1` | number of trusted proxies; the client IP is taken that many entries from the right of `X-Forwarded-For` |
+| `NETWORK_ISOLATION` | `none` | `none`: the environment blocks the network (Docker `internal` network); `unshare`: each run gets its own empty network namespace, runs are refused if that fails |
+| `RUNNER_VERSION` | `dev` | shown by `/health`; set at image build time (`--build-arg`) |
+| `RUNNER_HEAP` | `384m` | heap of the runner JVM itself (the in-process compiler), set in the Dockerfile's `CMD` |
 | `ALLOWED_ORIGINS` | – | comma-separated origins for CORS, only needed for cross-origin calls |
 
 ## Possible extensions

@@ -131,8 +131,43 @@ final class Sandbox {
     }
   }
 
+  /**
+   * Runs the learner's JVM in a new, empty network namespace (only a loopback device that is down), so it cannot open
+   * any connection. No --fork: unshare execs java, so the process we wait for and kill is the JVM itself.
+   * --map-root-user creates a user namespace first, which lets the unprivileged runner user do this.
+   */
+  private static final List<String> UNSHARE = List.of("unshare", "--net", "--map-root-user", "--");
+
+  /**
+   * Checks at start-up that network isolation works: a process started like a learner program must see no network
+   * device except loopback. Returns null if everything is fine, otherwise the reason.
+   */
+  String checkNetworkIsolation() {
+    if (!config.isolateNetwork()) return null;
+    try {
+      var command = new ArrayList<>(UNSHARE);
+      command.addAll(List.of("cat", "/proc/net/dev"));
+      Process process = new ProcessBuilder(command).redirectErrorStream(true).start();
+      String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+      if (!process.waitFor(10, TimeUnit.SECONDS)) {
+        process.destroyForcibly();
+        return "unshare did not finish";
+      }
+      if (process.exitValue() != 0) return "unshare failed: " + output.strip();
+      List<String> devices = output.lines()
+          .filter(line -> line.contains(":"))
+          .map(line -> line.substring(0, line.indexOf(':')).strip())
+          .filter(name -> !name.equals("lo"))
+          .toList();
+      return devices.isEmpty() ? null : "network devices visible in the sandbox: " + devices;
+    } catch (IOException | InterruptedException e) {
+      return "unshare could not be started: " + e.getMessage();
+    }
+  }
+
   private Map<String, Object> run(Path dir, Path out, Path tmp, Request request) throws IOException, InterruptedException {
-    List<String> command = List.of(
+    List<String> command = new ArrayList<>(config.isolateNetwork() ? UNSHARE : List.of());
+    command.addAll(List.of(
         javaBin,
         "-Xmx" + config.runMemoryMb() + "m",
         "-Xss1m",
@@ -146,7 +181,7 @@ final class Sandbox {
         "-Dstderr.encoding=UTF-8",
         "-Djava.io.tmpdir=" + tmp,
         "-cp", out.toString(),
-        request.mainClass());
+        request.mainClass()));
     ProcessBuilder builder = new ProcessBuilder(command).directory(tmp.toFile());
     Map<String, String> env = builder.environment();
     env.clear();
