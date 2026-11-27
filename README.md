@@ -133,6 +133,18 @@ into `SITE.runner.url` in `src/app/core/site.ts`. Pages cannot proxy, so the sit
 (`https://alexkolov.github.io`) must be in the runner's `ALLOWED_ORIGINS` (already set in `docker-compose.yml`).
 In development, `npm start` keeps using the `/api/runner` proxy.
 
+**Accounts** (Google/GitHub/email login, progress in the cloud, admin dashboard) use a free Supabase project – setup,
+login providers and how syncing works in [docs/cloud-setup.md](docs/cloud-setup.md). Database changes are migrations in
+`supabase/migrations/`, applied by `.github/workflows/supabase.yml`; `.github/workflows/supabase-keepalive.yml` calls
+the database once a day so Supabase doesn't pause the project.
+
+| Workflow | Runs on | Needs (*Settings → Secrets and variables → Actions*) |
+|---|---|---|
+| `ci.yml` – lint, tests, examples, e2e, deploy to Pages | every push / PR | – (Pages source: GitHub Actions; optional variable `BASE_HREF`) |
+| `runner.yml` – build, test, push and deploy the runner | changes in `runner/` | secret `RENDER_DEPLOY_HOOK_URL`, variable `RUNNER_URL` |
+| `supabase.yml` – apply database migrations | changes in `supabase/` | secret `SUPABASE_DB_URL` (session pooler) |
+| `supabase-keepalive.yml` – keep the Supabase project awake | daily 04:17 UTC | – (reads `SITE.cloud` from `site.ts`) |
+
 Before publishing, fill in the operator details for the imprint and privacy policy in `src/app/core/site.ts` and
 review `src/app/pages/legal/privacy-page.html`. Search engines are blocked by the `noindex` meta tag in
 `src/index.html` (GitHub Pages cannot send custom headers).

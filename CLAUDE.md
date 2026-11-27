@@ -159,6 +159,20 @@ runner fails closed if that's impossible – never weaken this; `scripts/smoke-r
 The frontend calls it through `RunnerService` (`src/app/core/runner.service.ts`) at `SITE.runner.url`.
 Changing the request/response format means changing `runner/src`, `runner.service.ts` and `verify-examples.mjs` together.
 
+## Accounts (Supabase)
+
+Optional login (Google, GitHub, email) with progress sync and an admin dashboard, on when `SITE.cloud` is set – details
+in [docs/cloud-setup.md](docs/cloud-setup.md). Code: `CloudService` (`src/app/core/cloud.service.ts`), `progress-merge.ts`,
+`pages/account`, `pages/admin`.
+- Schema changes: add a new `supabase/migrations/<YYYYMMDDHHMMSS>_<name>.sql` (never edit an applied one); the push
+  to `master` applies it (`.github/workflows/supabase.yml`, secret `SUPABASE_DB_URL` = session pooler URL – the direct
+  connection is IPv6-only and fails on GitHub runners). Every table needs RLS plus explicit `grant`s (new tables are
+  not exposed to the Data API automatically).
+- The publishable key in `site.ts` is public by design; never put the secret/service-role key, OAuth client secrets or
+  the database URL into the repo.
+- `keep_alive()` + `.github/workflows/supabase-keepalive.yml` keep the free project from pausing – don't remove them.
+- GitHub login needs an **OAuth App** (client id `Ov23…`), not a GitHub App (`Iv23…`).
+
 ## Platform code (Angular)
 
 Same conventions as the Angular Academy:

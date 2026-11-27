@@ -49,9 +49,6 @@ Thumbs.db
 # Source materials
 /materials
 
-# Local Netlify folder
-.netlify
-
 # Playwright
 /test-results
 /playwright-report

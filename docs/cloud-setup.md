@@ -62,7 +62,8 @@ If several sites share this project, add their app ids to both `check (app in (.
 
 ## 4. GitHub login
 
-1. GitHub → **Settings → Developer settings → OAuth Apps → New OAuth App**.
+1. GitHub → **Settings → Developer settings → OAuth Apps → New OAuth App**. Not *GitHub Apps*: their client id
+   starts with `Iv23…` (OAuth Apps: `Ov23…`), they ignore the `user:email` scope and the login then fails.
 2. **Application name:** "Java Academy". **Homepage URL:** `https://alexkolov.github.io/java-academy`.
 3. **Authorization callback URL:** `https://<project-ref>.supabase.co/auth/v1/callback` (shown under
    **Authentication → Sign In / Providers → GitHub**).
