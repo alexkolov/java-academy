@@ -30,13 +30,13 @@ export const SITE = {
     javaVersion: 25,
   },
   /**
-   * Supabase project for the optional account (GitHub login, progress in the cloud), see
+   * Supabase project for the optional account (Google/GitHub/email login, progress in the cloud), see
    * docs/cloud-setup.md. Both values are public by design (the database is protected by row level
    * security). Empty: no account feature, the site stays fully static.
    */
   cloud: {
-    url: '',
-    key: '',
+    url: 'https://apmoszcxsxmiepfpvsdv.supabase.co',
+    key: 'sb_publishable_q2GRKfK9j4ViLpF1z6VdpA_qyMRybsG',
     /**
      * Whether Supabase can send emails to anyone (custom SMTP set up). Without it, "Confirm email" is off
      * in Supabase, new email accounts work right away and "Forgot your password?" is hidden.
@@ -44,7 +44,7 @@ export const SITE = {
     emails: false,
   },
   /** Date of the privacy policy, shown at its end. */
-  privacyDate: '2026-11-25',
+  privacyDate: '2026-11-27',
 };
 
 /** Link to a new issue about a lesson, with title and body filled in – empty without a repository. */

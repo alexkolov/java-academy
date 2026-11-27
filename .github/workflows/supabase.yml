@@ -24,7 +24,7 @@ jobs:
       # postgresql://postgres.<ref>:<password>@aws-…pooler.supabase.com:5432/postgres
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check the setup
         run: |
           if [ -z "$SUPABASE_DB_URL" ]; then
