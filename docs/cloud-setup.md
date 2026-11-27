@@ -28,14 +28,12 @@ The migration creates the tables `progress`, `page_views` and `admins` with row 
 "Delete account" and the admin dashboard, and `keep_alive()`.
 
 **Through the pipeline (used here):** `.github/workflows/supabase.yml` applies every new file in
-`supabase/migrations/` on push to `master` (`supabase link` + `supabase db push`); applied migrations are recorded in
-the database and skipped next time. One-time setup in GitHub (*Settings → Secrets and variables → Actions*):
-
-| Name | Kind | Value |
-|---|---|---|
-| `SUPABASE_ACCESS_TOKEN` | secret | Supabase → *Account → Access Tokens* → new **scoped** token: only this project; permissions **Project Settings**, **API Keys** and **API Key Secrets**, each *Read* |
-| `SUPABASE_DB_PASSWORD` | secret | the database password chosen when creating the project (*Project Settings → Database → Reset database password* if lost) |
-| `SUPABASE_PROJECT_REF` | variable | the project ref, e.g. `abcdefgh` from `https://abcdefgh.supabase.co` |
+`supabase/migrations/` on push to `master` (`supabase db push`); applied migrations are recorded in the database and
+skipped next time. One-time setup: Supabase → project → **Connect** (top bar) → **Session pooler** → copy the
+connection string and replace `[YOUR-PASSWORD]` with the database password (URL-encode special characters, e.g.
+`@` → `%40`, `#` → `%23`). Add it in GitHub (*Settings → Secrets and variables → Actions*) as secret
+**`SUPABASE_DB_URL`**. Use the session pooler (port 5432), not the direct connection: that one is IPv6-only and
+GitHub runners have no IPv6.
 
 Then run *Actions → Supabase → Run workflow* (or push a change in `supabase/`). New schema changes: add a new file
 `supabase/migrations/<YYYYMMDDHHMMSS>_<name>.sql` – never edit an applied one.
