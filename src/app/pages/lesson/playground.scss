@@ -1,0 +1,171 @@
+:host {
+  display: block;
+  margin: 1.5rem 0;
+}
+
+.teaser {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1rem 1.25rem;
+  border: 1px dashed var(--accent);
+  border-radius: 0.6rem;
+  background: var(--accent-soft);
+  p {
+    flex: 1 1 16rem;
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+}
+
+.playground {
+  border: 1px solid var(--border-strong);
+  border-radius: 0.6rem;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 0.5rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-hover);
+}
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+}
+
+.tab,
+.file-name {
+  padding: 0.4rem 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.tab {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  cursor: pointer;
+  white-space: nowrap;
+  &[aria-selected='true'] {
+    border-bottom-color: var(--accent);
+    color: var(--text);
+    font-weight: 600;
+  }
+}
+
+.java-badge {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.keys {
+  margin: 0;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.stdin {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.25rem 0.75rem 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  textarea {
+    width: 100%;
+    padding: 0.4rem 0.5rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 0.4rem;
+    background: var(--code-bg);
+    color: var(--text);
+    font: 0.85rem var(--font-mono);
+    resize: vertical;
+  }
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem 0.75rem;
+  .offline {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+}
+
+.link-button {
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 0.85rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.output {
+  min-height: 3rem;
+  padding: 0.6rem 0.75rem 0.75rem;
+  border-top: 1px solid var(--border);
+  background: var(--code-bg);
+  font-size: 0.9rem;
+  pre {
+    margin: 0.4rem 0 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: 0.85rem/1.5 var(--font-mono);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .stderr,
+  .error pre {
+    color: var(--danger);
+  }
+}
+
+.status {
+  margin: 0;
+  font-weight: 600;
+  color: var(--success);
+  &.error {
+    color: var(--danger);
+  }
+}
+
+.empty {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.diagnostics {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  li + li {
+    margin-top: 0.5rem;
+  }
+  .location {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+  }
+  .warning pre {
+    color: var(--warning);
+  }
+}

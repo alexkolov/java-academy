@@ -1,0 +1,121 @@
+@if (lessonData(); as lesson) {
+  <div class="layout">
+    <div class="main">
+      <article class="prose">
+        <p class="breadcrumb">
+          <a [routerLink]="['/', level()]">{{ levelInfo()?.title }}</a>
+          <span aria-hidden="true">›</span>
+          {{ chapterInfo()?.title }}
+        </p>
+        <p class="meta">
+          @if (position(); as pos) {
+            <span>{{ text.lessonOf(pos.index, pos.total) }}</span>
+            <span aria-hidden="true">·</span>
+          }
+          <span class="full-only">{{ text.readingTime(lesson.minutes) }}</span>
+          <span class="short-only">{{ text.readingTime(lesson.summaryMinutes) }}</span>
+        </p>
+
+        <div class="lesson-tools no-print">
+          <div class="reading-mode" role="group" [attr.aria-label]="text.readingMode">
+            <button type="button" [attr.aria-pressed]="readingMode.mode() === 'short'" (click)="readingMode.set('short')">
+              {{ text.readingShort }}
+            </button>
+            <button type="button" [attr.aria-pressed]="readingMode.mode() === 'full'" (click)="readingMode.set('full')">
+              {{ text.readingFull }}
+            </button>
+          </div>
+          <button
+            type="button"
+            class="bookmark"
+            [attr.aria-pressed]="bookmarked()"
+            [disabled]="!progress.loaded()"
+            (click)="progress.toggleBookmark(lessonId())"
+          >
+            <span aria-hidden="true">{{ bookmarked() ? '★' : '☆' }}</span>
+            {{ bookmarked() ? text.bookmarked : text.bookmark }}
+          </button>
+        </div>
+
+        <div class="short-only">
+          <h1>{{ lesson.title }}</h1>
+          <section class="summary" [attr.aria-label]="text.quickCourse">
+            <div [innerHTML]="lesson.summary | safeHtml"></div>
+          </section>
+          <p class="summary-hint">{{ text.quickCourseHint }}</p>
+        </div>
+
+        @for (segment of lesson.segments; track $index) {
+          @switch (segment.type) {
+            @case ('html') {
+              <div class="full-only" [innerHTML]="segment.html | safeHtml"></div>
+            }
+            @case ('tryit') {
+              <app-playground [example]="segment.example" />
+            }
+          }
+        }
+
+        @if (lesson.quiz.length) {
+          <app-quiz [questions]="lesson.quiz" [lessonId]="lesson.id" />
+        }
+
+        @if (lesson.exercise; as exercise) {
+          <app-exercise [exercise]="exercise" [lessonId]="lesson.id" />
+        }
+        <app-lesson-notes [lessonId]="lessonId()" />
+      </article>
+
+      <div class="done-row">
+        <button
+          type="button"
+          class="button"
+          [class.secondary]="done()"
+          [attr.aria-pressed]="done()"
+          (click)="toggleDone()"
+        >
+          @if (done()) {
+            <span aria-hidden="true">✓</span> {{ text.markedDone }}
+          } @else {
+            {{ text.markDone }}
+          }
+        </button>
+      </div>
+
+      @if (reportUrl()) {
+        <p class="report no-print">
+          <a [href]="reportUrl()" target="_blank" rel="noopener">
+            {{ text.reportIssue }} <span class="visually-hidden">{{ text.opensNewTab }}</span>
+          </a>
+        </p>
+      }
+
+      <nav class="pager" [attr.aria-label]="text.lessons">
+        @if (neighbours().previous; as prev) {
+          <a class="prev" [routerLink]="'/' + prev.id">
+            <small>← {{ text.previous }}</small>
+            <span>{{ prev.title }}</span>
+          </a>
+        }
+        @if (neighbours().next; as next) {
+          <a class="next" [routerLink]="'/' + next.id">
+            <small>{{ text.next }} →</small>
+            <span>{{ next.title }}</span>
+          </a>
+        }
+      </nav>
+    </div>
+
+    @if (lesson.toc.length > 1) {
+      <aside class="toc full-only">
+        <app-toc [entries]="lesson.toc" />
+      </aside>
+    }
+  </div>
+} @else {
+  <div class="prose">
+    <h1>{{ text.notFound }}</h1>
+    <p>{{ text.notFoundText }}</p>
+    <a class="button" [routerLink]="['/']">{{ text.backHome }}</a>
+  </div>
+}

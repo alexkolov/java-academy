@@ -1,0 +1,181 @@
+# Java Academy – instructions for Claude
+
+Interactive e-learning platform for **Java 25**, English only, two levels: **Basics** and **Intermediate**.
+The platform is an Angular 22 app forked from the sibling project `../angular-academy` (same stack and features);
+only the content, the code runner and a few platform parts differ. Learners run real Java code through a
+small server-side runner (`runner/`).
+
+Curriculum outline: [docs/CURRICULUM.md](docs/CURRICULUM.md) · Developer README: [README.md](README.md) ·
+Runner: [runner/README.md](runner/README.md)
+
+## Repository map
+
+```
+content/<NN-level>/_level.md                   level title + description (levels: 01-basics, 02-intermediate)
+content/<NN-level>/<NN-chapter>/_chapter.md    chapter title, description, placement question
+content/<NN-level>/<NN-chapter>/<NN-lesson>.md lesson: Markdown + frontmatter
+examples/<id>/                                 runnable Java example or exercise (see below)
+examples/_check-kit/                           CheckKit.java + CheckRunner.java, added to every exercise run
+materials/                                     raw source material from the user (git-ignored) – input for lessons
+runner/                                        Java 25 code runner service (Docker), no dependencies
+scripts/build-content.mjs                      content/ + examples/ → src/app/content/generated/*.ts (validates!)
+scripts/verify-examples.mjs                    runs every example/exercise against the runner
+src/app/content/                               data model (content.model.ts), ContentService, glossary.ts
+src/app/core/                                  progress, runner client, search, theme, ui-text.ts, site.ts
+src/app/layout/                                shell, header, sidebar (level switch), search dialog
+src/app/pages/                                 home, level, lesson (playground, exercise, quiz), tools, legal
+```
+
+URLs: `/` home · `/basics`, `/intermediate` level pages · `/<level>/<chapter>/<lesson>` lessons ·
+`/placement`, `/review`, `/cheatsheet`, `/glossary`, `/notes`, `/certificate?level=…`, `/account`, `/admin`,
+`/imprint`, `/privacy`. A lesson id is its URL path without the leading slash, e.g. `basics/getting-started/first-program`.
+
+## Commands
+
+```bash
+npm start                 # dev server :4200 (runs `npm run content` first); /api/runner is proxied to :8090
+npm run runner            # start the Java runner (Docker) on :8090 – needed for Run/Check
+npm run content           # regenerate content after editing content/ or examples/
+npm run verify:examples   # all examples compile/run, exercises: starter fails, solution passes (runner must run)
+npm test                  # Vitest unit tests
+npm run lint              # ESLint (typescript-eslint + angular-eslint incl. template a11y); lint:fix to auto-fix
+npm run build             # static prerendered build → dist/java-academy/browser
+npm run e2e               # Playwright + axe against the build
+npx ngc -p tsconfig.app.json --noEmit   # type-check app incl. templates without the Angular CLI
+```
+
+The Angular CLI needs Node ≥ 24.15 (or ≥ 22.22.3). On older Node, `ng build/serve/test` refuse to start –
+use the `ngc` type-check above and tell the user to update Node.
+
+## Writing content
+
+Before writing lessons, read the outline in `docs/CURRICULUM.md` and any source material in `materials/`.
+Material from the user takes precedence over the outline; keep the outline file in sync when the structure changes.
+
+### Lesson file
+
+```markdown
+---
+title: Your First Program
+minutes: 7                       # reading time of the full text
+summary: |-                      # REQUIRED – the quick-course version: 4–7 bullet points + optional short code block
+  - …
+quiz:                            # 2–4 questions; texts support `inline code` only (no bold)
+  - question: Which …?
+    options: [A, B, '`code`']
+    answer: 1                    # index into options
+    explanation: Optional, may use **Markdown**.
+exercise:                        # optional, see "Exercises"
+  example: ex-greeting
+  title: Say hello
+  task: |
+    Markdown task description …
+  checks:
+    first-line: Label for check id "first-line" (Markdown)
+---
+
+# Your First Program
+
+Intro paragraph …
+
+## Section heading            ← every h2 becomes a table-of-contents entry and a search anchor
+
+::tryit{hello-world}          ← embeds the runnable example examples/hello-world
+```
+
+Rules (the build fails on most violations):
+- Folder/file names give URL and order: `01-basics/02-variables-and-types/03-type-conversion.md` →
+  `/basics/variables-and-types/type-conversion`. Never rename published slugs casually – progress is keyed by lesson id.
+- Every chapter needs `placement: { lesson: <lesson slug>, question: <index> }` in `_chapter.md`; pick a question
+  that tests the core of the chapter.
+- Callouts: `> [!NOTE]`, `> [!TIP]`, `> [!WARNING]`. Code fences: `java`, `bash`, `xml`, `kotlin`, `groovy`,
+  `json`, `yaml`, `properties`, `sql`, `diff`, `text`.
+- Tables need text in every header cell (axe). Quote YAML values that start with `` ` ``, `[`, `{` or contain ` #` / `: `.
+- One lesson ≈ 5–10 minutes. Explain with small, complete, runnable examples; prefer `::tryit` over static code
+  when the learner benefits from changing the code.
+- Java style in all code: Java 25 (current LTS), 4-space indentation, modern idioms. Basics chapters start with
+  compact source files (`void main()`, `IO.println`, `IO.readln`); classic `public static void main(String[] args)`
+  is introduced in the classes chapter. Don't use preview features (`--enable-preview` is not available).
+- Tone: second person ("you"), plain English, short sentences, no filler. Explain *why*, not just *how*.
+- When a lesson introduces a term from `src/app/content/glossary.ts`, add the lesson id to that entry's `lessons`
+  (and add new key terms). `glossary.spec.ts` checks that linked lessons exist.
+- `src/app/core/search.service.spec.ts` uses the seed lessons – update it if those lessons change.
+
+### Examples (`examples/<id>/`)
+
+- Only `.java` files; the folder path is the package (`shop/Cart.java` → `package shop;`). Default package for
+  beginner examples.
+- `meta.json` (optional): `{ "main": "Main.java", "openFile": "Shape.java", "stdin": "Ada\n" }`. `main` is the file
+  whose class is started (default `Main.java`), `stdin` pre-fills the program input.
+- Keep examples small (one idea), deterministic and fast (no sleeps > 1 s). Output must not depend on time or randomness
+  unless that is the point.
+- The runner has no network and only a temporary working directory; file I/O examples should write to and read from
+  temp files they create (`Files.createTempFile`) or use in-memory data.
+
+### Exercises (`examples/ex-<name>/`)
+
+```
+examples/ex-<name>/
+  meta.json               { "exercise": true }
+  Main.java …             starter code with TODO comments (what the learner sees)
+  checks/Checks.java      hidden checks
+  solution/Main.java …    solution (shown on request; files replace starter files of the same name)
+```
+
+```java
+final class Checks {
+    static void define(CheckKit t) {
+        t.check("prints-greeting", () -> t.expectOutput("Hello, Java!", t.runMain()));
+        t.check("greet", () -> t.expectEquals("Hello, Ada!", t.call("greet", "Ada"), "greet(\"Ada\")"));
+        t.check("reads-input", () -> t.expectContains(t.runMain("Ada\n"), "Ada", "Output"));
+        t.check("slow-ok", 5000, () -> { /* custom time limit in ms */ });
+    }
+}
+```
+
+CheckKit API (`examples/_check-kit/CheckKit.java`): `runMain()`, `runMain(stdin)`, `runMain(className, stdin)`,
+`captureOutput(stdin, body)`, `call(method, args…)` (on class `Main`, works for compact source files),
+`callOn(className, method, args…)`, `findClass(name)`, `expect`, `expectEquals`, `expectContains`, `expectOutput`
+(line by line, trailing spaces ignored), `lines(output)`, `fail`. Failure messages are shown to learners – write
+them as helpful hints. Classes of the learner may also be used directly in `Checks.java` (compile errors then fail
+all checks with the compiler message, which is fine).
+
+- Check ids in `Checks.java` (`t.check("id", …)`) and the `checks:` labels in the lesson must match exactly.
+- **Always run `npm run verify:examples` after adding or changing examples** – starter must fail ≥ 1 check,
+  solution must pass all.
+- Prefer checks on return values (`call`) over exact output where possible; they give clearer feedback.
+
+## The code runner
+
+`runner/` is a dependency-free Java 25 HTTP service (`RunnerServer`, `Sandbox`, `Config`, `Json`).
+`POST /run {files:[{path,content}], mainFile|mainClass, stdin}` → `{compile:{ok,diagnostics,durationMs}, run:{stdout,stderr,exitCode,timedOut,truncated,durationMs}|null}`.
+It compiles in-process with `javax.tools` (`--release 25`, `-proc:none`) and runs each program in its own JVM
+(`-Xmx128m`, 10 s timeout, output capped). Isolation comes from the container (`runner/docker-compose.yml`): internal
+network without internet, read-only root FS, tmpfs, no capabilities, pids/memory/CPU limits, behind a Caddy proxy.
+The frontend calls it through `RunnerService` (`src/app/core/runner.service.ts`) at `SITE.runner.url`.
+Changing the request/response format means changing `runner/src`, `runner.service.ts` and `verify-examples.mjs` together.
+
+## Platform code (Angular)
+
+Same conventions as the Angular Academy:
+
+- Standalone components (don't set `standalone: true`), OnPush is the default (don't set it), signals for state,
+  `computed()` for derived state, `linkedSignal()` for resettable derived state, `input()`/`output()`/`model()`,
+  `inject()` instead of constructor injection, `@Service()` for singletons, native control flow (`@if`, `@for`),
+  `class`/`style` bindings instead of `ngClass`/`ngStyle`, host bindings in the `host` object.
+- All UI text lives in `src/app/core/ui-text.ts` (`UI_TEXT`, English). Site/deployment facts live in
+  `src/app/core/site.ts` (`SITE`): name, storage prefix, runner URL, operator (imprint), optional Supabase.
+- Every page must pass axe (WCAG 2 A/AA + best practices) in light and dark mode; colors come from CSS custom
+  properties in `src/styles.scss` (keep ≥ 4.5:1 contrast; editor syntax colors are `--syntax-*`).
+- Prerendering: every route in `app.routes.ts` needs a matching entry in `app.routes.server.ts`. Code that touches
+  `window`, `localStorage` or `fetch` must only run in the browser (`afterNextRender`, click handlers, `BrowserStorage`).
+- Progress (`ProgressService`, localStorage key `<prefix>.progress`) is keyed by lesson id; certificates are per level
+  (`certificates.basics`, `certificates.intermediate`). Exercise code drafts: `<prefix>.code.<example id>`.
+- If anything new stores data or contacts a server, update the privacy page (`src/app/pages/legal/privacy-page.html`).
+- Platform features shared with `../angular-academy` can be ported from there; keep that project unchanged.
+
+## Housekeeping
+
+- Text files use LF line endings (the Windows checkout converts via `core.autocrlf`).
+- Generated files under `src/app/content/generated/` are git-ignored – never edit them.
+- Commit or push only when the user asks.

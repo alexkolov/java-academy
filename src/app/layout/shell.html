@@ -1,0 +1,24 @@
+<!-- Handled in code: with <base href="/">, a plain "#main" link would navigate to the start page. -->
+<a class="skip-link" href="#main" (click)="skipToContent($event)">{{ text.skipToContent }}</a>
+
+<app-header [(menuOpen)]="menuOpen" (searchRequested)="searchDialog.open()" />
+<app-search-dialog #searchDialog />
+<app-update-banner />
+
+<div class="layout">
+  <!-- inert keeps the off-screen mobile menu out of the tab order and away from screen readers. -->
+  <app-sidebar [class.open]="menuOpen()" [inert]="isMobile() && !menuOpen()" id="course-nav" />
+  @if (menuOpen()) {
+    <button type="button" class="backdrop" [attr.aria-label]="text.closeMenu" (click)="closeMenu()"></button>
+  }
+  <main id="main" tabindex="-1">
+    <router-outlet />
+    <footer class="site-footer no-print" [attr.aria-label]="text.footer">
+      <a [routerLink]="['/', 'imprint']">{{ text.imprint }}</a>
+      <a [routerLink]="['/', 'privacy']">{{ text.privacy }}</a>
+      @if (repoUrl) {
+        <a [href]="repoUrl">Repository</a>
+      }
+    </footer>
+  </main>
+</div>

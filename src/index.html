@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Java Academy</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive Java training: short lessons, runnable code and auto-checked exercises.">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#c2410c">
+  <script>
+    try {
+      var t = JSON.parse(localStorage.getItem('java-academy.theme'));
+      if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+      if (JSON.parse(localStorage.getItem('java-academy.reading-mode')) === 'short') document.documentElement.dataset.reading = 'short';
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>

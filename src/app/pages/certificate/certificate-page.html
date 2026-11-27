@@ -1,0 +1,66 @@
+<div class="certificate-page">
+  <h1 class="no-print">{{ text.certificate }}</h1>
+  <nav class="level-tabs no-print" [attr.aria-label]="text.levelNav">
+    @for (lvl of levels; track lvl.slug) {
+      <a
+        [routerLink]="['/', 'certificate']"
+        [queryParams]="{ level: lvl.slug }"
+        [class.active]="lvl.slug === selected()"
+        [attr.aria-current]="lvl.slug === selected() ? 'page' : null"
+        >{{ lvl.title }}</a
+      >
+    }
+  </nav>
+
+  @if (progress.loaded()) {
+    @if (!complete()) {
+      <p>{{ text.certificateLocked(levelInfo()?.title ?? '', doneCount(), lessons().length) }}</p>
+      <app-progress-bar [value]="percent()" [label]="text.progress" />
+      <div class="actions">
+        @if (nextLesson(); as lesson) {
+          <a class="button" [routerLink]="'/' + lesson.id">{{ text.startWith }}: {{ lesson.title }} →</a>
+        }
+        <a class="button secondary" [routerLink]="['/', 'placement']">{{ text.placement }}</a>
+      </div>
+      <p class="hint">{{ text.certificatePlacementHint }}</p>
+    } @else {
+      @if (editing()) {
+        <form class="name-form no-print" (submit)="save($event, nameInput.value)">
+          <label for="certificate-name">{{ text.certificateName }}</label>
+          <div class="field">
+            <input
+              #nameInput
+              id="certificate-name"
+              type="text"
+              autocomplete="name"
+              maxlength="80"
+              required
+              [value]="suggestedName()"
+            />
+            <button type="submit" class="button">{{ certificate() ? text.save : text.createCertificate }}</button>
+          </div>
+        </form>
+      }
+
+      @if (certificate(); as cert) {
+        <section class="certificate" [attr.aria-label]="text.certificateTitle">
+          <p class="brand">{{ text.appName }}</p>
+          <h2>{{ text.certificateTitle }}</h2>
+          <p class="level-name">{{ text.level }}: {{ levelInfo()?.title }}</p>
+          <p>{{ text.certificateConfirms }}</p>
+          <p class="name">{{ cert.name }}</p>
+          <p>{{ text.certificateCompleted(levelInfo()?.title ?? '', chapterCount(), lessons().length) }}</p>
+          <p class="date">{{ date() }}</p>
+        </section>
+
+        <div class="actions no-print">
+          <button type="button" class="button" (click)="print()">{{ text.print }}</button>
+          @if (!editing()) {
+            <button type="button" class="button secondary" (click)="editing.set(true)">{{ text.changeName }}</button>
+          }
+        </div>
+        <p class="hint no-print">{{ text.certificateNote }}</p>
+      }
+    }
+  }
+</div>

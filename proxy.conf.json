@@ -1,0 +1,8 @@
+{
+  "/api/runner": {
+    "target": "http://localhost:8090",
+    "pathRewrite": { "^/api/runner": "" },
+    "changeOrigin": true,
+    "logLevel": "warn"
+  }
+}

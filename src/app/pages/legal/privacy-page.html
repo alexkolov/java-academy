@@ -1,0 +1,118 @@
+<div class="prose legal">
+  <h1>{{ text.privacy }}</h1>
+  <!-- TODO before publishing: have this policy reviewed and adapt the hosting section to the real setup. -->
+
+  <h2>In short</h2>
+  <ul>
+    @if (cloud) {
+      <li>There are no cookies, no third-party tracking and no ads.</li>
+      <li>
+        Your learning progress is stored in your browser. Only if you choose to sign in (with GitHub or email) is it also
+        stored in your account at Supabase.
+      </li>
+      <li>Page views are counted without cookies – anonymously, linked to the account only for signed-in visitors.</li>
+    } @else {
+      <li>There are no user accounts, no cookies, no tracking and no ads.</li>
+      <li>Your learning progress is stored only in your browser and never sent to us.</li>
+    }
+    <li>The hosting provider processes technically necessary data such as your IP address when you visit.</li>
+    <li>Code you run in a playground or exercise is sent to our code runner, executed and deleted right away.</li>
+  </ul>
+
+  <h2>Controller</h2>
+  <address>
+    {{ site.operator.name }}<br />
+    {{ site.operator.street }}<br />
+    {{ site.operator.city }}<br />
+    {{ site.operator.country }}<br />
+    Email: {{ site.operator.email }}
+  </address>
+
+  <h2>Hosting</h2>
+  <p>
+    When you open a page, the web server processes the data your browser sends for technical reasons: IP address, date
+    and time, the requested address, referrer and browser identification (user agent). This is necessary to deliver the
+    site and protect it against attacks. The legal basis is our legitimate interest in secure and reliable operation
+    (Art. 6 (1) (f) GDPR).
+  </p>
+
+  <h2>Running Java code</h2>
+  <p>
+    When you press <strong>Run</strong> or <strong>Check</strong>, the code in the editor (and any input you typed) is sent
+    to the Java Academy code runner, compiled and executed there in an isolated environment. The result is sent back to
+    your browser. The code and its output are deleted as soon as the run is finished; they are not stored or linked to
+    you. To protect the service against abuse, the runner briefly keeps the number of requests per IP address in memory
+    (for at most one minute). The legal basis is your action of running the code and our legitimate interest in
+    providing runnable examples (Art. 6 (1) (f) GDPR).
+  </p>
+
+  <h2>Storage in your browser</h2>
+  <p>So you can pick up where you left off, the site stores in your browser's local storage (<em>localStorage</em>):</p>
+  <ul>
+    <li>
+      <code>{{ site.storagePrefix }}.progress</code> – your learning progress: completed lessons, quiz results, solved
+      exercises, questions to review, notes, bookmarks, the lesson you opened last and, if you create them, the names on
+      your certificates,
+    </li>
+    <li><code>{{ site.storagePrefix }}.code.*</code> – your code in exercises, until you reset it,</li>
+    <li><code>{{ site.storagePrefix }}.theme</code> – light or dark color scheme,</li>
+    <li><code>{{ site.storagePrefix }}.reading-mode</code> – whether you read the summary or the full text.</li>
+  </ul>
+  <p>
+    Without an account, this data stays on your device and is not sent to us or anyone else. Storing it is necessary for
+    the features you explicitly use (§ 25 (2) no. 2 TDDDG). You can delete it at any time: your learning progress via
+    "Manage progress" → "Reset" on the <a [routerLink]="['/']">home page</a>, all of it in your browser settings.
+  </p>
+  <p>
+    So the lessons can be read offline, a <em>service worker</em> keeps the site's files (pages, scripts, images) in your
+    browser's cache storage. It contains no personal data; this too serves a feature of the site (§ 25 (2) no. 2 TDDDG)
+    and can be cleared in your browser settings.
+  </p>
+
+  @if (cloud) {
+    <h2>Account (sign in with GitHub or email)</h2>
+    <p>
+      An account is optional. You can create one on the <a [routerLink]="['/', 'account']">account</a> page with an email
+      address and password.
+      @if (site.cloud.emails) {
+        You then get an email to confirm it and, if you ask for it, to reset your password.
+      }
+      The password is never stored in plain text, only as a hash. If you sign in with GitHub, GitHub (GitHub, Inc., USA)
+      sends your GitHub username, display name, email address and the address of your profile picture to Supabase. These
+      details and your learning progress are stored so you can use them on every device. The legal basis is providing the
+      account you request (Art. 6 (1) (b) GDPR).
+    </p>
+    <p>
+      The data is stored by Supabase, Inc. (USA). For possible access from the USA, Supabase uses the European
+      Commission's standard contractual clauses (Art. 46 GDPR); see
+      <a href="https://supabase.com/privacy">Supabase's privacy policy</a>. For signing in, the site also stores
+      <code>{{ site.storagePrefix }}.auth</code> and <code>{{ site.storagePrefix }}.cloud</code> in your browser's local
+      storage. You can delete your account and its progress at any time on the account page.
+    </p>
+
+    <h2>Counting page views</h2>
+    <p>
+      So we can see which lessons are used, the site counts page views. Only the page, the time and – if you are signed in
+      – your account are stored. There are no cookies, no identifier in your browser and no profile across visits; we
+      don't store your IP address. The legal basis is our legitimate interest in improving the course (Art. 6 (1) (f)
+      GDPR).
+    </p>
+  }
+
+  @if (site.repoUrl) {
+    <h2>Links to the repository</h2>
+    <p>
+      The link "Report a mistake in this lesson" opens the code repository with a prefilled form. Data is sent only when
+      you click the link, and the privacy policy of the repository host applies there.
+    </p>
+  }
+
+  <h2>Your rights</h2>
+  <p>
+    You have the right to access, rectification, erasure and restriction of processing of your data, to data portability
+    and to object to processing based on legitimate interests (Art. 15–21 GDPR). Just write to the address above. You can
+    also lodge a complaint with a data protection supervisory authority (Art. 77 GDPR).
+  </p>
+
+  <p class="note">Last updated: {{ date() }}</p>
+</div>

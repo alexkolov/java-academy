@@ -1,0 +1,78 @@
+@if (reviewDue(); as count) {
+  <p class="review-banner">
+    <span>{{ text.reviewHome(count) }}</span>
+    <a class="button" [routerLink]="['/', 'review']">{{ text.reviewHomeLink }} →</a>
+  </p>
+}
+
+<section class="hero">
+  <h1>{{ text.appName }}</h1>
+  <p>{{ text.tagline }}</p>
+
+  <fieldset class="modes">
+    <legend>{{ text.courseMode }}</legend>
+    <div class="options">
+      @for (option of modes(); track option.mode) {
+        <label class="option" [class]="option.mode">
+          <input
+            type="radio"
+            name="course-mode"
+            class="visually-hidden"
+            [value]="option.mode"
+            [checked]="readingMode.mode() === option.mode"
+            (change)="readingMode.set(option.mode)"
+          />
+          <span class="option-title">{{ option.title }}</span>
+          <span class="option-text">{{ option.description }}</span>
+          <span class="option-meta">{{ lessonCount() }} {{ text.lessons }} · {{ text.duration(option.minutes) }}</span>
+        </label>
+      }
+    </div>
+    <p class="hint">{{ text.courseModeHint }}</p>
+  </fieldset>
+
+  <p class="placement">
+    {{ text.placementTeaser }}
+    <a [routerLink]="['/', 'placement']">{{ text.placementLink }}</a>
+    – {{ text.placementLinkText(chapterCount()) }}
+  </p>
+
+  @if (startLesson(); as lesson) {
+    <a class="button" [routerLink]="'/' + lesson.id">
+      {{ hasStarted() ? text.continue : text.start }} →
+    </a>
+  }
+</section>
+
+<h2 class="section-title">{{ text.levels }}</h2>
+<ol class="levels">
+  @for (level of levels(); track level.slug; let i = $index) {
+    <li class="card level-card">
+      <span class="number" aria-hidden="true">{{ i + 1 }}</span>
+      <div class="body">
+        <h3><a [routerLink]="['/', level.slug]">{{ level.title }}</a></h3>
+        <p>{{ level.description }}</p>
+        <p class="meta">
+          {{ text.levelMeta(level.chapters.length, level.lessonCount) }} ·
+          <span class="full-only">{{ text.duration(level.minutes) }}</span>
+          <span class="short-only">{{ text.duration(level.summaryMinutes) }}</span>
+        </p>
+        <app-progress-bar [value]="level.percent" [label]="text.levelProgress(level.title)" />
+      </div>
+    </li>
+  }
+</ol>
+
+<h2 class="section-title">{{ text.moreTools }}</h2>
+<ul class="tools">
+  @for (tool of tools(); track tool.path) {
+    <li class="card">
+      <div class="body">
+        <h3><a [routerLink]="['/', tool.path]">{{ tool.title }}</a></h3>
+        <p>{{ tool.description }}</p>
+      </div>
+    </li>
+  }
+</ul>
+
+<app-progress-manager />

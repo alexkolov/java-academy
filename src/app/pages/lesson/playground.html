@@ -1,0 +1,132 @@
+@if (state() === 'idle' || state() === 'error' || state() === 'loading') {
+  <div class="teaser">
+    <button type="button" class="button" [disabled]="state() === 'loading'" (click)="open()">
+      {{ label() ?? text.tryIt }} <span aria-hidden="true">▶</span>
+    </button>
+    <p aria-live="polite">
+      @switch (state()) {
+        @case ('loading') { {{ text.tryItLoading }} }
+        @case ('error') { {{ text.tryItError }} }
+        @default { {{ hint() ?? text.tryItHint }} }
+      }
+    </p>
+  </div>
+} @else {
+  <div class="playground">
+    <div class="toolbar">
+      @if (files().length > 1) {
+        <div class="tabs" role="tablist" [attr.aria-label]="text.files">
+          @for (file of files(); track file.path; let i = $index) {
+            <button
+              type="button"
+              role="tab"
+              class="tab"
+              [id]="uid + '-tab-' + i"
+              [attr.data-path]="file.path"
+              [attr.aria-selected]="file.path === activePath()"
+              [attr.aria-controls]="uid + '-editor'"
+              [tabindex]="file.path === activePath() ? 0 : -1"
+              (click)="activePath.set(file.path)"
+              (keydown)="onTabKey($event, i)"
+            >
+              {{ file.path }}
+            </button>
+          }
+        </div>
+      } @else {
+        <span class="file-name">{{ activeFile()?.path }}</span>
+      }
+      <span class="java-badge">Java {{ javaVersion }}</span>
+    </div>
+
+    @if (activeFile(); as file) {
+      <app-java-editor
+        [id]="uid + '-editor'"
+        [attr.role]="files().length > 1 ? 'tabpanel' : null"
+        [doc]="file.content"
+        [label]="text.editorLabel(file.path)"
+        [describedBy]="uid + '-keys'"
+        [readOnly]="!runnerEnabled"
+        (docChange)="edit(file.path, $event)"
+        (runRequested)="checkable() ? check() : run()"
+      />
+    }
+    <p class="keys" [id]="uid + '-keys'">{{ text.editorKeys }}</p>
+
+    @if (showInput()) {
+      <label class="stdin">
+        <span>{{ text.programInput }}</span>
+        <textarea rows="2" spellcheck="false" [value]="stdin()" (input)="stdin.set($any($event.target).value)"></textarea>
+      </label>
+    }
+
+    <div class="actions">
+      @if (runnerEnabled) {
+        @if (checkable()) {
+          <button type="button" class="button" [disabled]="!!busy()" (click)="check()">
+            {{ busy() === 'check' ? text.checking : text.checkSolution }}
+          </button>
+        }
+        <button type="button" class="button" [class.secondary]="checkable()" [disabled]="!!busy()" (click)="run()">
+          <span aria-hidden="true">▶</span> {{ busy() === 'run' ? text.running : text.run }}
+        </button>
+        <button type="button" class="button secondary" [disabled]="!modified() || !!busy()" (click)="reset()">
+          {{ text.resetCode }}
+        </button>
+        <button type="button" class="link-button" [attr.aria-expanded]="showInput()" (click)="showInput.set(!showInput())">
+          {{ showInput() ? text.hideInput : text.showInput }}
+        </button>
+      } @else {
+        <p class="offline">{{ text.runnerDisabled }}</p>
+      }
+    </div>
+
+    <section class="output" [attr.aria-label]="text.output" aria-live="polite" [attr.aria-busy]="!!busy()">
+      @if (error(); as message) {
+        <p class="status error">{{ message }}</p>
+      } @else if (outcome(); as result) {
+        @if (!result.compiled) {
+          <p class="status error">{{ text.compileFailed(errors().length) }}</p>
+          <ul class="diagnostics">
+            @for (d of result.diagnostics; track $index) {
+              <li [class]="d.kind">
+                @if (isLearnerFile(d.file) && d.line) {
+                  <button type="button" class="link-button" (click)="jumpTo(d)">{{ d.file }}:{{ d.line }}</button>
+                } @else if (d.file) {
+                  <span class="location">{{ d.file }}{{ d.line ? ':' + d.line : '' }}</span>
+                }
+                <pre>{{ d.message }}</pre>
+              </li>
+            }
+          </ul>
+        } @else if (result.run; as run) {
+          <p class="status" [class.error]="run.timedOut || run.exitCode !== 0">
+            @if (run.timedOut) {
+              {{ text.timedOut }}
+            } @else if (result.kind === 'check') {
+              {{ text.checksDone }}
+            } @else {
+              {{ text.finished(run.exitCode ?? 0, run.durationMs) }}
+            }
+          </p>
+          @let stdout = result.kind === 'check' ? (result.output ?? '') : run.stdout;
+          @if (stdout) {
+            <pre class="stdout">{{ stdout }}</pre>
+          } @else if (!run.stderr && result.kind === 'run') {
+            <p class="empty">{{ text.noOutput }}</p>
+          }
+          @if (run.stderr) {
+            <pre class="stderr">{{ run.stderr }}</pre>
+          }
+          @if (run.truncated) {
+            <p class="empty">{{ text.outputTruncated }}</p>
+          }
+        }
+      } @else if (busy()) {
+        <p class="status">{{ busy() === 'check' ? text.checking : text.running }}</p>
+      } @else if (runnerEnabled) {
+        <p class="empty">{{ checkable() ? text.checkPrompt : text.runPrompt }}</p>
+      }
+    </section>
+  </div>
+}

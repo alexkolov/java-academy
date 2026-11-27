@@ -1,0 +1,16 @@
+# Only entry point to the runner. The runner itself sits on an internal Docker network without
+# internet access, so learner programs cannot call out.
+:8090 {
+	@allowed path /run /health
+	handle @allowed {
+		reverse_proxy runner:8080 {
+			header_up X-Forwarded-For {remote_host}
+		}
+	}
+	handle {
+		respond 404
+	}
+	request_body {
+		max_size 1MB
+	}
+}

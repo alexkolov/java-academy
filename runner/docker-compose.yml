@@ -1,0 +1,39 @@
+# Local and production setup of the Java Academy code runner.
+#   docker compose -f runner/docker-compose.yml up --build
+# The runner is reachable at http://localhost:8090 (npm start proxies /api/runner there).
+services:
+  runner:
+    build: .
+    restart: unless-stopped
+    environment:
+      TRUST_PROXY: "true"
+      MAX_CONCURRENT: "4"
+      RUN_TIMEOUT_MS: "10000"
+      RUN_MEMORY_MB: "128"
+      RATE_LIMIT_PER_MINUTE: "60"
+      # Only needed when the site calls the runner cross-origin (instead of via a same-origin proxy):
+      # ALLOWED_ORIGINS: "https://java-academy.example.com"
+    networks: [sandbox]
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 256
+    mem_limit: 1536m
+    cpus: 2
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [runner]
+    ports: ["8090:8090"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    networks: [sandbox, public]
+
+networks:
+  # internal: no route to the internet for the runner and the code it executes.
+  sandbox:
+    internal: true
+  public: {}
