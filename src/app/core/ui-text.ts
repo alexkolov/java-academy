@@ -1,7 +1,8 @@
 /** All texts of the user interface (English only). Course content lives in content/. */
 export const UI_TEXT = {
   appName: 'Java Academy',
-  tagline: 'Learn Java step by step – short lessons, code you run right in your browser and exercises that check themselves.',
+  tagline:
+    'Learn Java step by step – short lessons, code you run right in your browser and exercises that check themselves.',
   start: 'Get started',
   continue: 'Continue learning',
   chapters: 'Chapters',
@@ -41,8 +42,10 @@ export const UI_TEXT = {
   outputTruncated: 'The output was cut off because it is very long.',
   finished: (exitCode: number, ms: number) =>
     exitCode === 0 ? `Finished in ${ms} ms` : `Finished with exit code ${exitCode} after ${ms} ms`,
-  timedOut: 'Stopped: the program ran too long. Is there an endless loop, or is it waiting for input?',
-  compileFailed: (errors: number) => `Compilation failed – ${errors} ${errors === 1 ? 'error' : 'errors'}:`,
+  timedOut:
+    'Stopped: the program ran too long. Is there an endless loop, or is it waiting for input?',
+  compileFailed: (errors: number) =>
+    `Compilation failed – ${errors} ${errors === 1 ? 'error' : 'errors'}:`,
   runnerDisabled: 'Running code is not available on this site – you can still read the code.',
   runnerFailed: 'Something went wrong while running the code. Please try again.',
 
@@ -77,7 +80,8 @@ export const UI_TEXT = {
   quickCourse: 'Summary',
   courseMode: 'How do you want to learn?',
   courseShort: 'Quick course',
-  courseShortText: 'Only the essentials of each lesson: key points and code, plus runnable examples, quizzes and exercises.',
+  courseShortText:
+    'Only the essentials of each lesson: key points and code, plus runnable examples, quizzes and exercises.',
   courseFull: 'Full course',
   courseFullText: 'The whole text with all explanations, examples and background.',
   courseModeHint: 'You can switch in every lesson.',
@@ -103,7 +107,8 @@ export const UI_TEXT = {
   certificateConfirms: 'This certifies that',
   certificateCompleted: (level: string, chapters: number, lessons: number) =>
     `has successfully completed the ${level} level with all ${chapters} chapters and ${lessons} lessons.`,
-  certificateNote: 'The certificate is created in your browser and confirms the progress you saved here.',
+  certificateNote:
+    'The certificate is created in your browser and confirms the progress you saved here.',
   moreTools: 'More ways to learn',
   toolPlacementText: 'Skip what you already know.',
   toolReviewText: 'Practice quiz questions you got wrong.',
@@ -117,7 +122,8 @@ export const UI_TEXT = {
     'Questions you got wrong in a quiz come back here – first after one day, then after 3 and after 7 days. Answer them correctly each time and they are gone.',
   reviewDue: (count: number) => `${count} ${count === 1 ? 'question is' : 'questions are'} due.`,
   reviewNothingDue: 'Nothing is due right now.',
-  reviewEmpty: 'Your review is empty. As soon as you get something wrong in a lesson quiz, the question ends up here.',
+  reviewEmpty:
+    'Your review is empty. As soon as you get something wrong in a lesson quiz, the question ends up here.',
   reviewUpcoming: (count: number, days: number) =>
     `${count} ${count === 1 ? 'question is' : 'questions are'} waiting, the next one ${days <= 1 ? 'from tomorrow' : `in ${days} days`}.`,
   reviewStart: 'Start review',
@@ -127,48 +133,61 @@ export const UI_TEXT = {
   check: 'Check',
   reviewDone: (correct: number, total: number) => `Done! ${correct} of ${total} correct.`,
   reviewDoneHint: 'Questions you got right come back later, wrong ones tomorrow.',
-  reviewHome: (count: number) => `${count} ${count === 1 ? 'question' : 'questions'} due for review`,
+  reviewHome: (count: number) =>
+    `${count} ${count === 1 ? 'question' : 'questions'} due for review`,
   reviewHomeLink: 'Review now',
   placement: 'Placement test',
   placementTeaser: 'Already know some Java?',
   placementLink: 'Take the placement test',
-  placementLinkText: (questions: number) => `${questions} questions, one per chapter. Skip what you already know.`,
+  placementLinkText: (questions: number) =>
+    `${questions} questions, one per chapter. Skip what you already know.`,
   placementIntro:
     'One question per chapter. If you answer it correctly, you can mark the chapter as done at the end. Don’t guess – pick “I don’t know” instead.',
   chapter: 'Chapter',
   placementUnanswered: 'Open questions count as “I don’t know”.',
   dontKnow: 'I don’t know',
   evaluate: 'See results',
-  placementResult: (known: number, total: number) => `You already know your way around ${known} of ${total} chapters.`,
+  placementResult: (known: number, total: number) =>
+    `You already know your way around ${known} of ${total} chapters.`,
   known: 'you know this',
   toLearn: 'to learn',
   applyPlacement: (count: number) => `Mark ${count} ${count === 1 ? 'lesson' : 'lessons'} as done`,
-  placementApplied: (count: number) => `${count} ${count === 1 ? 'lesson was' : 'lessons were'} marked as done.`,
+  placementApplied: (count: number) =>
+    `${count} ${count === 1 ? 'lesson was' : 'lessons were'} marked as done.`,
   startWith: 'Continue with',
   restartPlacement: 'Retake the test',
-  placementAllKnown: 'You answered every question correctly. Just browse the chapters that interest you.',
+  placementAllKnown:
+    'You answered every question correctly. Just browse the chapters that interest you.',
   duration: (minutes: number) =>
-    minutes < 60 ? `about ${minutes} min` : `about ${(minutes / 60).toLocaleString('en', { maximumFractionDigits: 1 })} h`,
-  quickCourseHint: 'The summary only shows the essentials. You can find the whole text under “Full”.',
+    minutes < 60
+      ? `about ${minutes} min`
+      : `about ${(minutes / 60).toLocaleString('en', { maximumFractionDigits: 1 })} h`,
+  quickCourseHint:
+    'The summary only shows the essentials. You can find the whole text under “Full”.',
   onThisPage: 'On this page',
   skipToContent: 'Skip to content',
   account: 'Account',
   accountIntro:
-    'With an account (via GitHub or email) your progress is saved automatically – completed lessons, quiz results, notes and bookmarks. Sign in on another device and everything is there.',
+    'With an account (via Google, GitHub or email) your progress is saved automatically – completed lessons, quiz results, notes and bookmarks. Sign in on another device and everything is there.',
+  signInGoogle: 'Sign in with Google',
   signInGithub: 'Sign in with GitHub',
-  accountPrivacy: 'Your email address, your progress and – if you sign in with GitHub – your GitHub name are stored. Details:',
-  accountUnavailable: 'Accounts aren’t set up on this site yet. You can move your progress via “Manage progress” on the home page.',
+  accountPrivacy:
+    'Your email address, your progress and – if you sign in with Google or GitHub – your name there are stored. Details:',
+  accountUnavailable:
+    'Accounts aren’t set up on this site yet. You can move your progress via “Manage progress” on the home page.',
   signingIn: 'Signing in …',
   signedInAs: (name: string) => `Signed in as ${name}`,
   syncing: 'Syncing …',
   syncedAt: (time: string) => `Saved at ${time}`,
   syncError: 'Sync failed – it will try again once you’re back online.',
-  syncHint: 'Changes are saved automatically. Other devices get them the next time you open the site there.',
+  syncHint:
+    'Changes are saved automatically. Other devices get them the next time you open the site there.',
   syncNow: 'Sync now',
   signOut: 'Sign out',
   signOutHint: 'After signing out, your progress stays in this browser.',
   deleteAccount: 'Delete account',
-  deleteAccountText: 'Deletes your account and the progress stored in the cloud. The progress in this browser is kept.',
+  deleteAccountText:
+    'Deletes your account and the progress stored in the cloud. The progress in this browser is kept.',
   deleteAccountConfirm: 'Permanently delete your account and the progress stored in the cloud?',
   accountDeleted: 'Your account and your cloud progress have been deleted.',
   signInError: (detail: string) => `That didn’t work: ${detail}`,
@@ -191,15 +210,20 @@ export const UI_TEXT = {
   savePassword: 'Save password',
   adminDashboard: 'Go to the admin dashboard',
   cloudNotice: {
-    'confirm-sent': 'Almost done: we sent you an email. Click the link in it to confirm your account.',
-    'reset-sent': 'If there is an account with this address, an email with a reset link is on its way.',
+    'confirm-sent':
+      'Almost done: we sent you an email. Click the link in it to confirm your account.',
+    'reset-sent':
+      'If there is an account with this address, an email with a reset link is on its way.',
     'password-updated': 'Your new password has been saved.',
-    'link-other-browser': 'Your email address is confirmed. Now sign in with your email and password.',
+    'link-other-browser':
+      'Your email address is confirmed. Now sign in with your email and password.',
   },
   authErrors: {
     invalid_credentials: 'The email address or password is wrong.',
-    email_not_confirmed: 'Please confirm your email address first – the link is in the email we sent you.',
-    user_already_exists: 'There is already an account for this email address. Sign in or reset your password.',
+    email_not_confirmed:
+      'Please confirm your email address first – the link is in the email we sent you.',
+    user_already_exists:
+      'There is already an account for this email address. Sign in or reset your password.',
     weak_password: 'This password is too weak. Use at least 8 characters.',
     over_email_send_rate_limit: 'Too many emails were sent just now. Try again in a few minutes.',
     email_address_invalid: 'This email address is not accepted.',
@@ -212,7 +236,8 @@ export const UI_TEXT = {
   // Exercises
   exercise: 'Exercise',
   startExercise: 'Start exercise',
-  exerciseHint: 'Opens the starter code in the editor. Press “Check” whenever you like – the ticks below show what already works. Your code is kept in this browser.',
+  exerciseHint:
+    'Opens the starter code in the editor. Press “Check” whenever you like – the ticks below show what already works. Your code is kept in this browser.',
   checks: 'Checks',
   checkSolution: 'Check',
   checking: 'Checking …',
@@ -225,7 +250,8 @@ export const UI_TEXT = {
   checksPassed: (passed: number, total: number) => `${passed} of ${total} checks passed`,
   checksTimedOut: 'The checks ran too long – is there an endless loop?',
   checksCrashed: 'The checks did not finish – see the output for details.',
-  notCompiling: (firstError: string) => `Your code does not compile yet${firstError ? `: ${firstError}` : '.'}`,
+  notCompiling: (firstError: string) =>
+    `Your code does not compile yet${firstError ? `: ${firstError}` : '.'}`,
   exerciseAllPassed: 'All checks passed – exercise solved!',
   exerciseSolved: 'Solved',
   showSolution: 'Show solution',
@@ -252,7 +278,8 @@ export const UI_TEXT = {
   importConfirm: 'This replaces your current progress in this browser. Continue?',
   importDone: 'Progress applied.',
   notes: 'Notes & bookmarks',
-  notesIntro: 'Your bookmarked lessons and notes – stored in this browser and, if you are signed in, in your account.',
+  notesIntro:
+    'Your bookmarked lessons and notes – stored in this browser and, if you are signed in, in your account.',
   bookmark: 'Bookmark lesson',
   bookmarked: 'Bookmarked',
   bookmarks: 'Bookmarks',

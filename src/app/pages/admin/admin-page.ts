@@ -28,7 +28,8 @@ const TEXT = {
     activeUsers: 'Active accounts',
     activeHint: 'with a page view in this period',
     activeWeek: (n: number) => `${n} signed in during the last 7 days`,
-    providers: (github: number, email: number) => `GitHub ${github} · email ${email}`,
+    providers: (google: number, github: number, email: number) =>
+      `Google ${google} · GitHub ${github} · email ${email}`,
     learners: 'Progress saved in the cloud',
     completed: (n: number) => `${n} completed lessons`,
     certificates: (n: number) => `${n} certificates`,
@@ -40,7 +41,8 @@ const TEXT = {
     page: 'Page',
     none: 'No page views in this period yet.',
     note: 'Counted without cookies or a visitor ID – views from localhost are not counted.',
-    chartLabel: (total: number, days: number) => `${total} page views in ${days} days, per day split by signed in and not signed in`,
+    chartLabel: (total: number, days: number) =>
+      `${total} page views in ${days} days, per day split by signed in and not signed in`,
   },
 };
 
@@ -73,7 +75,13 @@ const CHART = { height: 160, bar: 14, gap: 4 };
           </label>
           <div class="range" role="group" [attr.aria-label]="t().range">
             @for (days of ranges; track days) {
-              <button type="button" [attr.aria-pressed]="range() === days" (click)="range.set(days)">{{ t().days(days) }}</button>
+              <button
+                type="button"
+                [attr.aria-pressed]="range() === days"
+                (click)="range.set(days)"
+              >
+                {{ t().days(days) }}
+              </button>
             }
           </div>
         </div>
@@ -90,7 +98,10 @@ const CHART = { height: 160, bar: 14, gap: 4 };
             <section class="tile">
               <h2>{{ t().accounts }}</h2>
               <p class="number">{{ format(s.users.total) }}</p>
-              <p>{{ t().newAccounts(s.users.new) }} · {{ t().providers(s.users.github, s.users.email) }}</p>
+              <p>
+                {{ t().newAccounts(s.users.new) }} ·
+                {{ t().providers(s.users.google, s.users.github, s.users.email) }}
+              </p>
             </section>
             <section class="tile">
               <h2>{{ t().activeUsers }}</h2>
@@ -100,7 +111,10 @@ const CHART = { height: 160, bar: 14, gap: 4 };
             <section class="tile">
               <h2>{{ t().learners }}</h2>
               <p class="number">{{ format(s.learners.withProgress) }}</p>
-              <p>{{ t().completed(s.learners.completedLessons) }} · {{ t().certificates(s.learners.certificates) }}</p>
+              <p>
+                {{ t().completed(s.learners.completedLessons) }} ·
+                {{ t().certificates(s.learners.certificates) }}
+              </p>
             </section>
           </div>
 
@@ -114,9 +128,19 @@ const CHART = { height: 160, bar: 14, gap: 4 };
             </div>
             @if (chart(); as c) {
               <div class="chart" (mouseleave)="hovered.set(null)">
-                <svg [attr.viewBox]="'0 0 ' + c.width + ' ' + (c.height + 22)" role="img" [attr.aria-label]="t().chartLabel(s.views.total, range())">
+                <svg
+                  [attr.viewBox]="'0 0 ' + c.width + ' ' + (c.height + 22)"
+                  role="img"
+                  [attr.aria-label]="t().chartLabel(s.views.total, range())"
+                >
                   <line class="grid" x1="0" [attr.x2]="c.width" y1="0.5" y2="0.5" />
-                  <line class="axis" x1="0" [attr.x2]="c.width" [attr.y1]="c.height + 0.5" [attr.y2]="c.height + 0.5" />
+                  <line
+                    class="axis"
+                    x1="0"
+                    [attr.x2]="c.width"
+                    [attr.y1]="c.height + 0.5"
+                    [attr.y2]="c.height + 0.5"
+                  />
                   @for (bar of c.bars; track bar.day) {
                     <g [class.dim]="hovered() !== null && hovered() !== $index">
                       @if (bar.anonymous.h > 0) {
@@ -125,19 +149,39 @@ const CHART = { height: 160, bar: 14, gap: 4 };
                       @if (bar.signedIn.h > 0) {
                         <path class="signed-in" [attr.d]="bar.signedIn.d" />
                       }
-                      <rect class="hit" [attr.x]="bar.x - 2" y="0" [attr.width]="c.step" [attr.height]="c.height" (mouseenter)="hovered.set($index)" />
+                      <rect
+                        class="hit"
+                        [attr.x]="bar.x - 2"
+                        y="0"
+                        [attr.width]="c.step"
+                        [attr.height]="c.height"
+                        (mouseenter)="hovered.set($index)"
+                      />
                     </g>
                   }
                   @for (tick of c.ticks; track tick.label) {
-                    <text class="tick" [attr.x]="tick.x" [attr.y]="c.height + 16" [attr.text-anchor]="tick.anchor">{{ tick.label }}</text>
+                    <text
+                      class="tick"
+                      [attr.x]="tick.x"
+                      [attr.y]="c.height + 16"
+                      [attr.text-anchor]="tick.anchor"
+                    >
+                      {{ tick.label }}
+                    </text>
                   }
                 </svg>
                 <span class="max">{{ format(c.max) }}</span>
                 @if (hovered() !== null && c.bars[hovered()!]; as bar) {
                   <div class="tooltip" [style.left.%]="((bar.x + 7) / c.width) * 100">
                     <strong>{{ bar.label }}</strong>
-                    <span><i class="swatch signed-in"></i>{{ t().signedIn }}: {{ bar.values.signedIn }}</span>
-                    <span><i class="swatch anonymous"></i>{{ t().anonymous }}: {{ bar.values.anonymous }}</span>
+                    <span
+                      ><i class="swatch signed-in"></i>{{ t().signedIn }}:
+                      {{ bar.values.signedIn }}</span
+                    >
+                    <span
+                      ><i class="swatch anonymous"></i>{{ t().anonymous }}:
+                      {{ bar.values.anonymous }}</span
+                    >
                     <span>{{ t().total }}: {{ bar.values.signedIn + bar.values.anonymous }}</span>
                   </div>
                 }
@@ -147,11 +191,21 @@ const CHART = { height: 160, bar: 14, gap: 4 };
               <summary>{{ t().asTable }}</summary>
               <table>
                 <thead>
-                  <tr><th scope="col">{{ t().day }}</th><th scope="col">{{ t().signedIn }}</th><th scope="col">{{ t().anonymous }}</th><th scope="col">{{ t().total }}</th></tr>
+                  <tr>
+                    <th scope="col">{{ t().day }}</th>
+                    <th scope="col">{{ t().signedIn }}</th>
+                    <th scope="col">{{ t().anonymous }}</th>
+                    <th scope="col">{{ t().total }}</th>
+                  </tr>
                 </thead>
                 <tbody>
                   @for (row of s.daily; track row.day) {
-                    <tr><td>{{ dayLabel(row.day) }}</td><td>{{ row.signedIn }}</td><td>{{ row.anonymous }}</td><td>{{ row.signedIn + row.anonymous }}</td></tr>
+                    <tr>
+                      <td>{{ dayLabel(row.day) }}</td>
+                      <td>{{ row.signedIn }}</td>
+                      <td>{{ row.anonymous }}</td>
+                      <td>{{ row.signedIn + row.anonymous }}</td>
+                    </tr>
                   }
                 </tbody>
               </table>
@@ -163,7 +217,10 @@ const CHART = { height: 160, bar: 14, gap: 4 };
             @if (s.topPages.length) {
               <table class="pages">
                 <thead>
-                  <tr><th scope="col">{{ t().page }}</th><th scope="col">{{ t().views }}</th></tr>
+                  <tr>
+                    <th scope="col">{{ t().page }}</th>
+                    <th scope="col">{{ t().views }}</th>
+                  </tr>
                 </thead>
                 <tbody>
                   @for (page of s.topPages; track page.path) {
@@ -176,7 +233,13 @@ const CHART = { height: 160, bar: 14, gap: 4 };
                         }
                       </td>
                       <td>
-                        <span class="bar-cell"><span class="fill" [style.width.%]="(page.views / s.topPages[0].views) * 100"></span>{{ page.views }}</span>
+                        <span class="bar-cell"
+                          ><span
+                            class="fill"
+                            [style.width.%]="(page.views / s.topPages[0].views) * 100"
+                          ></span
+                          >{{ page.views }}</span
+                        >
                       </td>
                     </tr>
                   }
@@ -451,7 +514,10 @@ export default class AdminPage {
         label: this.dayLabel(d.day),
         values: d,
         anonymous: { h: anonymousH, d: barPath(x, anonymousTop, bar, anonymousH, signedInH === 0) },
-        signedIn: { h: signedInH, d: barPath(x, anonymousTop - spacer - signedInH, bar, signedInH, true) },
+        signedIn: {
+          h: signedInH,
+          d: barPath(x, anonymousTop - spacer - signedInH, bar, signedInH, true),
+        },
       };
     });
     const width = daily.length * step;
@@ -479,7 +545,11 @@ export default class AdminPage {
   }
 
   protected dayLabel(day: string): string {
-    return new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(Date.parse(day));
+    return new Intl.DateTimeFormat('en', {
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+    }).format(Date.parse(day));
   }
 }
 

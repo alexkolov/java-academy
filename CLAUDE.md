@@ -18,6 +18,7 @@ examples/<id>/                                 runnable Java example or exercise
 examples/_check-kit/                           CheckKit.java + CheckRunner.java, added to every exercise run
 materials/                                     raw source material from the user (git-ignored) – input for lessons
 runner/                                        Java 25 code runner service (Docker), no dependencies
+supabase/migrations/                           database schema for accounts (Supabase), see docs/cloud-setup.md
 scripts/build-content.mjs                      content/ + examples/ → src/app/content/generated/*.ts (validates!)
 scripts/verify-examples.mjs                    runs every example/exercise against the runner
 src/app/content/                               data model (content.model.ts), ContentService, glossary.ts

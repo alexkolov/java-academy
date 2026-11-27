@@ -5,7 +5,7 @@ import { CloudService } from '../../core/cloud.service';
 import { SITE } from '../../core/site';
 import { UI_TEXT } from '../../core/ui-text';
 
-/** Sign in with GitHub or email so the progress is saved in the cloud and shows up on every device. */
+/** Sign in with Google, GitHub or email so the progress is saved in the cloud and shows up on every device. */
 @Component({
   selector: 'app-account-page',
   imports: [RouterLink],
@@ -22,13 +22,22 @@ import { UI_TEXT } from '../../core/ui-text';
           <form class="email-form" (submit)="setPassword($event, newPassword.value)">
             <h2>{{ text.newPasswordTitle }}</h2>
             <label for="new-password">{{ text.newPassword }}</label>
-            <input #newPassword id="new-password" type="password" autocomplete="new-password" minlength="8" required />
+            <input
+              #newPassword
+              id="new-password"
+              type="password"
+              autocomplete="new-password"
+              minlength="8"
+              required
+            />
             <button type="submit" class="button">{{ text.savePassword }}</button>
           </form>
         }
         <p class="signed-in">{{ text.signedInAs(user.name) }}</p>
         @if (cloud.isAdmin()) {
-          <p><a [routerLink]="['/', 'admin']">{{ text.adminDashboard }}</a></p>
+          <p>
+            <a [routerLink]="['/', 'admin']">{{ text.adminDashboard }}</a>
+          </p>
         }
         <p class="sync" role="status">
           @switch (cloud.status()) {
@@ -47,23 +56,37 @@ import { UI_TEXT } from '../../core/ui-text';
         </p>
         <p class="hint">{{ text.syncHint }}</p>
         <div class="actions">
-          <button type="button" class="button" (click)="cloud.sync()" [disabled]="cloud.status() === 'syncing'">
+          <button
+            type="button"
+            class="button"
+            (click)="cloud.sync()"
+            [disabled]="cloud.status() === 'syncing'"
+          >
             {{ text.syncNow }}
           </button>
-          <button type="button" class="button secondary" (click)="cloud.signOut()">{{ text.signOut }}</button>
+          <button type="button" class="button secondary" (click)="cloud.signOut()">
+            {{ text.signOut }}
+          </button>
         </div>
         <p class="hint">{{ text.signOutHint }}</p>
 
         <details class="danger">
           <summary>{{ text.deleteAccount }}</summary>
           <p>{{ text.deleteAccountText }}</p>
-          <button type="button" class="button secondary" (click)="deleteAccount()">{{ text.deleteAccount }}</button>
+          <button type="button" class="button secondary" (click)="deleteAccount()">
+            {{ text.deleteAccount }}
+          </button>
         </details>
       } @else {
         <p>{{ text.accountIntro }}</p>
-        <button type="button" class="button" (click)="cloud.signIn(returnPath())">
-          {{ text.signInGithub }}
-        </button>
+        <div class="providers">
+          <button type="button" class="button" (click)="cloud.signIn('google', returnPath())">
+            {{ text.signInGoogle }}
+          </button>
+          <button type="button" class="button" (click)="cloud.signIn('github', returnPath())">
+            {{ text.signInGithub }}
+          </button>
+        </div>
 
         <form class="email-form" (submit)="submitEmail($event, email.value, password.value)">
           <h2>{{ mode() === 'sign-in' ? text.emailSignIn : text.emailSignUp }}</h2>
@@ -84,11 +107,17 @@ import { UI_TEXT } from '../../core/ui-text';
             <button type="submit" class="button" [disabled]="busy()">
               {{ mode() === 'sign-in' ? text.signInAction : text.signUpAction }}
             </button>
-            <button type="button" class="link" (click)="mode.set(mode() === 'sign-in' ? 'sign-up' : 'sign-in')">
+            <button
+              type="button"
+              class="link"
+              (click)="mode.set(mode() === 'sign-in' ? 'sign-up' : 'sign-in')"
+            >
               {{ mode() === 'sign-in' ? text.switchToSignUp : text.switchToSignIn }}
             </button>
             @if (mode() === 'sign-in' && emails) {
-              <button type="button" class="link" (click)="forgot(email)">{{ text.forgotPassword }}</button>
+              <button type="button" class="link" (click)="forgot(email)">
+                {{ text.forgotPassword }}
+              </button>
             }
           </div>
         </form>
@@ -110,7 +139,8 @@ import { UI_TEXT } from '../../core/ui-text';
     .account {
       max-width: 40rem;
     }
-    .actions {
+    .actions,
+    .providers {
       display: flex;
       flex-wrap: wrap;
       gap: 0.75rem;

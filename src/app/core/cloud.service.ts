@@ -62,7 +62,14 @@ export interface AdminStats {
   topPages: { path: string; views: number }[];
   /** Distinct signed-in accounts that viewed a page in the period. */
   activeUsers: number;
-  users: { total: number; new: number; activeWeek: number; github: number; email: number };
+  users: {
+    total: number;
+    new: number;
+    activeWeek: number;
+    github: number;
+    google: number;
+    email: number;
+  };
   learners: { withProgress: number; completedLessons: number; certificates: number };
 }
 
@@ -72,10 +79,13 @@ const PUSH_DELAY = 2000;
 /** Pull again when the tab comes back, at most this often. */
 const PULL_INTERVAL = 30_000;
 
+/** Social logins offered on the account page; each must be enabled in Supabase (docs/cloud-setup.md). */
+export type OAuthProvider = 'github' | 'google';
+
 /**
- * Optional account (GitHub login via Supabase) that keeps the progress in the cloud. Local progress
- * stays the source of truth for the UI; this service uploads changes and brings in changes from other
- * devices. Without SITE.cloud configured it does nothing.
+ * Optional account (Google/GitHub/email login via Supabase) that keeps the progress in the cloud. Local
+ * progress stays the source of truth for the UI; this service uploads changes and brings in changes from
+ * other devices. Without SITE.cloud configured it does nothing.
  */
 @Service()
 export class CloudService {
@@ -144,11 +154,11 @@ export class CloudService {
   }
 
   /** Redirects to GitHub; afterwards GitHub sends the visitor back to `returnPath`. */
-  async signIn(returnPath: string): Promise<void> {
+  async signIn(provider: OAuthProvider, returnPath: string): Promise<void> {
     this.clearMessages();
     const client = await this.getClient();
     const { error } = await client.auth.signInWithOAuth({
-      provider: 'github',
+      provider,
       options: { redirectTo: this.absolute(returnPath) },
     });
     if (error) this.fail(error);
@@ -301,7 +311,11 @@ export class CloudService {
     if (meta?.userId !== user.id) this.writeMeta({ userId: user.id, dirty: true });
     await this.run(() => this.pull());
     const name =
-      user.user_metadata['user_name'] ?? user.user_metadata['name'] ?? user.email ?? 'GitHub';
+      user.user_metadata['user_name'] ??
+      user.user_metadata['full_name'] ??
+      user.user_metadata['name'] ??
+      user.email ??
+      'Account';
     this.user.set({ id: user.id, name });
     const client = await this.getClient();
     const { data } = await client.rpc('is_admin');

@@ -7,8 +7,8 @@
     @if (cloud) {
       <li>There are no cookies, no third-party tracking and no ads.</li>
       <li>
-        Your learning progress is stored in your browser. Only if you choose to sign in (with GitHub
-        or email) is it also stored in your account at Supabase.
+        Your learning progress is stored in your browser. Only if you choose to sign in (with
+        Google, GitHub or email) is it also stored in your account at Supabase.
       </li>
       <li>
         Page views are counted without cookies – anonymously, linked to the account only for
@@ -100,18 +100,20 @@
   </p>
 
   @if (cloud) {
-    <h2>Account (sign in with GitHub or email)</h2>
+    <h2>Account (sign in with Google, GitHub or email)</h2>
     <p>
       An account is optional. You can create one on the
       <a [routerLink]="['/', 'account']">account</a> page with an email address and password.
       @if (site.cloud.emails) {
         You then get an email to confirm it and, if you ask for it, to reset your password.
       }
-      The password is never stored in plain text, only as a hash. If you sign in with GitHub, GitHub
-      (GitHub, Inc., USA) sends your GitHub username, display name, email address and the address of
-      your profile picture to Supabase. These details and your learning progress are stored so you
-      can use them on every device. The legal basis is providing the account you request (Art. 6 (1)
-      (b) GDPR).
+      The password is never stored in plain text, only as a hash. If you sign in with Google, Google
+      (Google Ireland Ltd., Gordon House, Barrow Street, Dublin 4, Ireland) sends your name, email
+      address and the address of your profile picture to Supabase. If you sign in with GitHub,
+      GitHub (GitHub, Inc., USA) sends your GitHub username, display name, email address and the
+      address of your profile picture to Supabase. These details and your learning progress are
+      stored so you can use them on every device. The legal basis is providing the account you
+      request (Art. 6 (1) (b) GDPR).
     </p>
     <p>
       The data is stored by Supabase, Inc. (USA). For possible access from the USA, Supabase uses
