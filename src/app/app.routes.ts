@@ -16,9 +16,8 @@ export const routes: Routes = [
     path: '',
     loadComponent: () => import('./layout/shell'),
     children: [
-      // Open to everyone: signing in, the legal pages and the admin dashboard (which checks for admins itself).
+      // Open to everyone: signing in, the privacy policy and the admin dashboard (which checks for admins itself).
       { path: 'account', loadComponent: () => import('./pages/account/account-page') },
-      { path: 'imprint', loadComponent: () => import('./pages/legal/imprint-page') },
       { path: 'privacy', loadComponent: () => import('./pages/legal/privacy-page') },
       { path: 'admin', loadComponent: () => import('./pages/admin/admin-page') },
       // The course: only when its content can be loaded (production: approved members, see course.guard.ts).

@@ -132,7 +132,7 @@ publishing, the job applies new database migrations and uploads the course to Su
 - **One-time setup:** repository *Settings → Pages → Build and deployment → Source: GitHub Actions*.
 - **Subfolder:** the site lives under `/<repo>/`, so the job builds with `--base-href /java-academy/`. With a custom
   domain, add it under *Settings → Pages*, set the repository variable `BASE_HREF` to `/` and update `SITE.url`.
-- **Client-rendered pages:** only the account, admin and legal pages are prerendered. `npm run build` copies
+- **Client-rendered pages:** only the account, admin and privacy pages are prerendered. `npm run build` copies
   `index.csr.html` to `index.html` and `404.html` (`scripts/finish-build.mjs`); Pages serves `404.html` for every course
   URL and the app's router takes over.
 - **Try a subfolder build locally:** `npm run build -- --base-href /java-academy/` (in Git Bash prefix
@@ -156,8 +156,8 @@ project.
 | `runner.yml` – build, test, push and deploy the runner | changes in `runner/` | secrets `RENDER_DEPLOY_HOOK_URL`, `RUNNER_API_TOKEN`; variable `RUNNER_URL` |
 | `supabase-keepalive.yml` – keep the Supabase project awake | daily 04:17 UTC | – (reads `SITE.cloud` from `site.ts`) |
 
-Before publishing, fill in the operator details for the imprint and privacy policy in `src/app/core/site.ts` and
-review `src/app/pages/legal/privacy-page.html`. Search engines are blocked by the `noindex` meta tag in
+The site is private (closed course), so it has no imprint; review `src/app/pages/legal/privacy-page.html` when the
+setup changes. Search engines are blocked by the `noindex` meta tag in
 `src/index.html` (GitHub Pages cannot send custom headers).
 
 ---

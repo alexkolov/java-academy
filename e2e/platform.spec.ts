@@ -368,7 +368,6 @@ test.describe('accessibility', () => {
     '/account',
     '/admin',
     '/certificate',
-    '/imprint',
     '/privacy',
   ];
   for (const colorScheme of ['light', 'dark'] as const) {

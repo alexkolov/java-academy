@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import type { Level } from '../src/app/content/content.model';
 
 // Runs against the production build (npm run build): the closed course. Without an approved account the site is
-// "blank" – only sign-in and the legal pages – and the course content is nowhere in the served files.
+// "blank" – only sign-in and the privacy policy – and the course content is nowhere in the served files.
 const curriculum = JSON.parse(readFileSync('content-build/curriculum.json', 'utf8')) as Level[];
 const firstLesson = curriculum[0].chapters[0].lessons[0];
 
@@ -39,11 +39,10 @@ test('the course content is not part of the served files', async ({ request }) =
   }
 });
 
-test('the legal pages stay public', async ({ page }) => {
+test('the privacy policy stays public', async ({ page }) => {
   await page.goto('/privacy');
+  await expect(page).toHaveURL(/\/privacy$/);
   await expect(page.locator('main h1:visible').first()).toHaveText('Privacy');
-  await page.goto('/imprint');
-  await expect(page).toHaveURL(/\/imprint$/);
 });
 
 for (const colorScheme of ['light', 'dark'] as const) {

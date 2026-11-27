@@ -9,14 +9,6 @@ export const SITE = {
   url: 'https://alexkolov.github.io/java-academy',
   /** Storage keys in the visitor's browser, listed in the privacy policy. */
   storagePrefix: 'java-academy',
-  /** Operator for the imprint and privacy policy. TODO: fill in before publishing. */
-  operator: {
-    name: 'TODO: operator name',
-    street: 'TODO: street',
-    city: 'TODO: postcode and city',
-    country: 'TODO: country',
-    email: 'TODO: contact email',
-  },
   /**
    * Java code runner (see runner/README.md): "Run" and exercise checks POST the code here.
    * In development `npm start` proxies /api/runner to http://localhost:8090 (proxy.conf.json).

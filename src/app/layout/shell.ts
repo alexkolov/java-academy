@@ -30,7 +30,7 @@ export default class Shell {
   protected readonly text = UI_TEXT;
   protected readonly menuOpen = signal(false);
   private readonly searchDialog = viewChild(SearchDialog);
-  /** The course is open for this visitor – otherwise only the account and legal pages are shown. */
+  /** The course is open for this visitor – otherwise only the account and privacy pages are shown. */
   protected readonly course = inject(ContentService).available;
   /** Matches the breakpoint in shell.scss below which the sidebar becomes a slide-in menu. */
   protected readonly isMobile = signal(false);

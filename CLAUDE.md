@@ -31,7 +31,7 @@ src/app/pages/                                 home, level, lesson (playground, 
 
 URLs: `/` home · `/basics`, `/intermediate` level pages · `/<level>/<chapter>/<lesson>` lessons ·
 `/placement`, `/review`, `/cheatsheet`, `/glossary`, `/notes`, `/certificate?level=…`, `/account`, `/admin`,
-`/imprint`, `/privacy`. A lesson id is its URL path without the leading slash, e.g. `basics/getting-started/first-program`.
+`/privacy`. A lesson id is its URL path without the leading slash, e.g. `basics/getting-started/first-program`.
 
 ## Commands
 
@@ -165,7 +165,7 @@ Changing the request/response format means changing `runner/src`, `runner.servic
 ## Closed course and accounts (Supabase)
 
 The deployed site is a **closed course**: only the account page (sign-in, "waiting for approval"), `/admin` and the
-legal pages are public. New accounts are `pending` until an admin approves them on `/admin` (table `members`,
+privacy policy are public. New accounts are `pending` until an admin approves them on `/admin` (table `members`,
 function `set_member_status`, `has_access()` decides). Details: [docs/cloud-setup.md](docs/cloud-setup.md).
 - **Course content must never be bundled into the app.** Pages load it at runtime through `ContentService`
   (`levels()`, `loadLesson`, `loadExample`, `get('search' | 'quizzes' | …)`), never by importing `content-build/`.
@@ -173,7 +173,7 @@ function `set_member_status`, `has_access()` decides). Details: [docs/cloud-setu
   approved accounts only) and `files` in `npm start` / `build:open` (angular.json `fileReplacements` + assets).
   `e2e/members.spec.ts` fails if lesson text shows up in the production build.
 - Course routes sit behind `courseGuard` (`app.routes.ts`) and render on the client only; only `account`, `admin`,
-  `imprint`, `privacy` are prerendered (`app.routes.server.ts`). Unauthorized visitors go to `/account?next=…`.
+  `privacy` are prerendered (`app.routes.server.ts`). Unauthorized visitors go to `/account?next=…`.
 - The code runner only runs code for approved members (`SUPABASE_URL` in `render.yaml`, `runner/src/Access.java`);
   `RunnerService` sends the access token.
 - Code: `CloudService` (`src/app/core/cloud.service.ts`, `access`, `members()`), `progress-merge.ts`, `pages/account`,
@@ -198,7 +198,7 @@ Same conventions as the Angular Academy:
   `inject()` instead of constructor injection, `@Service()` for singletons, native control flow (`@if`, `@for`),
   `class`/`style` bindings instead of `ngClass`/`ngStyle`, host bindings in the `host` object.
 - All UI text lives in `src/app/core/ui-text.ts` (`UI_TEXT`, English). Site/deployment facts live in
-  `src/app/core/site.ts` (`SITE`): name, storage prefix, runner URL, operator (imprint), optional Supabase.
+  `src/app/core/site.ts` (`SITE`): name, storage prefix, runner URL, Supabase. The site is private, so there is no imprint.
 - Every page must pass axe (WCAG 2 A/AA + best practices) in light and dark mode; colors come from CSS custom
   properties in `src/styles.scss` (keep ≥ 4.5:1 contrast; editor syntax colors are `--syntax-*`).
 - Hosting: GitHub Pages under the subfolder `/java-academy/` (`--base-href`). Never hard-code root-relative URLs
