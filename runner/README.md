@@ -49,7 +49,8 @@ Things to know about the free instance:
 - Settings belong in `render.yaml` (Render syncs the Blueprint), not in the dashboard.
 - **Network isolation:** Render cannot block outbound traffic, so the runner does it itself
   (`NETWORK_ISOLATION=unshare`): every learner JVM starts in its own empty network namespace via
-  `unshare --net --map-root-user`. This needs unprivileged user namespaces. If Render's hosts don't allow them, the
+  `unshare --net --map-root-user`, then drops all capabilities (`setpriv`), so it can't even configure the devices
+  in there. Kernel placeholder devices such as `tunl0` (down, no address) are accepted as long as no route exists. This needs unprivileged user namespaces. If Render's hosts don't allow them, the
   runner logs `REFUSING TO RUN CODE`, `/health` answers 503 and the deploy never goes live – it fails closed instead
   of running code with internet access. In that case the runner needs a host that can block egress itself (e.g. a
   small VPS with `docker-compose.yml`).

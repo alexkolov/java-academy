@@ -11,6 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -132,21 +133,37 @@ final class Sandbox {
   }
 
   /**
-   * Runs the learner's JVM in a new, empty network namespace (only a loopback device that is down), so it cannot open
-   * any connection. No --fork: unshare execs java, so the process we wait for and kill is the JVM itself.
-   * --map-root-user creates a user namespace first, which lets the unprivileged runner user do this.
+   * Runs the learner's JVM in a new, empty network namespace, so it cannot open any connection.
+   * <ul>
+   *   <li>{@code unshare --map-root-user} creates a user namespace first, which lets the unprivileged runner user create
+   *       the network namespace. No {@code --fork}: unshare execs the next command, so the process we wait for and
+   *       kill is the JVM itself.</li>
+   *   <li>{@code setpriv} then drops every capability (also from the bounding set, so they can't come back on exec),
+   *       so the program can't even configure the devices inside its namespace.</li>
+   * </ul>
    */
-  private static final List<String> UNSHARE = List.of("unshare", "--net", "--map-root-user", "--");
+  private static final List<String> ISOLATE = List.of(
+      "unshare", "--net", "--map-root-user", "--",
+      "setpriv", "--bounding-set=-all", "--inh-caps=-all", "--no-new-privs", "--");
 
   /**
-   * Checks at start-up that network isolation works: a process started like a learner program must see no network
-   * device except loopback. Returns null if everything is fine, otherwise the reason.
+   * Devices the kernel creates in every new network namespace when the matching tunnel module is loaded (e.g. tunl0
+   * for IPIP). They start down, without address or route, and can't send anything without a real device to tunnel
+   * through – harmless as long as the namespace has no routes.
+   */
+  private static final Set<String> FALLBACK_DEVICES = Set.of(
+      "lo", "tunl0", "sit0", "ip6tnl0", "ip6gre0", "gre0", "gretap0", "erspan0", "ip_vti0", "ip6_vti0");
+
+  /**
+   * Checks at start-up that network isolation works: a process started exactly like a learner program must see no
+   * real network device and no route. Returns null if everything is fine, otherwise the reason.
    */
   String checkNetworkIsolation() {
     if (!config.isolateNetwork()) return null;
     try {
-      var command = new ArrayList<>(UNSHARE);
-      command.addAll(List.of("cat", "/proc/net/dev"));
+      var command = new ArrayList<>(ISOLATE);
+      command.addAll(List.of("sh", "-c",
+          "cat /proc/net/dev; echo @@; tail -n +2 /proc/net/route; echo @@; cat /proc/net/ipv6_route"));
       Process process = new ProcessBuilder(command).redirectErrorStream(true).start();
       String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
       if (!process.waitFor(10, TimeUnit.SECONDS)) {
@@ -154,19 +171,28 @@ final class Sandbox {
         return "unshare did not finish";
       }
       if (process.exitValue() != 0) return "unshare failed: " + output.strip();
-      List<String> devices = output.lines()
+      String[] parts = output.split("@@\n?", -1);
+      if (parts.length != 3) return "unexpected output: " + output.strip();
+      List<String> devices = parts[0].lines()
           .filter(line -> line.contains(":"))
           .map(line -> line.substring(0, line.indexOf(':')).strip())
-          .filter(name -> !name.equals("lo"))
+          .filter(name -> !FALLBACK_DEVICES.contains(name))
           .toList();
-      return devices.isEmpty() ? null : "network devices visible in the sandbox: " + devices;
+      if (!devices.isEmpty()) return "network devices visible in the sandbox: " + devices;
+      // The interface is the first column of /proc/net/route and the last of /proc/net/ipv6_route. Routes on loopback
+      // (a fresh namespace has IPv6 "unreachable" entries there) can never leave the machine.
+      List<String> routes = Stream.concat(
+              parts[1].lines().filter(line -> !line.isBlank() && !line.strip().split("\\s+")[0].equals("lo")),
+              parts[2].lines().filter(line -> !line.isBlank() && !line.strip().endsWith(" lo")))
+          .toList();
+      return routes.isEmpty() ? null : "routes exist in the sandbox: " + routes;
     } catch (IOException | InterruptedException e) {
       return "unshare could not be started: " + e.getMessage();
     }
   }
 
   private Map<String, Object> run(Path dir, Path out, Path tmp, Request request) throws IOException, InterruptedException {
-    List<String> command = new ArrayList<>(config.isolateNetwork() ? UNSHARE : List.of());
+    List<String> command = new ArrayList<>(config.isolateNetwork() ? ISOLATE : List.of());
     command.addAll(List.of(
         javaBin,
         "-Xmx" + config.runMemoryMb() + "m",
