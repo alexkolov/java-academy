@@ -30,7 +30,7 @@ quiz:
 
 # How Spring Web MVC Handles a Request
 
-In the plain-Java example of the previous lesson, a `dispatch` method routed each request to the right controller. In Spring this part is built in – and it's worth knowing what happens between the browser and your controller, because error messages and debugging often lead you there.
+In the plain-Java quote example at the start of this chapter, a `dispatch` method routed each request to the right controller. In Spring this part is built in – and it's worth knowing what happens between the browser and your controller, because error messages and debugging often lead you there.
 
 ## The front controller: DispatcherServlet
 

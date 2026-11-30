@@ -21,7 +21,7 @@ quiz:
 
 # Forms, Layouts and Languages
 
-Displaying data is half of a web application – the other half is entering it. This lesson connects Thymeleaf forms with the controller from the MVC chapter, then shows how to avoid repeating the same header on every page and how to support German and English.
+Displaying data is half of a web application – the other half is entering it. This lesson connects Thymeleaf forms with the form controller from the controllers chapter, then shows how to avoid repeating the same header on every page and how to support German and English.
 
 ## A form bound to an object
 
@@ -47,7 +47,7 @@ public class ClaimForm {
 }
 ```
 
-The controller shows the form with `GET` and processes it with `POST` – the pattern from the MVC chapter:
+The controller shows the form with `GET` and processes it with `POST` – the pattern from the controllers chapter:
 
 ```java
 @GetMapping("/claims/new")

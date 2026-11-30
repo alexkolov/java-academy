@@ -13,6 +13,7 @@
   text: "Everything needed to develop Java programs: the JVM, the standard library and tools such as `javac`, `java`, `jshell` and `jar`."
   lessons:
     - basics/getting-started/what-is-java
+    - basics/getting-started/versions-and-installation
 
 - id: bytecode
   term: "Bytecode"
@@ -25,6 +26,67 @@
   text: "A Java release that gets updates for many years. Every second year one release is LTS – currently Java 25."
   lessons:
     - basics/getting-started/what-is-java
+    - basics/getting-started/versions-and-installation
+
+- id: java-se
+  term: "Java SE (Standard Edition)"
+  text: "The Java platform you install: language, JVM and standard library. Jakarta EE builds on it for enterprise applications."
+  lessons:
+    - basics/getting-started/versions-and-installation
+
+- id: openjdk
+  term: "OpenJDK"
+  text: "The open-source project in which Java is developed. Distributions such as Eclipse Temurin, Amazon Corretto or Oracle JDK are builds of it."
+  lessons:
+    - basics/getting-started/versions-and-installation
+
+- id: java-home
+  term: "JAVA_HOME"
+  text: "Environment variable that points to the installed JDK folder. Maven, Gradle and IDEs use it to find Java."
+  lessons:
+    - basics/getting-started/versions-and-installation
+
+- id: jshell
+  term: "JShell"
+  text: "Java's interactive console (`jshell`): type an expression or statement and see the result immediately."
+  lessons:
+    - basics/getting-started/versions-and-installation
+
+- id: ide
+  term: "IDE (integrated development environment)"
+  text: "An editor with compiler, debugger and refactoring built in, e.g. IntelliJ IDEA, Eclipse or VS Code with Java extensions."
+  lessons:
+    - basics/getting-started/versions-and-installation
+
+- id: static-typing
+  term: "Static typing"
+  text: "Every variable and expression has a type that the compiler checks before the program runs, e.g. `int` or `String`."
+  lessons:
+    - basics/getting-started/key-concepts
+
+- id: oop
+  term: "Object-oriented programming (OOP)"
+  text: "Building programs from classes and objects. Its four principles: encapsulation, abstraction, inheritance and polymorphism."
+  lessons:
+    - basics/getting-started/key-concepts
+
+- id: encapsulation
+  term: "Encapsulation"
+  text: "An object hides its state (`private` fields) and only allows changes through methods that enforce its rules."
+  lessons:
+    - basics/getting-started/key-concepts
+
+- id: abstraction
+  term: "Abstraction"
+  text: "Working with what something does instead of how it does it – in Java mostly through interfaces."
+  lessons:
+    - basics/getting-started/key-concepts
+
+- id: garbage-collector
+  term: "Garbage collector"
+  text: "Part of the JVM that automatically frees the memory of objects no variable refers to any more."
+  lessons:
+    - basics/getting-started/key-concepts
 
 - id: compiler
   term: "Compiler"
@@ -72,11 +134,13 @@
   text: "A blueprint for objects: it declares fields (state) and methods (behavior). `new` creates an object of a class."
   lessons:
     - intermediate/inheritance-and-interfaces/polymorphism
+    - basics/getting-started/key-concepts
 
 - id: object
   term: "Object"
   text: "An instance of a class with its own field values. Variables of reference types hold a reference to an object, not the object itself."
-  lessons: []
+  lessons:
+    - basics/getting-started/key-concepts
 
 - id: record
   term: "Record"
@@ -94,12 +158,15 @@
   text: "Declares what a type can do as method signatures. Classes `implements` it; `default` methods can add shared behavior."
   lessons:
     - intermediate/inheritance-and-interfaces/polymorphism
+    - basics/getting-started/key-concepts
+    - basics/testing/test-doubles-and-spring-tests
 
 - id: polymorphism
   term: "Polymorphism"
   text: "One variable type, many object types: a `Shape` variable can hold a `Circle` or a `Rectangle`, and calls run the matching implementation."
   lessons:
     - intermediate/inheritance-and-interfaces/polymorphism
+    - basics/getting-started/key-concepts
 
 - id: dynamic-dispatch
   term: "Dynamic dispatch"
@@ -116,12 +183,14 @@
 - id: inheritance
   term: "Inheritance"
   text: "A class `extends` another class and takes over its fields and methods. Java allows only one superclass, but many interfaces."
-  lessons: []
+  lessons:
+    - basics/getting-started/key-concepts
 
 - id: exception
   term: "Exception"
   text: "An object that signals an error and interrupts normal flow. It is thrown with `throw` and handled with `try` / `catch`."
-  lessons: []
+  lessons:
+    - basics/getting-started/key-concepts
 
 - id: generics
   term: "Generics"
@@ -168,6 +237,7 @@
   lessons:
     - basics/build-tools/maven-project
     - basics/build-tools/maven-lifecycle
+    - basics/testing/unit-tests-with-junit
 
 - id: gradle
   term: "Gradle"
@@ -229,12 +299,15 @@
   text: "Getting a built version of an application running in an environment such as test or production."
   lessons:
     - intermediate/deployment/what-is-deployment
+    - intermediate/environments/secrets-pipelines-frontend
 
 - id: ci-cd
   term: "CI/CD"
   text: "Continuous Integration and Continuous Delivery/Deployment: a pipeline that builds, tests and deploys every change automatically."
   lessons:
     - intermediate/deployment/what-is-deployment
+    - intermediate/environments/secrets-pipelines-frontend
+    - basics/testing/why-test
 
 - id: fat-jar
   term: "Fat JAR (uber JAR)"
@@ -261,6 +334,7 @@
   lessons:
     - intermediate/deployment/application-servers
     - basics/spring-and-spring-boot/alternatives
+    - basics/getting-started/versions-and-installation
 
 - id: container
   term: "Container"
@@ -299,12 +373,74 @@
   text: "The standard container orchestrator: runs containers on a cluster, keeps the desired number running, scales them and rolls out updates."
   lessons:
     - intermediate/deployment/cloud
+    - intermediate/environments/externalised-configuration
 
 - id: twelve-factor
   term: "Twelve-factor app"
   text: "Guidelines for cloud-ready services: config in the environment, stateless processes, logs to stdout, fast startup and graceful shutdown."
   lessons:
     - intermediate/deployment/cloud
+    - intermediate/environments/what-differs
+    - intermediate/environments/externalised-configuration
+
+# --- Environments (Intermediate 19) ---
+
+- id: environment
+  term: "Environment (stage)"
+  text: "One complete, separate installation of an application – e.g. local, test, staging, production – with its own database, configuration and users."
+  lessons:
+    - intermediate/environments/what-are-environments
+    - intermediate/environments/what-differs
+
+- id: promotion
+  term: "Promotion (build once, deploy many)"
+  text: "Moving the same tested artifact – the same image digest – from one environment to the next instead of rebuilding it."
+  lessons:
+    - intermediate/environments/what-are-environments
+    - intermediate/environments/secrets-pipelines-frontend
+
+- id: four-eyes-principle
+  term: "Four-eyes principle"
+  text: "A change to production must be approved by a second person who did not make it – required in regulated finance."
+  lessons:
+    - intermediate/environments/what-are-environments
+
+- id: feature-flag
+  term: "Feature flag"
+  text: "A configuration switch that turns a feature on or off per environment or user, so code can be deployed before it is released."
+  lessons:
+    - intermediate/environments/what-differs
+
+- id: spring-profile
+  term: "Spring profile"
+  text: "A named set of configuration (`application-<profile>.yaml`, `@Profile` beans), activated at startup with `SPRING_PROFILES_ACTIVE` or `--spring.profiles.active`."
+  lessons:
+    - intermediate/environments/spring-profiles
+
+- id: externalised-configuration
+  term: "Externalised configuration"
+  text: "Settings that come from outside the artifact – files, environment variables, command-line arguments, vaults – merged by precedence into Spring's `Environment`."
+  lessons:
+    - intermediate/environments/externalised-configuration
+
+- id: relaxed-binding
+  term: "Relaxed binding"
+  text: "Spring Boot's mapping between property names and environment variables: `spring.datasource.url` ↔ `SPRING_DATASOURCE_URL`."
+  lessons:
+    - intermediate/environments/externalised-configuration
+
+- id: configuration-properties
+  term: "@ConfigurationProperties"
+  text: "Binds a group of properties to a typed (record) class; with `@Validated` the app fails fast on missing or invalid values."
+  lessons:
+    - intermediate/environments/what-differs
+    - intermediate/environments/externalised-configuration
+
+- id: secret
+  term: "Secret"
+  text: "A password, key, token or certificate. Never stored in Git; provided at runtime from a vault (HashiCorp Vault, Key Vault, Secrets Manager) or Kubernetes Secret."
+  lessons:
+    - intermediate/environments/secrets-pipelines-frontend
 
 # --- Spring (Basics 12) ---
 
@@ -329,6 +465,8 @@
   lessons:
     - basics/spring-and-spring-boot/why-spring
     - basics/spring-and-spring-boot/spring-ecosystem
+    - basics/services/what-is-a-service
+    - basics/testing/test-doubles-and-spring-tests
 
 - id: spring
   term: "Spring Framework"
@@ -351,6 +489,7 @@
   text: "An object created and managed by the Spring container, e.g. a class annotated with `@Service`, `@Repository` or `@RestController`."
   lessons:
     - basics/spring-and-spring-boot/spring-ecosystem
+    - basics/controllers/what-a-controller-does
 
 # --- Persistence (Basics 12, Intermediate 17) ---
 
@@ -402,6 +541,7 @@
   lessons:
     - basics/spring-and-spring-boot/persistence-in-brief
     - intermediate/persistence/spring-data-repositories
+    - basics/mvc/mvc-in-spring-boot
 
 - id: n-plus-one
   term: "N+1 select problem"
@@ -415,6 +555,7 @@
   lessons:
     - basics/spring-and-spring-boot/persistence-in-brief
     - intermediate/persistence/transactions
+    - basics/services/designing-services
 
 - id: schema-migration
   term: "Schema migration"
@@ -422,15 +563,16 @@
   lessons:
     - intermediate/persistence/migrations-and-testing
 
-# --- MVC and templating (Basics 13–14) ---
+# --- MVC, controllers, services and templating (Basics 13–16) ---
 
 - id: mvc
   term: "MVC (Model–View–Controller)"
   text: "Architecture pattern for user interfaces: the model holds data and business rules, the view presents them, the controller handles input and picks the view."
   lessons:
     - basics/mvc/what-is-mvc
-    - basics/mvc/mvc-and-rest
+    - basics/controllers/page-and-rest-controllers
     - intermediate/rest-apis/rest-controllers
+    - basics/mvc/mvc-in-spring-boot
 
 - id: spring-web-mvc
   term: "Spring Web MVC"
@@ -450,7 +592,37 @@
   text: "Handles a request: reads parameters, calls the model, chooses a view. In Spring a class annotated with `@Controller` or `@RestController`."
   lessons:
     - basics/mvc/what-is-mvc
-    - basics/mvc/controllers-and-forms
+    - basics/controllers/parameters-and-forms
+    - basics/controllers/what-a-controller-does
+
+- id: layered-architecture
+  term: "Layered architecture"
+  text: "Splitting an application into layers with one-way dependencies – in Spring: controller → service → repository."
+  lessons:
+    - basics/mvc/mvc-in-spring-boot
+    - basics/services/a-complete-feature
+
+- id: service
+  term: "Service (@Service)"
+  text: "A Spring bean that holds the business rules of one area, e.g. `ClaimService`. Stateless, called by controllers, uses repositories."
+  lessons:
+    - basics/mvc/mvc-in-spring-boot
+    - basics/services/what-is-a-service
+    - basics/services/designing-services
+    - basics/services/a-complete-feature
+
+- id: thin-controller
+  term: "Thin controller"
+  text: "A controller that only translates between HTTP and Java and calls one service method – no business rules."
+  lessons:
+    - basics/controllers/what-a-controller-does
+
+- id: domain-exception
+  term: "Domain exception"
+  text: "An exception that names a business problem, e.g. `InsufficientFundsException`. The controller layer translates it into an error page or status."
+  lessons:
+    - basics/services/what-is-a-service
+    - basics/services/a-complete-feature
 
 - id: view-resolver
   term: "View resolver"
@@ -462,19 +634,19 @@
   term: "Post-Redirect-Get (PRG)"
   text: "After a successful form `POST`, redirect to a `GET` page, so that reloading the page does not submit the form again."
   lessons:
-    - basics/mvc/controllers-and-forms
+    - basics/controllers/parameters-and-forms
 
 - id: rest-controller
   term: "@RestController"
   text: "A Spring controller whose return values are written to the response body (usually as JSON) instead of being resolved as views."
   lessons:
-    - basics/mvc/mvc-and-rest
+    - basics/controllers/page-and-rest-controllers
 
 - id: single-page-application
   term: "Single-page application (SPA)"
   text: "A web front end (e.g. Angular or React) that renders pages in the browser and fetches data from a REST API."
   lessons:
-    - basics/mvc/mvc-and-rest
+    - basics/controllers/page-and-rest-controllers
 
 - id: template-engine
   term: "Template engine"
@@ -508,6 +680,110 @@
   text: "Preparing an application for several languages and formats: texts in message files such as `messages_de.properties`, locale-aware dates and numbers."
   lessons:
     - basics/templating/forms-layouts-i18n
+    - basics/internationalization/i18n-and-l10n
+    - basics/internationalization/i18n-in-spring
+
+- id: l10n
+  term: "Localisation (l10n)"
+  text: "Adapting an internationalised application to one language and region: translated texts, checked formats, local wording."
+  lessons:
+    - basics/internationalization/i18n-and-l10n
+
+- id: locale
+  term: "Locale"
+  text: "A language plus optional region, e.g. `de-DE` or `de-AT` (`java.util.Locale`). Formatting APIs use it for numbers, dates and texts."
+  lessons:
+    - basics/internationalization/i18n-and-l10n
+    - basics/internationalization/formatting-for-locales
+
+- id: resource-bundle
+  term: "Resource bundle"
+  text: "A set of files such as `messages.properties` and `messages_de.properties` with texts per language. The lookup falls back from `de_AT` to `de` to the base bundle."
+  lessons:
+    - basics/internationalization/resource-bundles
+
+- id: message-format
+  term: "MessageFormat"
+  text: "Fills numbered placeholders in a text and formats the arguments for a locale: `Hello, {0}!`, `{0,number,#,##0.00}`."
+  lessons:
+    - basics/internationalization/resource-bundles
+
+- id: message-source
+  term: "MessageSource"
+  text: "Spring's interface for translated texts, configured by Spring Boot from `messages*.properties`; used by Thymeleaf `#{…}` and validation messages."
+  lessons:
+    - basics/internationalization/i18n-in-spring
+
+- id: locale-resolver
+  term: "LocaleResolver"
+  text: "Decides the locale of each request in Spring MVC – by default from `Accept-Language`, or from a cookie or the session for a language switch."
+  lessons:
+    - basics/internationalization/i18n-in-spring
+
+- id: collator
+  term: "Collator"
+  text: "Compares strings by the dictionary rules of a language (`Collator.getInstance(Locale.GERMANY)`), so umlauts sort correctly."
+  lessons:
+    - basics/internationalization/formatting-for-locales
+
+# --- Testing (Basics 18) ---
+
+- id: unit-test
+  term: "Unit test"
+  text: "An automated test of one small piece of code – usually one method of one class – without database, network or framework. Runs in milliseconds."
+  lessons:
+    - basics/testing/why-test
+    - basics/testing/unit-tests-with-junit
+
+- id: integration-test
+  term: "Integration test"
+  text: "A test of several parts working together, e.g. the Spring context with a real database (`@SpringBootTest`, Testcontainers)."
+  lessons:
+    - basics/testing/why-test
+    - basics/testing/test-doubles-and-spring-tests
+
+- id: end-to-end-test
+  term: "End-to-end test (E2E)"
+  text: "A test of the whole system through its outer interface – over HTTP against the running backend, or in a real browser with Playwright."
+  lessons:
+    - basics/testing/why-test
+    - basics/testing/end-to-end-tests
+
+- id: test-pyramid
+  term: "Test pyramid"
+  text: "Guideline for a test suite: many fast unit tests, fewer integration tests, few slow end-to-end tests."
+  lessons:
+    - basics/testing/why-test
+
+- id: junit
+  term: "JUnit"
+  text: "The standard test framework for Java. Test methods are annotated with `@Test` and check results with assertions such as `assertEquals`."
+  lessons:
+    - basics/testing/unit-tests-with-junit
+
+- id: test-double
+  term: "Test double (fake, stub, mock)"
+  text: "Replaces a real dependency in a test: a fake is a simple working implementation, a stub returns fixed answers, a mock also verifies calls (Mockito)."
+  lessons:
+    - basics/testing/test-doubles-and-spring-tests
+
+- id: playwright
+  term: "Playwright"
+  text: "A tool for browser end-to-end tests: opens the application in Chromium, Firefox or WebKit and clicks through it like a user."
+  lessons:
+    - basics/testing/end-to-end-tests
+
+- id: flaky-test
+  term: "Flaky test"
+  text: "A test that sometimes passes and sometimes fails without a code change – usually because of timing, shared data or the current date."
+  lessons:
+    - basics/testing/end-to-end-tests
+
+- id: code-coverage
+  term: "Code coverage"
+  text: "The share of lines or branches executed by tests, measured e.g. with JaCoCo. Shows untested code, but not whether tests check anything."
+  lessons:
+    - basics/testing/good-tests
 
 # --- Money and currencies (Intermediate 09) ---
 
@@ -517,6 +793,9 @@
   lessons:
     - intermediate/money-and-currencies/why-not-double
     - intermediate/money-and-currencies/rounding-and-splitting
+    - basics/getting-started/key-concepts
+    - basics/internationalization/formatting-for-locales
+    - basics/testing/unit-tests-with-junit
 
 - id: rounding-mode
   term: "Rounding mode"
@@ -570,12 +849,14 @@
   text: "A simple object – in Java usually a record – that defines the data sent over an API, separate from internal entities."
   lessons:
     - intermediate/rest-apis/rest-controllers
+    - basics/services/designing-services
 
 - id: bean-validation
   term: "Bean Validation"
   text: "Declarative constraints such as `@NotBlank`, `@Positive` or `@Email` on fields, checked by Spring when a parameter is marked with `@Valid`."
   lessons:
     - intermediate/rest-apis/validation-and-errors
+    - basics/services/designing-services
 
 - id: problem-details
   term: "Problem Details (RFC 9457)"

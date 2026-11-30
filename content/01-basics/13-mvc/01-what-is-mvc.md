@@ -86,7 +86,7 @@ public class QuoteController {
 }
 ```
 
-The view `quote.html` then only displays `quote.customer`, `quote.age` and `quote.premium` – you'll write such templates in the next chapter.
+The view `quote.html` then only displays `quote.customer`, `quote.age` and `quote.premium` – you'll write such templates in the templating chapter. The next lesson shows how MVC maps onto all the layers of a Spring Boot application.
 
 ## Fat controllers – a common mistake
 

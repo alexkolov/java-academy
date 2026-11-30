@@ -1,5 +1,5 @@
 ---
-title: MVC, REST and Single-Page Apps
+title: Page Controllers and REST Controllers
 minutes: 8
 summary: |-
   - **Server-side rendering**: a `@Controller` returns a view name, a template renders HTML on the server.
@@ -19,7 +19,7 @@ quiz:
     answer: 1
 ---
 
-# MVC, REST and Single-Page Apps
+# Page Controllers and REST Controllers
 
 So far the controller chose a view that rendered HTML on the server. Many modern applications work differently: the server only delivers data, and the browser builds the page. Spring MVC handles both – with a one-word difference.
 
@@ -88,4 +88,4 @@ The principle stays: keep presentation, input handling and business rules apart.
 - **Internal tool, admin screen, a handful of forms**: server-side MVC with Thymeleaf is faster to build and needs no separate front-end project.
 - **Both in one application** is common: a REST API for the portal and a few Thymeleaf pages for administrators.
 
-The next chapter shows how templates turn model data into HTML – and into emails and PDF documents.
+Whichever kind you write, the controller stays thin – the work happens in the service behind it. That is the topic of the next chapter.

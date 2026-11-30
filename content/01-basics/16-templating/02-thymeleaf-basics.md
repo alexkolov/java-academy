@@ -32,7 +32,7 @@ Thymeleaf templates are HTML files with extra attributes. The browser ignores at
 
 ## A first template
 
-The controller from the MVC chapter:
+The controller from the controllers chapter:
 
 ```java
 @GetMapping("/policies")

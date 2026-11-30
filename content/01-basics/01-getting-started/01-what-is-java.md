@@ -55,4 +55,4 @@ Today you simply install a JDK, for example Eclipse Temurin from [Adoptium](http
 
 ## Java versions
 
-A new Java version appears every six months. Every two years, one of them is a **long-term support (LTS)** release that receives updates for many years – companies mostly use these. The current LTS release is **Java 25** (September 2025). It makes starting with Java much simpler, as you'll see in the next lesson.
+A new Java version appears every six months. Every two years, one of them is a **long-term support (LTS)** release that receives updates for many years – companies mostly use these. The current LTS release is **Java 25** (September 2025). The next lesson shows which versions and distributions there are and how to install one.

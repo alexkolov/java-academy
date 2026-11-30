@@ -39,7 +39,7 @@ exercise:
 
 # Why Templates?
 
-In the MVC chapter, a controller filled the `Model` and returned a view name – the actual HTML came from a *view*. This chapter is about that view: how model data becomes a page, an email or a PDF letter.
+In the MVC and controller chapters, a controller filled the `Model` and returned a view name – the actual HTML came from a *view*. This chapter is about that view: how model data becomes a page, an email or a PDF letter.
 
 ## The problem with HTML in Java
 

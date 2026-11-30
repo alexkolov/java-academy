@@ -39,6 +39,7 @@ yarn-error.log
 testem.log
 /typings
 __screenshots__/
+todo.md
 
 # System files
 .DS_Store

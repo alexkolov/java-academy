@@ -48,10 +48,11 @@ same approach.
 ## Level 1: Basics
 
 ### 01 `getting-started`: Getting Started
-What Java is, how code runs, and your first program.
+What Java is, which versions exist, how to install it, your first program and the key concepts of the language.
 - ✅ **What is Java?** Source → `javac` → bytecode → JVM, JDK vs JRE, the LTS release cycle.
+- ✅ **Java versions and installation:** Java SE vs Jakarta EE vs Java ME, release cycle and LTS versions (8–25), OpenJDK distributions (Temurin, Corretto, Oracle JDK licensing), installing a JDK (`winget`, `brew`, `apt`, SDKMAN!), `JAVA_HOME`, `java Main.java` (source launcher), JShell, IDEs.
 - ✅ **Your first program** [RUN] [EX]: `void main()`, `IO.println`/`print`, statements, comments, reading compiler errors.
-- **Running code on your machine:** installing a JDK, `java Main.java` (source launcher), JShell, an IDE in brief.
+- ✅ **Key concepts of Java** [RUN]: static typing, classes and objects, the four OOP principles (encapsulation, abstraction, inheritance, polymorphism), garbage collection, exceptions, standard library, ecosystem and backward compatibility – an overview, details follow in later chapters.
 
 ### 02 `variables-and-types`: Variables and Types
 Storing data and calculating with it.
@@ -118,28 +119,54 @@ Why build tools exist, Maven in depth, the other tools as an overview. Read-and-
 - ✅ **Gradle and other build tools:** `build.gradle.kts`, configurations vs scopes, tasks, Maven vs Gradle, Ant/Ivy, Bazel, sbt/Mill, JBang; how to choose.
 
 ### 12 `spring-and-spring-boot`: Spring and Spring Boot
-The switch from plain Java to the framework world. Overview only – Intermediate 13–18 go into depth (Spring core, REST, OpenAPI, security, persistence, deployment).
+The switch from plain Java to the framework world. Overview only – Basics 13–18 build web applications with it (MVC, controllers, services, templating, i18n, testing), Intermediate 13–19 go into depth (Spring core, REST, OpenAPI, security, persistence, deployment, environments).
 - ✅ **Why Spring?** [RUN]: what business software needs beyond business logic, wiring objects by hand, dependency injection, library vs framework, inversion of control.
 - ✅ **What Spring does for you:** IoC container and beans, Spring Boot (starters, auto-configuration, embedded server, configuration, Actuator), the ecosystem (Web MVC, Data, Security, Batch, Kafka/JMS, Cloud, Modulith), versions.
 - ✅ **A first look at Spring Boot:** start.spring.io, POM with parent and starters, `@SpringBootApplication`, controller → service → repository layers, `application.yaml`.
 - ✅ **Alternatives to Spring:** Jakarta EE and application servers, Quarkus, Micronaut, Helidon, lightweight libraries, non-Java platforms and the mainframe; why Spring dominates.
 - ✅ **The persistence layer in brief** [RUN]: relational databases, JDBC vs JPA/Hibernate vs Spring Data JPA, entity and repository, transactions (all or nothing).
 
-### 13 `mvc`: The MVC Pattern
-MVC in general, every example from Spring Web MVC. Read-and-quiz lessons plus plain-Java simulations.
+### 13 `mvc`: The MVC Pattern in Spring
+MVC in general, then mapped onto the layers of a Spring Boot application. Read-and-quiz lessons plus plain-Java simulations.
 - ✅ **What is MVC?** [RUN]: model, view, controller, separation of concerns, request flow, MVC in plain Java (insurance quote app), the same in Spring, thin controllers.
+- ✅ **MVC in a Spring Boot application** [RUN]: layers controller → service → repository plus domain and views, mapping table MVC role ↔ Spring building block, MVC model vs Spring's `Model`, one request through all layers (plain-Java simulation with page and REST controller), layering rules, package by layer vs by feature, hexagonal architecture in one sentence.
 - ✅ **How Spring Web MVC handles a request:** `DispatcherServlet` as front controller, handler mapping, argument conversion, `Model`, view names and view resolver, mapping annotations, 404/405, `@ControllerAdvice`/`@ExceptionHandler`.
-- ✅ **Controllers, parameters and forms** [EX]: `@PathVariable`, `@RequestParam`, `@ModelAttribute` form objects, `@Valid` + `BindingResult`, server-side validation, Post-Redirect-Get, flash attributes. Exercise: account controller (show + deposit with PRG) in plain Java.
-- ✅ **MVC, REST and single-page apps:** `@Controller` vs `@RestController`, JSON via message converters, server-side rendering vs Angular/React SPA + REST (typical in banks/insurers), DTO records instead of entities.
 
-### 14 `templating`: Templating
+### 14 `controllers`: Controllers
+The "C" of MVC in Spring.
+- ✅ **What a controller does** [RUN]: controller as adapter between HTTP and Java, its jobs and non-jobs, fat vs thin controller (simulation incl. reuse by a batch job), singleton beans and no request state in fields, `@Controller` vs `@RestController` in brief.
+- ✅ **Controllers, parameters and forms** [EX]: `@PathVariable`, `@RequestParam`, `@ModelAttribute` form objects, `@Valid` + `BindingResult`, server-side validation, Post-Redirect-Get, flash attributes. Exercise: account controller (show + deposit with PRG) in plain Java.
+- ✅ **Page controllers and REST controllers:** `@Controller` vs `@RestController`, JSON via message converters, server-side rendering vs Angular/React SPA + REST (typical in banks/insurers), DTO records instead of entities.
+
+### 15 `services`: Services
+The business layer – the active part of the MVC model.
+- ✅ **What is a service?** [RUN]: business logic per area, `@Service` and constructor injection into controllers, domain language instead of HTTP, domain exceptions and their translation (`@RestControllerAdvice` + `ProblemDetail`), stateless singletons. Simulation: transfer service with overdraft limit.
+- ✅ **Designing services:** service method as transaction boundary (`@Transactional`, `readOnly`), orchestration (other services, external clients, events), no cycles, validation split (format in controller vs business rules in service), DTO mapping at the edge (MapStruct mention), service size and use-case methods, interface or class.
+- ✅ **A complete feature** [EX]: "report a claim" through all layers (file/role table, page and REST controller, request flow), unit-testing the service without Spring. Exercise: implement the claim rules in `ClaimService`.
+
+### 16 `templating`: Templating
 Thymeleaf as the main engine, alternatives as an overview.
 - ✅ **Why templates?** [RUN] [EX]: problems of HTML in Java, escaping and XSS, engine landscape (Thymeleaf, FreeMarker, Mustache, JTE; JSP and Velocity as legacy), Thymeleaf starter and file locations. Exercise: a tiny template engine with escaping.
 - ✅ **Thymeleaf basics:** natural templates, `th:text`/`th:utext`, `th:each`, `th:if`/`th:unless`, `${}`/`*{}`/`@{}`/`#{}`/`~{}`, records as view models, `#temporals`/`#numbers`.
 - ✅ **Forms, layouts and languages:** `th:object`/`th:field`, validation errors (`th:errors`, `#fields`), CSRF token via `th:action`, fragments and layouts, `messages_de.properties`, locale resolution, translated validation messages.
 - ✅ **Templates beyond the web:** standalone `SpringTemplateEngine`, HTML emails with `JavaMailSender`, PDF letters with OpenHTMLtoPDF, JasperReports/FOP/output management, FreeMarker, choosing a tool.
 
-### 15 `project-task-list`: Practice Project – Task List
+### 17 `internationalization`: Internationalization and Localization
+Read-and-quiz lessons with runnable JDK examples (full locale data in the runner) and one exercise.
+- ✅ **i18n, l10n and locales** [RUN]: i18n vs l10n vs g11n, what differs by region (texts, numbers, currency, dates, sorting, case), non-breaking spaces in formats, `Locale` and language tags (`de-DE`, `de-AT`), language vs currency, rules of thumb.
+- ✅ **Numbers, dates and text per locale** [RUN]: `NumberFormat` (number/currency/percent) with `BigDecimal`, `DateTimeFormatter.ofLocalizedDate`, time zones (`Instant` in UTC, `ZonedDateTime` for display), `Collator` for sorting umlauts, `toUpperCase(Locale.ROOT)` (Turkish i), text length.
+- ✅ **Resource bundles and messages** [RUN] [EX]: `messages*.properties`, UTF-8 since Java 9, fallback chain and the default-locale pitfall, `MessageFormat` placeholders, `''` escaping, choice plurals, ICU4J. Exercise: message catalog with fallback and locale-aware placeholders.
+- ✅ **i18n in Spring Boot:** `MessageSource` and `spring.messages.*`, `getMessage` + `LocaleContextHolder`, `LocaleResolver` types, `CookieLocaleResolver` + `LocaleChangeInterceptor`, Thymeleaf `#{…}`, translated validation messages, error codes for SPAs, translated data in the database, translation tests.
+
+### 18 `testing`: Testing
+Overview of what and how to test, from unit tests to browser tests. JUnit, Spring and Playwright code as snippets (no JUnit in the runner), plain-Java simulations and one exercise. Intermediate 12 goes deeper into JUnit.
+- ✅ **Why and what to test:** correctness, regression safety, evidence for audits; unit/integration/E2E plus contract, acceptance, performance and security tests; test pyramid vs testing trophy; manual vs automated; tests in the CI pipeline.
+- ✅ **Unit tests with JUnit** [RUN] [EX]: a mini test framework in plain Java, `@Test`, Arrange-Act-Assert, `assertEquals`/`assertThrows`, `src/test/java`, scope `test`, Surefire and `mvn test`, AssertJ, `@BeforeEach`, `@ParameterizedTest`, naming and boundary tests, `BigDecimal` scale pitfall. Exercise: boundary tests reveal bugs in an age-based premium.
+- ✅ **Test doubles and tests in Spring Boot** [RUN]: fake/stub/mock, a hand-written fake repository via constructor injection, Mockito (`@Mock`, `when`, `verify`), test slices (`@WebMvcTest` + `MockMvcTester` + `@MockitoBean`, `@DataJpaTest`), `@SpringBootTest` with Testcontainers and `@ServiceConnection`.
+- ✅ **End-to-end tests for backend and frontend:** API tests on a random port (REST Assured, `RestTestClient`), Failsafe and `*IT`, E2E against test environments; Angular component tests with `TestBed`/Vitest, React with Testing Library; Playwright (Selenium, Cypress as alternatives), role-based locators, page objects, flaky tests, axe accessibility checks.
+- ✅ **What makes a good test** [RUN]: FIRST properties, injecting a `Clock` for repeatable tests, JaCoCo coverage and SonarQube, the limits of coverage, mutation testing with PIT, bug-first tests and TDD.
+
+### 19 `project-task-list`: Practice Project – Task List
 A console to-do app built step by step. Every step is an [EX] with checks on return values and output.
 1. **Menu loop:** `IO.readln` plus a switch-expression menu (add / list / done / quit).
 2. **Model:** a `Task` record and a `Priority` enum in an `ArrayList`.
@@ -275,7 +302,15 @@ From a tested build to a running service. Read-and-quiz lessons plus runnable si
 - ✅ **Docker Compose:** `compose.yaml` (app + PostgreSQL), `.env`, service-name networking, healthchecks + `depends_on`, profiles, overrides, Testcontainers.
 - ✅ **Java in the cloud** [EX]: IaaS/PaaS/CaaS/FaaS, AWS/Azure/GCP, Kubernetes building blocks and probes, twelve-factor rules, JVM memory/startup in containers. Exercise: validated config from environment variables.
 
-### 19 `project-library-manager`: Practice Project – Library Manager
+### 19 `environments`: Environments
+Builds on Deployment (18). Read-and-quiz lessons plus plain-Java simulations and one exercise (no Spring in the runner).
+- ✅ **What environments are for** [RUN]: local/dev/test/staging (Abnahme, UAT)/production, why stages reduce risk, build once and promote, regulated finance (DORA, BaFin, GDPR): segregation of duties, four-eyes principle, change management, no real customer data outside production, parity.
+- ✅ **What differs between environments:** URLs, databases, secrets, log levels, feature flags, sizing, security; what must stay identical (artifact, migrations); settings instead of `if (prod)`, `@ConfigurationProperties` record, feature flags (Unleash, OpenFeature, Togglz).
+- ✅ **Spring profiles** [RUN]: `application-<profile>.yaml`, override order, `SPRING_PROFILES_ACTIVE` / `--spring.profiles.active`, `default` profile, profile groups, `@Profile` for infrastructure swaps (stub payment gateway), good practice.
+- ✅ **Externalised configuration** [EX]: property sources and precedence (command line > system properties > env vars > external/internal files), relaxed binding, Kubernetes ConfigMaps/Secrets, `spring.config.import` (`configtree:`, Vault), validated `@ConfigurationProperties`, Actuator `env`/`configprops`. Exercise: a property resolver with profiles and precedence.
+- ✅ **Secrets, pipelines and the frontend** [RUN]: secrets never in Git, vaults and the External Secrets Operator, base64 Kubernetes Secrets, masking secrets in logs, multi-stage pipeline with one image tag and approval for production, GitOps (Argo CD/Flux), Angular `environment.ts` (build time) vs runtime `config.json`, no secrets in the frontend.
+
+### 20 `project-library-manager`: Practice Project – Library Manager
 A console app built step by step. Steps 1–5 are [EX].
 1. **Domain:** a sealed `Item` hierarchy (`Book`, `Dvd` records), an `Id` record validated in a compact constructor.
 2. **Repository:** a generic `Repository<T, ID>` backed by a `Map`; Sequenced Collections for "most recent".

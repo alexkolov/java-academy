@@ -51,7 +51,7 @@ exercise:
 
 # Controllers, Parameters and Forms
 
-Controllers are where the web meets your Java code. They read data from the request and decide which view comes next. This lesson covers the tools Spring gives you for that – and the pattern every form should follow.
+The previous lesson drew the line around a controller's job. This one covers the tools Spring gives you for the biggest part of it – reading data from the request – and the pattern every form should follow.
 
 ## Reading data from the request
 
