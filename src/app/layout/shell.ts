@@ -8,6 +8,7 @@ import { ContentService } from '../content/content.service';
 import { CloudService } from '../core/cloud.service';
 import { SITE } from '../core/site';
 import { UI_TEXT } from '../core/ui-text';
+import { VERSION } from '../core/version';
 import { Header } from './header';
 import { SearchDialog } from './search-dialog';
 import { Sidebar } from './sidebar';
@@ -28,6 +29,8 @@ export default class Shell {
   private readonly document = inject(DOCUMENT);
   protected readonly repoUrl = SITE.repoUrl;
   protected readonly text = UI_TEXT;
+  /** Release version (e.g. 2026-11-30.2), set by the deploy job – empty in local builds. */
+  protected readonly version = VERSION;
   protected readonly menuOpen = signal(false);
   private readonly searchDialog = viewChild(SearchDialog);
   /** The course is open for this visitor – otherwise only the account and privacy pages are shown. */

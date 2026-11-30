@@ -22,6 +22,9 @@
       @if (repoUrl) {
         <a [href]="repoUrl">Repository</a>
       }
+      @if (version) {
+        <span class="version">{{ text.version }} {{ version }}</span>
+      }
     </footer>
   </main>
 </div>

@@ -17,14 +17,26 @@ async function loadExample(file) {
   return JSON.parse(await readFile(join(GENERATED, file), 'utf8'));
 }
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 async function run(files, main, stdin = '') {
-  const response = await fetch(`${RUNNER}/run`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...(process.env.RUNNER_API_TOKEN ? { Authorization: `Bearer ${process.env.RUNNER_API_TOKEN}` } : {}) },
-    body: JSON.stringify({ files, ...main, stdin }),
-  });
-  if (!response.ok) throw new Error(`runner answered ${response.status}: ${await response.text()}`);
-  return response.json();
+  // The runner allows RATE_LIMIT_PER_MINUTE runs per client (sliding window of one minute). With more examples
+  // than that, wait for the window to move on instead of failing.
+  for (let attempt = 1; ; attempt++) {
+    const response = await fetch(`${RUNNER}/run`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(process.env.RUNNER_API_TOKEN ? { Authorization: `Bearer ${process.env.RUNNER_API_TOKEN}` } : {}) },
+      body: JSON.stringify({ files, ...main, stdin }),
+    });
+    if (response.status === 429 && attempt <= 15) {
+      await response.text();
+      if (attempt === 1) console.log('  (rate limit reached – waiting for the runner)');
+      await sleep(5000);
+      continue;
+    }
+    if (!response.ok) throw new Error(`runner answered ${response.status}: ${await response.text()}`);
+    return response.json();
+  }
 }
 
 const describeCompile = (result) =>

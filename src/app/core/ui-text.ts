@@ -90,6 +90,7 @@ export const UI_TEXT = {
   learningTools: 'Learning tools',
   reviewDueBadge: (count: number) => `${count} due`,
   privacy: 'Privacy',
+  version: 'Version',
   footer: 'Legal',
   cheatsheet: 'Cheat sheet',
   cheatsheetIntro: 'All summaries on one page – for looking things up or printing.',

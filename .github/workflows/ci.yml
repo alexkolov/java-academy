@@ -57,6 +57,7 @@ jobs:
     permissions:
       contents: read
       actions: read # deploy-pages reads the uploaded artifact
+      deployments: read # scripts/write-version.mjs counts today's deployments
       pages: write
       id-token: write
     environment:
@@ -85,6 +86,11 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Version in the footer: <date>.<n>, the n-th successful deploy of the day (German time), starting with 1.
+      - name: Set the version
+        run: node scripts/write-version.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       # Also writes index.html and 404.html (scripts/finish-build.mjs): Pages serves 404.html for every course URL,
       # the app's router takes over.
       - run: npm run build -- --base-href "$BASE_HREF"

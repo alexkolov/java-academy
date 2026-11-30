@@ -1,5 +1,7 @@
 # Java Academy
 
+[![Runner](https://github.com/alexkolov/java-academy/actions/workflows/runner.yml/badge.svg)](https://github.com/alexkolov/java-academy/actions/workflows/runner.yml)
+
 Interactive e-learning platform for Java 25: short lessons, code you edit and run right in the browser, quizzes
 with instant feedback and exercises that check themselves. Two levels – **Basics** and **Intermediate** – in English.
 
