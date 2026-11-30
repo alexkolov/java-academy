@@ -4,6 +4,19 @@ Draft from online research (November 2026), to be refined with the course materi
 Target version: **Java 25** (LTS since September 2025). Audience: trainees and developers, Basics assumes no Java
 knowledge.
 
+## Goal and focus
+
+The academy prepares **IT consultants for software development at insurance companies and banks in Germany**.
+That shapes the content:
+- **Spring and Spring Boot** are the framework focus. Basics introduces them once the Java fundamentals and Maven are in
+  place (why a framework, what Spring does, alternatives, persistence in brief); Intermediate goes through Spring core,
+  web, persistence and deployment step by step.
+- The most common real-world stack is preferred: Maven, Spring Boot, Spring Data JPA with Hibernate, Flyway,
+  PostgreSQL/Oracle, Docker, Kubernetes.
+- Examples use the domain where it helps: policies, premiums, claims, accounts, transfers. Money is `BigDecimal`.
+- Topics that matter in regulated finance get extra weight: transactions and consistency, security, auditability,
+  batch processing, legacy systems (Java EE application servers, mainframe integration) and migrating them.
+
 **Legend**
 - **[RUN]**: a runnable `::tryit` example is especially valuable here.
 - **[EX]**: an auto-checked exercise fits well.
@@ -23,8 +36,8 @@ Folder names (`NN-slug`) are the planned content paths, e.g. `content/01-basics/
 | Sealed types, record patterns, pattern-matching `switch`, unnamed `_` | Intermediate 2 |
 | Sequenced Collections (Java 21) | Intermediate 5 |
 | Stream Gatherers (final in Java 24) | Intermediate 7 |
-| Virtual threads, scoped values (JEP 506, final) | Intermediate 9 |
-| Module import declarations (JEP 511, final) | Intermediate 10 |
+| Virtual threads, scoped values (JEP 506, final) | Intermediate 10 |
+| Module import declarations (JEP 511, final) | Intermediate 11 |
 | Not covered (preview in 25): primitive patterns (JEP 507), structured concurrency (JEP 505), stable values | – |
 
 Compact source files are used up to Basics chapter 7; the University of Helsinki MOOC and Oracle's learn.java take the
@@ -104,7 +117,29 @@ Why build tools exist, Maven in depth, the other tools as an overview. Read-and-
 - ✅ **The build lifecycle** [RUN]: phases, plugin goals, `clean`, configuring the JAR plugin for `java -jar`, reading build output.
 - ✅ **Gradle and other build tools:** `build.gradle.kts`, configurations vs scopes, tasks, Maven vs Gradle, Ant/Ivy, Bazel, sbt/Mill, JBang; how to choose.
 
-### 12 `project-task-list`: Practice Project – Task List
+### 12 `spring-and-spring-boot`: Spring and Spring Boot
+The switch from plain Java to the framework world. Overview only – Intermediate 13–18 go into depth (Spring core, REST, OpenAPI, security, persistence, deployment).
+- ✅ **Why Spring?** [RUN]: what business software needs beyond business logic, wiring objects by hand, dependency injection, library vs framework, inversion of control.
+- ✅ **What Spring does for you:** IoC container and beans, Spring Boot (starters, auto-configuration, embedded server, configuration, Actuator), the ecosystem (Web MVC, Data, Security, Batch, Kafka/JMS, Cloud, Modulith), versions.
+- ✅ **A first look at Spring Boot:** start.spring.io, POM with parent and starters, `@SpringBootApplication`, controller → service → repository layers, `application.yaml`.
+- ✅ **Alternatives to Spring:** Jakarta EE and application servers, Quarkus, Micronaut, Helidon, lightweight libraries, non-Java platforms and the mainframe; why Spring dominates.
+- ✅ **The persistence layer in brief** [RUN]: relational databases, JDBC vs JPA/Hibernate vs Spring Data JPA, entity and repository, transactions (all or nothing).
+
+### 13 `mvc`: The MVC Pattern
+MVC in general, every example from Spring Web MVC. Read-and-quiz lessons plus plain-Java simulations.
+- ✅ **What is MVC?** [RUN]: model, view, controller, separation of concerns, request flow, MVC in plain Java (insurance quote app), the same in Spring, thin controllers.
+- ✅ **How Spring Web MVC handles a request:** `DispatcherServlet` as front controller, handler mapping, argument conversion, `Model`, view names and view resolver, mapping annotations, 404/405, `@ControllerAdvice`/`@ExceptionHandler`.
+- ✅ **Controllers, parameters and forms** [EX]: `@PathVariable`, `@RequestParam`, `@ModelAttribute` form objects, `@Valid` + `BindingResult`, server-side validation, Post-Redirect-Get, flash attributes. Exercise: account controller (show + deposit with PRG) in plain Java.
+- ✅ **MVC, REST and single-page apps:** `@Controller` vs `@RestController`, JSON via message converters, server-side rendering vs Angular/React SPA + REST (typical in banks/insurers), DTO records instead of entities.
+
+### 14 `templating`: Templating
+Thymeleaf as the main engine, alternatives as an overview.
+- ✅ **Why templates?** [RUN] [EX]: problems of HTML in Java, escaping and XSS, engine landscape (Thymeleaf, FreeMarker, Mustache, JTE; JSP and Velocity as legacy), Thymeleaf starter and file locations. Exercise: a tiny template engine with escaping.
+- ✅ **Thymeleaf basics:** natural templates, `th:text`/`th:utext`, `th:each`, `th:if`/`th:unless`, `${}`/`*{}`/`@{}`/`#{}`/`~{}`, records as view models, `#temporals`/`#numbers`.
+- ✅ **Forms, layouts and languages:** `th:object`/`th:field`, validation errors (`th:errors`, `#fields`), CSRF token via `th:action`, fragments and layouts, `messages_de.properties`, locale resolution, translated validation messages.
+- ✅ **Templates beyond the web:** standalone `SpringTemplateEngine`, HTML emails with `JavaMailSender`, PDF letters with OpenHTMLtoPDF, JasperReports/FOP/output management, FreeMarker, choosing a tool.
+
+### 15 `project-task-list`: Practice Project – Task List
 A console to-do app built step by step. Every step is an [EX] with checks on return values and output.
 1. **Menu loop:** `IO.readln` plus a switch-expression menu (add / list / done / quit).
 2. **Model:** a `Task` record and a `Priority` enum in an `ArrayList`.
@@ -165,27 +200,72 @@ A console to-do app built step by step. Every step is an [EX] with checks on ret
 - **Files with NIO.2** [RUN]: `Path`, `Files.readAllLines`/`writeString`/`lines`; parsing CSV. Examples use temp files (runner limit).
 - **Byte and character streams:** `BufferedReader`, `InputStream`; serialization as a concept only.
 
-### 09 `concurrency`: Concurrency
+### 09 `money-and-currencies`: Money and Currencies
+Pure JDK, fully runnable – calculating with money the way banks and insurers need it.
+- ✅ **Why not `double`?** [RUN]: floating-point errors, `BigDecimal` (String constructor, scale, immutability), `compareTo` vs `equals`, minor units in a `long`.
+- ✅ **Rounding and splitting amounts** [RUN] [EX]: `RoundingMode` (`HALF_UP` vs `HALF_EVEN`, `UNNECESSARY`), division with scale, `MathContext`, round once at the end, interest with day count conventions, splitting without losing cents. Exercise: split a premium into instalments.
+- ✅ **Currencies and a Money type** [RUN] [EX]: `java.util.Currency`, ISO 4217 minor units (EUR 2, JPY 0, BHD 3), a `Money` record as value object, exchange rates with date and source, JSR 354/Moneta. Exercise: a validated `Money` record with `plus` and `times`.
+- ✅ **Formatting, parsing and storing money** [RUN]: `NumberFormat.getCurrencyInstance`, locale-aware parsing to `BigDecimal`, `NUMERIC` + currency column, JPA `@Embeddable`, money in JSON APIs.
+
+### 10 `concurrency`: Concurrency
 - **Threads and shared state** [RUN]: `Thread`, race conditions, `synchronized`, visibility.
 - **Executors and futures** [RUN]: `ExecutorService`, `Future`, `CompletableFuture`.
 - **Virtual threads** [RUN]: `Thread.ofVirtual()`, `Executors.newVirtualThreadPerTaskExecutor()`; when they help (blocking I/O).
 - **Thread-safe building blocks:** `ConcurrentHashMap`, atomics, immutability; scoped values in brief.
 
-### 10 `build-tools-and-projects`: Larger Builds and Project Structure
+### 11 `build-tools-and-projects`: Larger Builds and Project Structure
 Builds on Basics 11 (Maven basics, Gradle overview). Mostly read-and-quiz lessons.
 - **Packages, JARs and the classpath:** `javac -d`, `jar`, `java -cp`; module imports (`import module java.base;`).
 - **Multi-module Maven projects:** parent POM, `<modules>`, `dependencyManagement`, BOMs, `pluginManagement`.
 - **Gradle in practice:** multi-project builds, version catalogs, the build cache.
 - **The module system (overview):** `module-info.java`, `requires`/`exports`.
 
-### 11 `testing-with-junit`: Testing with JUnit
+### 12 `testing-with-junit`: Testing with JUnit
 Needs JUnit in the runner image (see runner/README.md, "Possible extensions").
 - **Your first JUnit test** [RUN]: `@Test`, `assertEquals`, Arrange-Act-Assert.
 - **Assertions and exceptions** [EX]: `assertThrows`, `assertAll`, `@DisplayName`.
 - **Lifecycle and parameterized tests:** `@BeforeEach`, `@ParameterizedTest` with `@CsvSource`.
 - **Test design and TDD** [EX]: the learner writes the tests; the checks run them against deliberately broken implementations (mutation testing, as in the Angular Academy). Mockito mentioned only.
 
-### 12 `deployment`: Deployment
+### 13 `spring-core`: Spring Core (planned)
+- **The application context:** beans, component scanning, constructor injection, `@Configuration`/`@Bean`, scopes.
+- **Configuration:** `application.yaml`, `@ConfigurationProperties` (records), profiles, environment variables.
+- **Testing with Spring:** unit tests without Spring, `@SpringBootTest`, slices, Mockito.
+- **Spring Boot internals in brief:** auto-configuration, starters, Actuator.
+
+### 14 `rest-apis`: REST APIs with Spring
+Spring Web MVC for JSON APIs. Read-and-quiz lessons with Spring snippets, a simulation and a plain-Java exercise.
+- ✅ **REST principles** [RUN]: resources and URI design, HTTP methods, safe/idempotent, status codes, statelessness.
+- ✅ **REST controllers** [EX]: `@RestController`, mappings, `@PathVariable`/`@RequestParam`/`@RequestBody`, `ResponseEntity` with `201` + `Location`, records as DTOs instead of entities, Jackson, thin controllers. Exercise: a policy controller without Spring (200/201/204/400/404).
+- ✅ **Validation and error responses:** Bean Validation with `@Valid`, business rules in services, `@RestControllerAdvice`, `ProblemDetail` (RFC 9457), no internal details in errors.
+- ✅ **Designing good APIs:** paging/sorting/filtering, compatible evolution and versioning (Spring Framework 7 API versions), idempotency keys, `ETag`/`If-Match` optimistic locking, API guidelines.
+- ✅ **Calling APIs and testing controllers:** `RestClient`, HTTP interface clients (`@HttpExchange`), timeouts/retries/circuit breakers, `@WebMvcTest` with `MockMvcTester`, `@SpringBootTest` integration tests.
+
+### 15 `api-documentation`: Documenting APIs with OpenAPI
+Read-and-quiz plus a reflection demo and a diff exercise (no Spring in the runner).
+- ✅ **OpenAPI and Swagger:** APIs as contracts, Swagger → OpenAPI history (2.0, 3.0, 3.1, 3.2), Swagger UI/Editor/Codegen vs OpenAPI Generator, what a machine-readable contract enables, code-first vs API-first.
+- ✅ **The OpenAPI document:** a complete 3.1 example; `info`, `servers`, `tags`, `paths`/operations, `components` and `$ref`, JSON Schema keywords, Problem Details for errors, money in JSON, `securitySchemes`.
+- ✅ **Code-first with springdoc-openapi** [RUN]: setup, `/v3/api-docs` and Swagger UI, how schemas are derived (record reflection demo), Bean Validation in the docs, `@Tag`/`@Operation`/`@ApiResponse`/`@Parameter`/`@Schema`, `OpenAPI` bean with bearer security, production settings.
+- ✅ **API-first, versioning and governance** [EX]: workflow, `openapi-generator-maven-plugin` (`spring`, `interfaceOnly`), breaking vs non-breaking changes, major versions and deprecation, openapi-diff/oasdiff, Spectral, API guidelines/portal/gateway, PSD2 and Berlin Group NextGenPSD2. Exercise: detect breaking changes in a response schema.
+
+### 16 `security`: Security with Spring Security
+Focus on authentication. Runnable crypto demos with the pure JDK.
+- ✅ **Security basics:** CIA, authentication vs authorization (401 vs 403), OWASP Top 10 risks, defense in depth, least privilege, regulation (DORA, BaFin MaRisk/BAIT/VAIT, GDPR).
+- ✅ **Storing passwords** [RUN]: plain/encrypted/fast hashes vs slow salted hashes (Argon2id, bcrypt, PBKDF2), `DelegatingPasswordEncoder` and upgrades, constant-time comparison, login protection, preferring an identity provider.
+- ✅ **Spring Security architecture:** secure by default, filter chain, `SecurityFilterChain` with the lambda DSL, `UserDetailsService`, authentication mechanisms (form, Basic, bearer, OAuth2 login, mTLS), sessions vs stateless, CSRF, `@PreAuthorize` and object-level checks.
+- ✅ **Tokens, OAuth 2.0 and OpenID Connect** [RUN] [EX]: JWT structure and signatures (HS256 vs RS256/JWKS), OAuth roles, authorization code + PKCE, client credentials, OIDC and SSO, Keycloak/Entra ID, resource server (`issuer-uri`, claims → authorities, audience), `oauth2Login` and BFF. Exercise: verify an HS256 JWT (format, constant-time signature check, expiry).
+- ✅ **Security in practice:** MFA and step-up, SSO sessions and logout, service-to-service (client credentials, mTLS, zero trust), testing with `jwt()`/`user()`/`@WithMockUser`, audit logging, secrets, CORS, headers, dependency scanning.
+
+### 17 `persistence`: Persistence with JPA and Spring Data
+The most common stack: Spring Data JPA with Hibernate, Flyway, Testcontainers. Read-and-quiz plus simulations (no database in the runner).
+- ✅ **JDBC – the foundation** [RUN]: `Connection`/`PreparedStatement`/`ResultSet`, try-with-resources, SQL injection, connection pools (HikariCP), `JdbcClient`.
+- ✅ **JPA entities and Hibernate:** JPA vs Hibernate, mapping annotations, `BigDecimal` for money, `EntityManager`, persistence context, entity states, dirty checking, `@Version`.
+- ✅ **Spring Data JPA repositories** [EX]: `JpaRepository`, derived queries, `@Query`/JPQL, native queries, paging, record projections. Exercise: derive JPQL from a method name.
+- ✅ **Relationships and fetching** [RUN]: `@ManyToOne`/`@OneToMany`, owning side, lazy vs eager, N+1 and fetch joins/`@EntityGraph`, `LazyInitializationException`, open-in-view, cascades.
+- ✅ **Transactions** [RUN]: ACID, `@Transactional` on services, rollback rules, read-only, propagation, isolation, locking, self-invocation pitfall, side effects/outbox.
+- ✅ **Schema migrations and testing:** Flyway scripts, `ddl-auto=validate`, expand-and-contract, `@DataJpaTest` with Testcontainers, service tests without a database.
+
+### 18 `deployment`: Deployment
 From a tested build to a running service. Read-and-quiz lessons plus runnable simulations (no Docker in the runner).
 - ✅ **From code to production** [RUN]: environments, build once/deploy many, artifact types, configuration outside the code, CI/CD.
 - ✅ **Packaging for deployment:** classpath problem, fat JARs (`maven-shade-plugin`, Spring Boot), WAR + `provided`, server JVM options, `jlink`/`jpackage`/native images.
@@ -195,7 +275,7 @@ From a tested build to a running service. Read-and-quiz lessons plus runnable si
 - ✅ **Docker Compose:** `compose.yaml` (app + PostgreSQL), `.env`, service-name networking, healthchecks + `depends_on`, profiles, overrides, Testcontainers.
 - ✅ **Java in the cloud** [EX]: IaaS/PaaS/CaaS/FaaS, AWS/Azure/GCP, Kubernetes building blocks and probes, twelve-factor rules, JVM memory/startup in containers. Exercise: validated config from environment variables.
 
-### 13 `project-library-manager`: Practice Project – Library Manager
+### 19 `project-library-manager`: Practice Project – Library Manager
 A console app built step by step. Steps 1–5 are [EX].
 1. **Domain:** a sealed `Item` hierarchy (`Book`, `Dvd` records), an `Id` record validated in a compact constructor.
 2. **Repository:** a generic `Repository<T, ID>` backed by a `Map`; Sequenced Collections for "most recent".
@@ -209,8 +289,9 @@ A console app built step by step. Steps 1–5 are [EX].
 ## Deliberately excluded
 
 - **Desktop GUIs** (Swing, AWT, JavaFX): rare in consulting projects and not runnable in the browser playground.
-- **Frameworks** (Spring Boot, Jakarta EE, JPA/Hibernate, JDBC, REST): a natural follow-up course; they need a
-  database, a network and build tooling.
+- **Frameworks other than Spring** in depth (Jakarta EE, Quarkus, Micronaut): covered as an overview and as
+  alternatives only. Spring itself can't run in the browser runner (no Maven, network or database), so Spring lessons
+  are read-and-quiz lessons with plain-Java simulations of the concepts.
 - **Advanced or ops topics:** reflection, annotation processing, the FFM API, JFR, GC tuning, `jlink`, security APIs.
 - **Preview features** of Java 25 and legacy APIs (`Date`/`Calendar`, `Vector`/`Hashtable`).
 

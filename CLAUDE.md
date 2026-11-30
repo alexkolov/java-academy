@@ -5,6 +5,12 @@ The platform is an Angular 22 app forked from the sibling project `../angular-ac
 only the content, the code runner and a few platform parts differ. Learners run real Java code through a
 small server-side runner (`runner/`).
 
+**Goal and focus:** the academy prepares IT consultants to develop software for **insurance companies and banks in
+Germany**. The framework focus is **Spring / Spring Boot**: Basics switches to it after the Java fundamentals and Maven
+(chapter `spring-and-spring-boot`), Intermediate deepens it step by step. Prefer the most widely used stack (Maven,
+Spring Boot, Spring Data JPA/Hibernate, Flyway, Docker/Kubernetes), use insurance/banking examples where they help, and
+use `BigDecimal` for money. Details: "Goal and focus" in docs/CURRICULUM.md.
+
 Curriculum outline: [docs/CURRICULUM.md](docs/CURRICULUM.md) · Developer README: [README.md](README.md) ·
 Runner: [runner/README.md](runner/README.md)
 
@@ -93,7 +99,7 @@ Rules (the build fails on most violations):
 - Every chapter needs `placement: { lesson: <lesson slug>, question: <index> }` in `_chapter.md`; pick a question
   that tests the core of the chapter.
 - Callouts: `> [!NOTE]`, `> [!TIP]`, `> [!WARNING]`. Code fences: `java`, `bash`, `xml`, `kotlin`, `groovy`,
-  `json`, `yaml`, `properties`, `sql`, `diff`, `dockerfile`, `text`.
+  `json`, `yaml`, `properties`, `sql`, `diff`, `dockerfile`, `html`, `text`.
 - Tables need text in every header cell (axe). Quote YAML values that start with `` ` ``, `[`, `{` or contain ` #` / `: `.
 - One lesson ≈ 5–10 minutes. Explain with small, complete, runnable examples; prefer `::tryit` over static code
   when the learner benefits from changing the code.

@@ -81,7 +81,8 @@
 - id: record
   term: "Record"
   text: "A compact class for immutable data: `record Point(int x, int y) {}` generates constructor, accessors, `equals`, `hashCode` and `toString`."
-  lessons: []
+  lessons:
+    - intermediate/money-and-currencies/currencies-and-money
 
 - id: enum
   term: "Enum"
@@ -221,7 +222,7 @@
     - basics/build-tools/maven-project
     - basics/build-tools/gradle-and-others
 
-# --- Deployment (Intermediate 12) ---
+# --- Deployment (Intermediate 18) ---
 
 - id: deployment
   term: "Deployment"
@@ -259,6 +260,7 @@
   text: "The set of enterprise Java specifications (Servlet, REST, CDI, Persistence, …) in the `jakarta.*` packages; formerly Java EE."
   lessons:
     - intermediate/deployment/application-servers
+    - basics/spring-and-spring-boot/alternatives
 
 - id: container
   term: "Container"
@@ -303,3 +305,399 @@
   text: "Guidelines for cloud-ready services: config in the environment, stateless processes, logs to stdout, fast startup and graceful shutdown."
   lessons:
     - intermediate/deployment/cloud
+
+# --- Spring (Basics 12) ---
+
+- id: framework
+  term: "Framework"
+  text: "Reusable infrastructure that calls your code (inversion of control) – unlike a library, which your code calls. Example: Spring."
+  lessons:
+    - basics/spring-and-spring-boot/why-spring
+    - basics/mvc/what-is-mvc
+
+- id: inversion-of-control
+  term: "Inversion of control (IoC)"
+  text: "The framework or server owns the program flow and calls your code at the right moment – \"don't call us, we'll call you\"."
+  lessons:
+    - basics/spring-and-spring-boot/why-spring
+    - intermediate/deployment/application-servers
+    - basics/mvc/spring-mvc-request-flow
+
+- id: dependency-injection
+  term: "Dependency injection"
+  text: "An object receives the objects it needs from outside, usually through its constructor, instead of creating them with `new`."
+  lessons:
+    - basics/spring-and-spring-boot/why-spring
+    - basics/spring-and-spring-boot/spring-ecosystem
+
+- id: spring
+  term: "Spring Framework"
+  text: "The most used Java framework: an IoC container for dependency injection plus projects for web, data, security, batch and messaging."
+  lessons:
+    - basics/spring-and-spring-boot/why-spring
+    - basics/spring-and-spring-boot/spring-ecosystem
+    - basics/mvc/spring-mvc-request-flow
+
+- id: spring-boot
+  term: "Spring Boot"
+  text: "Builds on Spring with auto-configuration, starter dependencies, an embedded web server and external configuration – a service starts with `java -jar`."
+  lessons:
+    - basics/spring-and-spring-boot/spring-ecosystem
+    - basics/spring-and-spring-boot/first-look-at-spring-boot
+    - intermediate/rest-apis/rest-controllers
+
+- id: bean
+  term: "Bean"
+  text: "An object created and managed by the Spring container, e.g. a class annotated with `@Service`, `@Repository` or `@RestController`."
+  lessons:
+    - basics/spring-and-spring-boot/spring-ecosystem
+
+# --- Persistence (Basics 12, Intermediate 17) ---
+
+- id: persistence
+  term: "Persistence"
+  text: "Storing data so that it outlives the program – in business software usually in a relational database."
+  lessons:
+    - basics/spring-and-spring-boot/persistence-in-brief
+
+- id: jdbc
+  term: "JDBC"
+  text: "Java Database Connectivity: the JDK's low-level API to send SQL to relational databases (`Connection`, `PreparedStatement`, `ResultSet`)."
+  lessons:
+    - basics/spring-and-spring-boot/persistence-in-brief
+    - intermediate/persistence/jdbc-basics
+
+- id: sql-injection
+  term: "SQL injection"
+  text: "An attack where user input becomes part of a SQL statement. Prevented by `PreparedStatement` placeholders (`?`)."
+  lessons:
+    - intermediate/persistence/jdbc-basics
+    - intermediate/security/security-basics
+
+- id: jpa
+  term: "JPA (Jakarta Persistence)"
+  text: "The standard API for object-relational mapping: entities annotated with `@Entity` are mapped to tables. Hibernate is the main implementation."
+  lessons:
+    - basics/spring-and-spring-boot/persistence-in-brief
+    - intermediate/persistence/jpa-entities
+    - intermediate/money-and-currencies/formatting-and-storing
+
+- id: hibernate
+  term: "Hibernate"
+  text: "The most widely used JPA implementation and Spring Boot's default ORM. Generates SQL from entities and tracks their changes."
+  lessons:
+    - intermediate/persistence/jpa-entities
+
+- id: entity
+  term: "Entity"
+  text: "A class whose objects are stored as rows of a database table, marked with `@Entity` and an `@Id`."
+  lessons:
+    - basics/spring-and-spring-boot/persistence-in-brief
+    - intermediate/persistence/jpa-entities
+    - intermediate/rest-apis/rest-controllers
+
+- id: spring-data-repository
+  term: "Repository (Spring Data)"
+  text: "An interface such as `JpaRepository<Policy, Long>` that Spring implements at startup, including queries derived from method names."
+  lessons:
+    - basics/spring-and-spring-boot/persistence-in-brief
+    - intermediate/persistence/spring-data-repositories
+
+- id: n-plus-one
+  term: "N+1 select problem"
+  text: "Loading N entities and then a lazy relation of each runs N extra queries. Fixed with `JOIN FETCH` or `@EntityGraph`."
+  lessons:
+    - intermediate/persistence/relationships
+
+- id: transaction
+  term: "Transaction"
+  text: "A unit of database work that is committed completely or rolled back completely (ACID). In Spring declared with `@Transactional`."
+  lessons:
+    - basics/spring-and-spring-boot/persistence-in-brief
+    - intermediate/persistence/transactions
+
+- id: schema-migration
+  term: "Schema migration"
+  text: "A versioned script that changes the database schema, applied automatically in order by tools like Flyway or Liquibase."
+  lessons:
+    - intermediate/persistence/migrations-and-testing
+
+# --- MVC and templating (Basics 13–14) ---
+
+- id: mvc
+  term: "MVC (Model–View–Controller)"
+  text: "Architecture pattern for user interfaces: the model holds data and business rules, the view presents them, the controller handles input and picks the view."
+  lessons:
+    - basics/mvc/what-is-mvc
+    - basics/mvc/mvc-and-rest
+    - intermediate/rest-apis/rest-controllers
+
+- id: spring-web-mvc
+  term: "Spring Web MVC"
+  text: "Spring's web framework: a `DispatcherServlet` routes requests to `@Controller` / `@RestController` methods, which return a view name or data."
+  lessons:
+    - basics/mvc/what-is-mvc
+    - basics/mvc/spring-mvc-request-flow
+
+- id: front-controller
+  term: "Front controller (DispatcherServlet)"
+  text: "A single entry point that receives every web request and dispatches it to the matching handler. In Spring that is the `DispatcherServlet`."
+  lessons:
+    - basics/mvc/spring-mvc-request-flow
+
+- id: controller
+  term: "Controller"
+  text: "Handles a request: reads parameters, calls the model, chooses a view. In Spring a class annotated with `@Controller` or `@RestController`."
+  lessons:
+    - basics/mvc/what-is-mvc
+    - basics/mvc/controllers-and-forms
+
+- id: view-resolver
+  term: "View resolver"
+  text: "Maps the view name returned by a controller to a template, e.g. `\"policy-list\"` → `templates/policy-list.html`."
+  lessons:
+    - basics/mvc/spring-mvc-request-flow
+
+- id: post-redirect-get
+  term: "Post-Redirect-Get (PRG)"
+  text: "After a successful form `POST`, redirect to a `GET` page, so that reloading the page does not submit the form again."
+  lessons:
+    - basics/mvc/controllers-and-forms
+
+- id: rest-controller
+  term: "@RestController"
+  text: "A Spring controller whose return values are written to the response body (usually as JSON) instead of being resolved as views."
+  lessons:
+    - basics/mvc/mvc-and-rest
+
+- id: single-page-application
+  term: "Single-page application (SPA)"
+  text: "A web front end (e.g. Angular or React) that renders pages in the browser and fetches data from a REST API."
+  lessons:
+    - basics/mvc/mvc-and-rest
+
+- id: template-engine
+  term: "Template engine"
+  text: "Fills placeholders in a template with data to produce text – HTML pages, emails or documents. Examples: Thymeleaf, FreeMarker, Mustache."
+  lessons:
+    - basics/templating/why-templates
+    - basics/templating/templates-beyond-the-web
+
+- id: thymeleaf
+  term: "Thymeleaf"
+  text: "The standard server-side template engine for Spring Boot. Natural templates: HTML with `th:*` attributes such as `th:text` and `th:each`."
+  lessons:
+    - basics/templating/why-templates
+    - basics/templating/thymeleaf-basics
+    - basics/templating/forms-layouts-i18n
+
+- id: xss
+  term: "Cross-site scripting (XSS)"
+  text: "An attack that injects HTML or JavaScript into a page through user input. Prevented by escaping output, which template engines do by default."
+  lessons:
+    - basics/templating/why-templates
+
+- id: escaping
+  term: "Escaping"
+  text: "Replacing special characters by safe equivalents, e.g. `<` by `&lt;` in HTML, so that data is shown as text and never interpreted as code."
+  lessons:
+    - basics/templating/why-templates
+
+- id: i18n
+  term: "Internationalisation (i18n)"
+  text: "Preparing an application for several languages and formats: texts in message files such as `messages_de.properties`, locale-aware dates and numbers."
+  lessons:
+    - basics/templating/forms-layouts-i18n
+
+# --- Money and currencies (Intermediate 09) ---
+
+- id: bigdecimal
+  term: "BigDecimal"
+  text: "An exact, immutable decimal number (`java.math`) made of an unscaled integer and a scale. The standard type for money in Java – never `double`."
+  lessons:
+    - intermediate/money-and-currencies/why-not-double
+    - intermediate/money-and-currencies/rounding-and-splitting
+
+- id: rounding-mode
+  term: "Rounding mode"
+  text: "The rule for dropping digits, e.g. `HALF_UP` (commercial rounding) or `HALF_EVEN` (banker's rounding). Choosing it is a business decision."
+  lessons:
+    - intermediate/money-and-currencies/rounding-and-splitting
+
+- id: iso-4217
+  term: "ISO 4217"
+  text: "The standard for currency codes such as `EUR`, `USD`, `JPY` and their minor units. In Java: `java.util.Currency`."
+  lessons:
+    - intermediate/money-and-currencies/currencies-and-money
+
+- id: money-value-object
+  term: "Money value object"
+  text: "An immutable type that keeps an amount and its currency together, enforces the scale and refuses to mix currencies, e.g. `record Money(BigDecimal amount, Currency currency)`."
+  lessons:
+    - intermediate/money-and-currencies/currencies-and-money
+
+- id: exchange-rate
+  term: "Exchange rate"
+  text: "The factor for converting between two currencies, valid for a date and taken from a source such as the ECB reference rates."
+  lessons:
+    - intermediate/money-and-currencies/currencies-and-money
+
+
+# --- REST APIs (Intermediate 14) ---
+
+- id: rest
+  term: "REST"
+  text: "An architectural style for HTTP APIs: resources with URIs, manipulated with standard HTTP methods, stateless requests, usually JSON."
+  lessons:
+    - intermediate/rest-apis/rest-principles
+
+- id: http-status-code
+  term: "HTTP status code"
+  text: "The three-digit result of an HTTP request: 2xx success (`200`, `201`, `204`), 4xx client error (`400`, `404`), 5xx server error (`500`)."
+  lessons:
+    - intermediate/rest-apis/rest-principles
+    - intermediate/rest-apis/rest-controllers
+
+- id: idempotency
+  term: "Idempotent"
+  text: "An operation that has the same effect however often it is repeated. `GET`, `PUT` and `DELETE` are idempotent, `POST` is not – idempotency keys make it safe to retry."
+  lessons:
+    - intermediate/rest-apis/rest-principles
+    - intermediate/rest-apis/api-design
+
+- id: dto
+  term: "DTO (data transfer object)"
+  text: "A simple object – in Java usually a record – that defines the data sent over an API, separate from internal entities."
+  lessons:
+    - intermediate/rest-apis/rest-controllers
+
+- id: bean-validation
+  term: "Bean Validation"
+  text: "Declarative constraints such as `@NotBlank`, `@Positive` or `@Email` on fields, checked by Spring when a parameter is marked with `@Valid`."
+  lessons:
+    - intermediate/rest-apis/validation-and-errors
+
+- id: problem-details
+  term: "Problem Details (RFC 9457)"
+  text: "A standard JSON format for HTTP error responses (`type`, `title`, `status`, `detail`, `instance`). In Spring: `ProblemDetail`."
+  lessons:
+    - intermediate/rest-apis/validation-and-errors
+
+- id: rest-client
+  term: "RestClient"
+  text: "Spring's fluent, synchronous HTTP client for calling other APIs; also the basis of HTTP interface clients (`@HttpExchange`)."
+  lessons:
+    - intermediate/rest-apis/clients-and-testing
+
+# --- API documentation (Intermediate 15) ---
+
+- id: openapi
+  term: "OpenAPI"
+  text: "The standard, machine-readable format (YAML or JSON) for describing HTTP APIs: paths, parameters, schemas, responses and security. Formerly called Swagger."
+  lessons:
+    - intermediate/api-documentation/openapi-and-swagger
+    - intermediate/api-documentation/openapi-document
+
+- id: swagger-ui
+  term: "Swagger UI"
+  text: "A tool that renders an OpenAPI document as interactive documentation in the browser, where requests can be tried out."
+  lessons:
+    - intermediate/api-documentation/openapi-and-swagger
+    - intermediate/api-documentation/springdoc
+
+- id: springdoc
+  term: "springdoc-openapi"
+  text: "A library that generates the OpenAPI document of a Spring Boot application from its controllers and DTOs and serves Swagger UI."
+  lessons:
+    - intermediate/api-documentation/springdoc
+
+- id: api-first
+  term: "API-first (contract-first)"
+  text: "Designing and agreeing on the OpenAPI document before implementing it, then generating server interfaces and clients from it."
+  lessons:
+    - intermediate/api-documentation/openapi-and-swagger
+    - intermediate/api-documentation/api-first-and-governance
+
+- id: breaking-change
+  term: "Breaking change"
+  text: "An API change that can break existing clients, e.g. removing a field or changing its type. Requires a new major version."
+  lessons:
+    - intermediate/api-documentation/api-first-and-governance
+
+
+# --- Security (Intermediate 16) ---
+
+- id: authentication
+  term: "Authentication"
+  text: "Proving who a user or system is – with a password, token, certificate or second factor. Failure: `401 Unauthorized`."
+  lessons:
+    - intermediate/security/security-basics
+    - intermediate/security/spring-security
+
+- id: authorization
+  term: "Authorization"
+  text: "Deciding what an authenticated user or system may do, e.g. based on roles or object ownership. Failure: `403 Forbidden`."
+  lessons:
+    - intermediate/security/security-basics
+    - intermediate/security/spring-security
+
+- id: owasp-top-10
+  term: "OWASP Top 10"
+  text: "A regularly updated list of the most critical web application security risks, such as broken access control and injection."
+  lessons:
+    - intermediate/security/security-basics
+
+- id: password-hash
+  term: "Password hash"
+  text: "A slow, salted one-way function (Argon2id, bcrypt, PBKDF2) used to store passwords so they can be checked but not recovered."
+  lessons:
+    - intermediate/security/passwords
+
+- id: spring-security
+  term: "Spring Security"
+  text: "The Spring project for authentication and authorization: a chain of servlet filters configured with a `SecurityFilterChain` bean."
+  lessons:
+    - intermediate/security/spring-security
+
+- id: csrf
+  term: "CSRF (cross-site request forgery)"
+  text: "An attack where another website makes the victim's browser send a request with the victim's session cookie. Prevented by CSRF tokens."
+  lessons:
+    - intermediate/security/spring-security
+
+- id: jwt
+  term: "JWT (JSON Web Token)"
+  text: "A compact, signed token `header.payload.signature` carrying claims such as `sub` and `exp`. Readable by anyone, protected against changes by the signature."
+  lessons:
+    - intermediate/security/tokens-oauth2-oidc
+
+- id: oauth2
+  term: "OAuth 2.0"
+  text: "A framework for delegated authorization: an authorization server issues access tokens to clients, which call resource servers (APIs)."
+  lessons:
+    - intermediate/security/tokens-oauth2-oidc
+
+- id: openid-connect
+  term: "OpenID Connect (OIDC)"
+  text: "An identity layer on top of OAuth 2.0: an ID token tells the client who the user is. The basis of single sign-on."
+  lessons:
+    - intermediate/security/tokens-oauth2-oidc
+    - intermediate/security/security-in-practice
+
+- id: mfa
+  term: "MFA (multi-factor authentication)"
+  text: "Login with factors from different categories – something you know, have or are – e.g. a password plus an authenticator app."
+  lessons:
+    - intermediate/security/security-in-practice
+
+- id: mtls
+  term: "Mutual TLS (mTLS)"
+  text: "TLS in which the client also presents a certificate, so both sides authenticate each other. Common between services and with partners."
+  lessons:
+    - intermediate/security/security-in-practice
+
+- id: audit-log
+  term: "Audit log"
+  text: "A tamper-resistant record of security-relevant actions: who did what, when, on which object, with which result."
+  lessons:
+    - intermediate/security/security-in-practice

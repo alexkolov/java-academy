@@ -26,7 +26,7 @@ const THEMES = { light: 'github-light-default', dark: 'github-dark-default' };
 
 const highlighter = await createHighlighter({
   themes: Object.values(THEMES),
-  langs: ['java', 'bash', 'json', 'xml', 'kotlin', 'groovy', 'properties', 'yaml', 'sql', 'diff', 'dockerfile'],
+  langs: ['java', 'bash', 'json', 'xml', 'kotlin', 'groovy', 'properties', 'yaml', 'sql', 'diff', 'dockerfile', 'html'],
 });
 
 const LANG_ALIASES = { sh: 'bash', shell: 'bash', console: 'bash', pom: 'xml', kts: 'kotlin', gradle: 'groovy', yml: 'yaml', docker: 'dockerfile' };
