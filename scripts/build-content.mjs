@@ -26,10 +26,10 @@ const THEMES = { light: 'github-light-default', dark: 'github-dark-default' };
 
 const highlighter = await createHighlighter({
   themes: Object.values(THEMES),
-  langs: ['java', 'bash', 'json', 'xml', 'kotlin', 'groovy', 'properties', 'yaml', 'sql', 'diff'],
+  langs: ['java', 'bash', 'json', 'xml', 'kotlin', 'groovy', 'properties', 'yaml', 'sql', 'diff', 'dockerfile'],
 });
 
-const LANG_ALIASES = { sh: 'bash', shell: 'bash', console: 'bash', pom: 'xml', kts: 'kotlin', gradle: 'groovy', yml: 'yaml' };
+const LANG_ALIASES = { sh: 'bash', shell: 'bash', console: 'bash', pom: 'xml', kts: 'kotlin', gradle: 'groovy', yml: 'yaml', docker: 'dockerfile' };
 
 /** h2 headings of the lesson currently being rendered – reset per lesson, used for the table of contents. */
 let headings = [];

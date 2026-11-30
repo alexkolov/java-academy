@@ -93,7 +93,7 @@ Rules (the build fails on most violations):
 - Every chapter needs `placement: { lesson: <lesson slug>, question: <index> }` in `_chapter.md`; pick a question
   that tests the core of the chapter.
 - Callouts: `> [!NOTE]`, `> [!TIP]`, `> [!WARNING]`. Code fences: `java`, `bash`, `xml`, `kotlin`, `groovy`,
-  `json`, `yaml`, `properties`, `sql`, `diff`, `text`.
+  `json`, `yaml`, `properties`, `sql`, `diff`, `dockerfile`, `text`.
 - Tables need text in every header cell (axe). Quote YAML values that start with `` ` ``, `[`, `{` or contain ` #` / `: `.
 - One lesson ≈ 5–10 minutes. Explain with small, complete, runnable examples; prefer `::tryit` over static code
   when the learner benefits from changing the code.

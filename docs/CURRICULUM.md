@@ -95,7 +95,16 @@ Working with text and reading user input.
 - **`try` / `catch` / `finally`** [EX]: catching specific exceptions, validating input in a loop.
 - **Throwing exceptions:** `throw new IllegalArgumentException(…)`; checked vs unchecked (a preview of Intermediate 3).
 
-### 11 `project-task-list`: Practice Project – Task List
+### 11 `build-tools`: Build Tools
+Why build tools exist, Maven in depth, the other tools as an overview. Read-and-quiz lessons plus runnable simulations
+(real builds need a network).
+- ✅ **Why build tools?** Manual `javac`/`jar` vs automation; dependency management, transitive dependencies, Maven Central; tool landscape (Maven, Gradle, Ant, Bazel, JBang).
+- ✅ **A Maven project:** `pom.xml`, coordinates, `-SNAPSHOT`, standard directory layout, super POM, Maven Wrapper.
+- ✅ **Managing dependencies** [EX]: `<dependency>`, local/remote repositories, `dependency:tree`, version conflicts, scopes, version properties. Exercise: coordinates → repository path.
+- ✅ **The build lifecycle** [RUN]: phases, plugin goals, `clean`, configuring the JAR plugin for `java -jar`, reading build output.
+- ✅ **Gradle and other build tools:** `build.gradle.kts`, configurations vs scopes, tasks, Maven vs Gradle, Ant/Ivy, Bazel, sbt/Mill, JBang; how to choose.
+
+### 12 `project-task-list`: Practice Project – Task List
 A console to-do app built step by step. Every step is an [EX] with checks on return values and output.
 1. **Menu loop:** `IO.readln` plus a switch-expression menu (add / list / done / quit).
 2. **Model:** a `Task` record and a `Priority` enum in an `ArrayList`.
@@ -162,11 +171,11 @@ A console to-do app built step by step. Every step is an [EX] with checks on ret
 - **Virtual threads** [RUN]: `Thread.ofVirtual()`, `Executors.newVirtualThreadPerTaskExecutor()`; when they help (blocking I/O).
 - **Thread-safe building blocks:** `ConcurrentHashMap`, atomics, immutability; scoped values in brief.
 
-### 10 `build-tools-and-projects`: Build Tools and Project Structure
-Mostly read-and-quiz lessons: real builds need a network and a local setup.
+### 10 `build-tools-and-projects`: Larger Builds and Project Structure
+Builds on Basics 11 (Maven basics, Gradle overview). Mostly read-and-quiz lessons.
 - **Packages, JARs and the classpath:** `javac -d`, `jar`, `java -cp`; module imports (`import module java.base;`).
-- **Maven basics:** `pom.xml`, standard layout, lifecycle (`compile`/`test`/`package`), dependencies.
-- **Gradle in brief:** `build.gradle.kts`, the wrapper, Maven vs Gradle.
+- **Multi-module Maven projects:** parent POM, `<modules>`, `dependencyManagement`, BOMs, `pluginManagement`.
+- **Gradle in practice:** multi-project builds, version catalogs, the build cache.
 - **The module system (overview):** `module-info.java`, `requires`/`exports`.
 
 ### 11 `testing-with-junit`: Testing with JUnit
@@ -176,7 +185,17 @@ Needs JUnit in the runner image (see runner/README.md, "Possible extensions").
 - **Lifecycle and parameterized tests:** `@BeforeEach`, `@ParameterizedTest` with `@CsvSource`.
 - **Test design and TDD** [EX]: the learner writes the tests; the checks run them against deliberately broken implementations (mutation testing, as in the Angular Academy). Mockito mentioned only.
 
-### 12 `project-library-manager`: Practice Project – Library Manager
+### 12 `deployment`: Deployment
+From a tested build to a running service. Read-and-quiz lessons plus runnable simulations (no Docker in the runner).
+- ✅ **From code to production** [RUN]: environments, build once/deploy many, artifact types, configuration outside the code, CI/CD.
+- ✅ **Packaging for deployment:** classpath problem, fat JARs (`maven-shade-plugin`, Spring Boot), WAR + `provided`, server JVM options, `jlink`/`jpackage`/native images.
+- ✅ **Application servers** [RUN]: inversion of control, Jakarta EE, servlet containers vs full servers (Tomcat, Jetty, WildFly, Payara, Open Liberty, WebLogic), WAR deployment and context paths, JNDI resources, embedded servers (Spring Boot, Quarkus, …).
+- ✅ **Docker basics:** containers vs VMs, images/containers/registries, layers, `docker run` options, everyday commands, volumes, logs to stdout.
+- ✅ **A Dockerfile for Java** [RUN]: instructions, base images, multi-stage build with Maven, layer cache, `.dockerignore`, exec-form `ENTRYPOINT` and `SIGTERM`, non-root, Jib/Buildpacks.
+- ✅ **Docker Compose:** `compose.yaml` (app + PostgreSQL), `.env`, service-name networking, healthchecks + `depends_on`, profiles, overrides, Testcontainers.
+- ✅ **Java in the cloud** [EX]: IaaS/PaaS/CaaS/FaaS, AWS/Azure/GCP, Kubernetes building blocks and probes, twelve-factor rules, JVM memory/startup in containers. Exercise: validated config from environment variables.
+
+### 13 `project-library-manager`: Practice Project – Library Manager
 A console app built step by step. Steps 1–5 are [EX].
 1. **Domain:** a sealed `Item` hierarchy (`Book`, `Dvd` records), an `Id` record validated in a compact constructor.
 2. **Repository:** a generic `Repository<T, ID>` backed by a `Map`; Sequenced Collections for "most recent".

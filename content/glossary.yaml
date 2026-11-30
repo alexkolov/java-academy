@@ -151,3 +151,155 @@
   term: "Virtual thread"
   text: "A lightweight thread managed by the JVM (Java 21+). Millions of them can run blocking I/O code without tying up OS threads."
   lessons: []
+
+# --- Build tools (Basics 11) ---
+
+- id: build-tool
+  term: "Build tool"
+  text: "Automates the way from source code to a shippable artifact: downloading dependencies, compiling, testing and packaging. For Java mainly Maven and Gradle."
+  lessons:
+    - basics/build-tools/why-build-tools
+    - basics/build-tools/gradle-and-others
+
+- id: maven
+  term: "Maven"
+  text: "The most widely used Java build tool. Describes a project in a `pom.xml` and builds it with a fixed lifecycle and standard folder layout."
+  lessons:
+    - basics/build-tools/maven-project
+    - basics/build-tools/maven-lifecycle
+
+- id: gradle
+  term: "Gradle"
+  text: "A flexible build tool with build scripts in Kotlin (`build.gradle.kts`) or Groovy. Runs tasks, uses Maven repositories, standard for Android."
+  lessons:
+    - basics/build-tools/gradle-and-others
+
+- id: pom
+  term: "POM (pom.xml)"
+  text: "The Project Object Model: Maven's build file with the project's coordinates, dependencies, properties and plugin configuration."
+  lessons:
+    - basics/build-tools/maven-project
+
+- id: maven-coordinates
+  term: "Coordinates (GAV)"
+  text: "`groupId:artifactId:version` – the worldwide unique name of a library or project, e.g. `org.junit.jupiter:junit-jupiter:6.0.0`."
+  lessons:
+    - basics/build-tools/maven-project
+    - basics/build-tools/dependencies
+
+- id: dependency
+  term: "Dependency"
+  text: "A library your project needs. Build tools download it – and its own dependencies (transitive dependencies) – from a repository."
+  lessons:
+    - basics/build-tools/why-build-tools
+    - basics/build-tools/dependencies
+
+- id: maven-central
+  term: "Maven Central"
+  text: "The main public repository of open-source Java libraries, used by Maven, Gradle and other build tools."
+  lessons:
+    - basics/build-tools/why-build-tools
+    - basics/build-tools/dependencies
+
+- id: build-lifecycle
+  term: "Build lifecycle"
+  text: "Maven's ordered phases (`validate`, `compile`, `test`, `package`, `verify`, `install`, `deploy`). Running a phase runs all earlier phases."
+  lessons:
+    - basics/build-tools/maven-lifecycle
+
+- id: jar
+  term: "JAR (Java Archive)"
+  text: "A ZIP file with compiled classes and resources. An executable JAR names its main class in the manifest and starts with `java -jar`."
+  lessons:
+    - basics/build-tools/maven-lifecycle
+    - intermediate/deployment/packaging
+
+- id: build-wrapper
+  term: "Wrapper (mvnw, gradlew)"
+  text: "A small script committed to the project that downloads and runs a fixed version of Maven or Gradle, so every build uses the same version."
+  lessons:
+    - basics/build-tools/maven-project
+    - basics/build-tools/gradle-and-others
+
+# --- Deployment (Intermediate 12) ---
+
+- id: deployment
+  term: "Deployment"
+  text: "Getting a built version of an application running in an environment such as test or production."
+  lessons:
+    - intermediate/deployment/what-is-deployment
+
+- id: ci-cd
+  term: "CI/CD"
+  text: "Continuous Integration and Continuous Delivery/Deployment: a pipeline that builds, tests and deploys every change automatically."
+  lessons:
+    - intermediate/deployment/what-is-deployment
+
+- id: fat-jar
+  term: "Fat JAR (uber JAR)"
+  text: "An executable JAR that contains the application together with all its dependencies, so `java -jar app.jar` is enough to start it."
+  lessons:
+    - intermediate/deployment/packaging
+
+- id: war
+  term: "WAR (Web Application Archive)"
+  text: "The package format for web applications that are deployed to an application server or servlet container."
+  lessons:
+    - intermediate/deployment/packaging
+    - intermediate/deployment/application-servers
+
+- id: application-server
+  term: "Application server"
+  text: "A long-running Java process that hosts applications and provides HTTP, threads, transactions and resources, e.g. Tomcat, WildFly, Open Liberty."
+  lessons:
+    - intermediate/deployment/application-servers
+
+- id: jakarta-ee
+  term: "Jakarta EE"
+  text: "The set of enterprise Java specifications (Servlet, REST, CDI, Persistence, …) in the `jakarta.*` packages; formerly Java EE."
+  lessons:
+    - intermediate/deployment/application-servers
+
+- id: container
+  term: "Container"
+  text: "An isolated process with its own file system, network and resource limits that shares the host's kernel. Started from an image, e.g. with Docker."
+  lessons:
+    - intermediate/deployment/docker-basics
+
+- id: container-image
+  term: "Container image"
+  text: "A read-only, layered template with everything an application needs to run. Built from a Dockerfile and stored in a registry."
+  lessons:
+    - intermediate/deployment/docker-basics
+    - intermediate/deployment/dockerfile-for-java
+
+- id: dockerfile
+  term: "Dockerfile"
+  text: "The recipe for a container image: a base image (`FROM`), files (`COPY`), build commands (`RUN`) and the start command (`ENTRYPOINT`)."
+  lessons:
+    - intermediate/deployment/dockerfile-for-java
+
+- id: docker-compose
+  term: "Docker Compose"
+  text: "Describes and runs a multi-container application from one `compose.yaml` file: `docker compose up`."
+  lessons:
+    - intermediate/deployment/docker-compose
+
+- id: volume
+  term: "Volume"
+  text: "Storage managed by Docker that is mounted into a container and keeps its data when the container is removed."
+  lessons:
+    - intermediate/deployment/docker-basics
+    - intermediate/deployment/docker-compose
+
+- id: kubernetes
+  term: "Kubernetes"
+  text: "The standard container orchestrator: runs containers on a cluster, keeps the desired number running, scales them and rolls out updates."
+  lessons:
+    - intermediate/deployment/cloud
+
+- id: twelve-factor
+  term: "Twelve-factor app"
+  text: "Guidelines for cloud-ready services: config in the environment, stateless processes, logs to stdout, fast startup and graceful shutdown."
+  lessons:
+    - intermediate/deployment/cloud
