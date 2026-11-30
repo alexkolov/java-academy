@@ -47,7 +47,8 @@ const highlight = (code, lang) => {
   const shikiLang = LANG_ALIASES[lang] ?? lang;
   return highlighter.getLoadedLanguages().includes(shikiLang)
     ? highlighter.codeToHtml(code, { lang: shikiLang, themes: THEMES, defaultColor: false })
-    : `<pre class="shiki"><code>${escapeHtml(code)}</code></pre>`;
+    : // tabindex like Shiki's own output: long lines scroll, and keyboard users must be able to scroll them (axe).
+      `<pre class="shiki" tabindex="0"><code>${escapeHtml(code)}</code></pre>`;
 };
 
 const marked = new Marked({

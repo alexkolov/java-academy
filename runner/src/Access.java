@@ -37,7 +37,10 @@ final class Access {
     this.checkUri = config.supabaseUrl() == null ? null : URI.create(config.supabaseUrl().replaceAll("/+$", "") + "/rest/v1/rpc/has_access");
     this.apiKey = config.supabaseKey();
     this.apiToken = config.apiToken() == null ? null : config.apiToken().getBytes(StandardCharsets.UTF_8);
-    this.http = checkUri == null ? null : HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
+    this.http = checkUri == null ? null : HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+    // On a small instance (Render free: 0.1 CPU) the first HTTPS call – DNS, TLS handshake, class loading – can take
+    // several seconds. Do it once in the background at startup, so the first learner doesn't pay for it.
+    if (http != null) Thread.ofVirtual().start(() -> askSupabase("warm-up"));
   }
 
   boolean enabled() {
@@ -65,9 +68,15 @@ final class Access {
     return result;
   }
 
+  /** Asks Supabase; a network error or timeout is retried once (a slow first connection is common after idling). */
   private Result askSupabase(String token) {
+    Result result = askSupabaseOnce(token);
+    return result == Result.UNAVAILABLE && !Thread.currentThread().isInterrupted() ? askSupabaseOnce(token) : result;
+  }
+
+  private Result askSupabaseOnce(String token) {
     HttpRequest request = HttpRequest.newBuilder(checkUri)
-        .timeout(Duration.ofSeconds(5))
+        .timeout(Duration.ofSeconds(10))
         .header("apikey", apiKey)
         .header("Authorization", "Bearer " + token)
         .header("Content-Type", "application/json")
