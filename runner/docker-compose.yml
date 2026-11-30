@@ -10,7 +10,8 @@ services:
       MAX_CONCURRENT: "4"
       RUN_TIMEOUT_MS: "10000"
       RUN_MEMORY_MB: "128"
-      RATE_LIMIT_PER_MINUTE: "60"
+      # Per client IP; CI sets 0 (off) for npm run verify:examples, which sends one request per example/exercise run.
+      RATE_LIMIT_PER_MINUTE: "${RATE_LIMIT_PER_MINUTE:-60}"
       # Sites allowed to call the runner from the browser (the GitHub Pages site calls it cross-origin).
       ALLOWED_ORIGINS: "https://alexkolov.github.io"
     networks: [sandbox]

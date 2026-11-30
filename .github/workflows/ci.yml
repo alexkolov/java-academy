@@ -40,7 +40,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Rate limit off: the check sends more runs per minute than a learner ever would.
       - run: docker compose -f runner/docker-compose.yml up --build -d --wait
+        env:
+          RATE_LIMIT_PER_MINUTE: '0'
       - run: npm run content
       - run: npm run verify:examples
       - if: failure()
