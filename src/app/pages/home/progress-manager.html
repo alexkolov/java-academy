@@ -1,0 +1,45 @@
+<details>
+  <summary>{{ text.manageProgress }}</summary>
+  <p class="hint">{{ text.progressHint }}</p>
+  <div class="actions">
+    <button type="button" class="button secondary" (click)="export()">{{ text.exportProgress }}</button>
+    <label class="button secondary">
+      {{ text.importProgress }}
+      <input type="file" accept="application/json,.json" class="visually-hidden" (change)="import($event)" />
+    </label>
+    <button type="button" class="button secondary danger" (click)="reset()">{{ text.resetProgress }}</button>
+  </div>
+  <h3>{{ text.transferTitle }}</h3>
+  <p class="hint">{{ text.transferHint }}</p>
+  <div class="actions">
+    <button type="button" class="button secondary" (click)="copyCode()">
+      {{ copied() ? text.codeCopied : text.copyCode }}
+    </button>
+  </div>
+  @if (code()) {
+    <label class="field">
+      {{ text.yourCode }}
+      <textarea readonly rows="3" [value]="code()" (focus)="$any($event.target).select()"></textarea>
+    </label>
+  }
+  <form class="field" (submit)="applyCode($event, pasted)">
+    <label for="transfer-code">{{ text.pasteCode }}</label>
+    <textarea #pasted id="transfer-code" rows="3" required spellcheck="false" autocomplete="off"></textarea>
+    <div class="actions">
+      <button type="submit" class="button secondary">{{ text.applyCode }}</button>
+    </div>
+  </form>
+  <p class="status" role="status">
+    @switch (status()) {
+      @case ('fileInvalid') {
+        <span class="error">{{ text.importFailed }}</span>
+      }
+      @case ('codeInvalid') {
+        <span class="error">{{ text.codeInvalid }}</span>
+      }
+      @case ('imported') {
+        {{ text.importDone }}
+      }
+    }
+  </p>
+</details>

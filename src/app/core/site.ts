@@ -35,7 +35,7 @@ export const SITE = {
     emails: false,
   },
   /** Date of the privacy policy, shown at its end. */
-  privacyDate: '2026-11-27',
+  privacyDate: '2026-12-02',
 };
 
 /** Link to a new issue about a lesson, with title and body filled in – empty without a repository. */

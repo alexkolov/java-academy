@@ -1,7 +1,7 @@
 import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { SearchHit, SearchService } from '../core/search.service';
-import { UI_TEXT } from '../core/ui-text';
+import { SearchHit, SearchService } from '@app/core/search.service';
+import { UI_TEXT } from '@app/core/ui-text';
 
 /** Modal search over all lessons (combobox pattern: arrow keys, Enter, Escape). */
 @Component({

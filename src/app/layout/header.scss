@@ -1,0 +1,152 @@
+:host {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: var(--header-height);
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+  font-size: 1.1rem;
+  white-space: nowrap;
+  color: var(--text);
+  text-decoration: none;
+}
+/* Phones: logo only, so search, language and theme still fit – the name stays for screen readers. */
+@media (max-width: 480px) {
+  .brand span:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+.logo {
+  width: 2rem;
+  height: 2rem;
+}
+.actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.menu-button {
+  display: none;
+}
+@media (max-width: 900px) {
+  .menu-button {
+    display: inline-grid;
+  }
+}
+.search-button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  &:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+  kbd {
+    padding: 0 0.35rem;
+    border: 1px solid var(--border);
+    border-radius: 0.3rem;
+    font-family: inherit;
+    font-size: 0.75rem;
+  }
+}
+.search-button + .actions {
+  margin-left: 0;
+}
+.account-link {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  &:hover {
+    background: var(--accent-soft);
+  }
+  &.signed-in {
+    padding-left: 0.25rem;
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+  .label {
+    max-width: 9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+.person {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.85rem;
+}
+/* Phones: icon or avatar only – the link keeps its name via aria-label. */
+@media (max-width: 600px) {
+  .account-link {
+    padding: 0.25rem;
+    border-radius: 50%;
+    .label {
+      display: none;
+    }
+  }
+  .account-link:not(.signed-in) {
+    width: 2.25rem;
+    justify-content: center;
+  }
+}
+/* Narrow screens: icon only – the label stays available to screen readers. */
+@media (max-width: 600px) {
+  .search-button .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .search-button kbd {
+    display: none;
+  }
+}

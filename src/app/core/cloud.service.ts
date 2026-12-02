@@ -67,6 +67,14 @@ export interface Member {
   decided_at: string | null;
 }
 
+/** Row of the Supabase table "member_invites": a pre-approved email address. */
+export interface MemberInvite {
+  email: string;
+  created_at: string;
+  /** When an account with this address was approved through the invitation. */
+  used_at: string | null;
+}
+
 /** Thrown when course content is requested without an approved account. */
 export class ContentLocked extends Error {
   constructor() {
@@ -305,6 +313,56 @@ export class CloudService {
     const { error } = await client.rpc('set_member_status', { p_user: userId, p_status: status });
     if (error) throw error;
     await this.countPending();
+  }
+
+  /** Pre-approved email addresses (table "member_invites", admins only), newest first. */
+  async invites(): Promise<MemberInvite[]> {
+    const client = await this.getClient();
+    const { data, error } = await client
+      .from('member_invites')
+      .select('email, created_at, used_at')
+      .order('created_at', { ascending: false })
+      .returns<MemberInvite[]>();
+    if (error) throw error;
+    return data;
+  }
+
+  /**
+   * Pre-approves an email address: an account with this (verified) address is approved as soon as it exists.
+   * Returns how many existing accounts were approved right away.
+   */
+  async addInvite(email: string): Promise<number> {
+    const client = await this.getClient();
+    const { data, error } = await client.rpc('add_member_invite', { p_email: email });
+    if (error) throw error;
+    await this.countPending();
+    return Number(data ?? 0);
+  }
+
+  async removeInvite(email: string): Promise<void> {
+    const client = await this.getClient();
+    const { error } = await client.rpc('remove_member_invite', { p_email: email });
+    if (error) throw error;
+  }
+
+  /**
+   * Creates an approved email/password account for the end-to-end tests against the live site (`npm run e2e:prod`).
+   * The sign-up runs on a separate client without a stored session, so the admin stays signed in; the admin then
+   * approves the new account. Works only while "Confirm email" is off in Supabase (SITE.cloud.emails false) –
+   * otherwise the address has to be confirmed first.
+   */
+  async createTestAccount(email: string, password: string): Promise<void> {
+    const { url, key } = this.config;
+    const { createClient } = await import('@supabase/supabase-js');
+    const temp = createClient(url, key, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: `${AUTH_KEY}.e2e` },
+    });
+    const { data, error } = await temp.auth.signUp({ email, password, options: { data: { full_name: 'E2E tests' } } });
+    if (error) throw error;
+    const userId = data.user?.id;
+    if (!userId || !data.session) throw new Error('The account needs an email confirmation first – confirm it, then approve it in the list.');
+    await temp.auth.signOut({ scope: 'local' });
+    await this.setMemberStatus(userId, 'approved');
   }
 
   private async countPending(): Promise<void> {

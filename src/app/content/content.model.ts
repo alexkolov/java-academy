@@ -34,7 +34,23 @@ export interface Level {
   chapters: Chapter[];
 }
 
-export type LessonSegment = { type: 'html'; html: string } | { type: 'tryit'; example: string };
+/** One level in the public course overview (content-public/overview.json) – sizes only, no lesson titles. */
+export interface LevelOverview {
+  slug: LevelSlug;
+  title: string;
+  description: string;
+  chapters: number;
+  lessons: number;
+  /** Summed reading time of the lessons (full text / summaries). */
+  minutes: number;
+  summaryMinutes: number;
+}
+
+export interface CourseOverview {
+  levels: LevelOverview[];
+}
+
+export type LessonSegment ={ type: 'html'; html: string } | { type: 'tryit'; example: string };
 
 export interface QuizQuestion {
   /** Question and options: HTML-escaped text with `code` spans, rendered at build time. */

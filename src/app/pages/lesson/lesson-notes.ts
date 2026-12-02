@@ -9,8 +9,8 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { ProgressService } from '../../core/progress.service';
-import { UI_TEXT } from '../../core/ui-text';
+import { ProgressService } from '@app/core/progress.service';
+import { UI_TEXT } from '@app/core/ui-text';
 
 /** How long to wait after the last keystroke before saving. */
 const SAVE_DELAY = 600;
@@ -18,66 +18,8 @@ const SAVE_DELAY = 600;
 /** Personal notes on a lesson, saved automatically into the progress. */
 @Component({
   selector: 'app-lesson-notes',
-  template: `
-    <section class="notes" [class.no-print]="!draft().trim()" aria-labelledby="lesson-notes-title">
-      <h2 id="lesson-notes-title">{{ text.myNotes }}</h2>
-      <label for="lesson-notes" class="visually-hidden">{{ text.noteLabel }}</label>
-      <textarea
-        id="lesson-notes"
-        rows="4"
-        aria-describedby="lesson-notes-hint"
-        [placeholder]="text.notePlaceholder"
-        [value]="draft()"
-        [disabled]="!progress.loaded()"
-        (input)="edit($any($event.target).value)"
-        (blur)="save()"
-      ></textarea>
-      <p class="hint no-print">
-        <span id="lesson-notes-hint">{{ text.noteHint }}</span>
-        <span class="saved" role="status">{{ saved() ? text.noteSaved : '' }}</span>
-      </p>
-    </section>
-  `,
-  styles: `
-    .notes {
-      margin-top: 2.5rem;
-    }
-    h2 {
-      margin-bottom: 0.75rem;
-    }
-    textarea {
-      width: 100%;
-      padding: 0.7rem 0.85rem;
-      border: 1px solid var(--border-strong);
-      border-radius: 0.5rem;
-      background: var(--surface);
-      color: var(--text);
-      font: inherit;
-      line-height: 1.5;
-      resize: vertical;
-    }
-    .hint {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 0.5rem;
-      margin: 0.4rem 0 0;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-    .saved {
-      color: var(--success);
-      font-weight: 600;
-    }
-    @media print {
-      textarea {
-        border: 0;
-        padding: 0;
-        resize: none;
-        field-sizing: content;
-      }
-    }
-  `,
+  templateUrl: './lesson-notes.html',
+  styleUrl: './lesson-notes.scss',
 })
 export class LessonNotes {
   protected readonly progress = inject(ProgressService);

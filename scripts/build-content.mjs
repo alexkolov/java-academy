@@ -20,6 +20,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CONTENT_DIR = join(ROOT, 'content');
 const EXAMPLES_DIR = join(ROOT, 'examples');
 const OUT_DIR = join(ROOT, 'content-build');
+const PUBLIC_DIR = join(ROOT, 'content-public');
 /** Must match LEVELS in src/app/content/content.model.ts. */
 const LEVELS = ['basics', 'intermediate'];
 const THEMES = { light: 'github-light-default', dark: 'github-dark-default' };
@@ -245,7 +246,32 @@ async function buildLessons(examples, exercises) {
   await writeJson('summaries', allSummaries);
   await writeJson('quizzes', allQuizzes);
   await writeJson('curriculum', curriculum);
+  await writePublicOverview(curriculum);
   return Object.keys(allQuizzes);
+}
+
+/**
+ * content-public/overview.json: what the public landing page shows visitors who aren't signed in – level titles,
+ * descriptions and sizes, but no chapter or lesson titles and no lesson text. It is the only course data in the
+ * deployed site (angular.json assets); everything else stays in the closed "content" table.
+ */
+async function writePublicOverview(curriculum) {
+  const sum = (lessons, key) => lessons.reduce((total, lesson) => total + lesson[key], 0);
+  const levels = curriculum.map((level) => {
+    const lessons = level.chapters.flatMap((c) => c.lessons);
+    return {
+      slug: level.slug,
+      title: level.title,
+      description: level.description,
+      chapters: level.chapters.length,
+      lessons: lessons.length,
+      minutes: sum(lessons, 'minutes'),
+      summaryMinutes: sum(lessons, 'summaryMinutes'),
+    };
+  });
+  await rm(PUBLIC_DIR, { recursive: true, force: true });
+  await mkdir(PUBLIC_DIR, { recursive: true });
+  await writeFile(join(PUBLIC_DIR, 'overview.json'), JSON.stringify({ levels }));
 }
 
 /** content/glossary.yaml: key terms with links to the lessons that explain them – every linked lesson must exist. */

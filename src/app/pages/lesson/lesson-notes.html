@@ -1,0 +1,18 @@
+<section class="notes" [class.no-print]="!draft().trim()" aria-labelledby="lesson-notes-title">
+  <h2 id="lesson-notes-title">{{ text.myNotes }}</h2>
+  <label for="lesson-notes" class="visually-hidden">{{ text.noteLabel }}</label>
+  <textarea
+    id="lesson-notes"
+    rows="4"
+    aria-describedby="lesson-notes-hint"
+    [placeholder]="text.notePlaceholder"
+    [value]="draft()"
+    [disabled]="!progress.loaded()"
+    (input)="edit($any($event.target).value)"
+    (blur)="save()"
+  ></textarea>
+  <p class="hint no-print">
+    <span id="lesson-notes-hint">{{ text.noteHint }}</span>
+    <span class="saved" role="status">{{ saved() ? text.noteSaved : '' }}</span>
+  </p>
+</section>

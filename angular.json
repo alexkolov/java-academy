@@ -27,6 +27,10 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "overview.json",
+                "input": "content-public"
               }
             ],
             "styles": [
@@ -68,6 +72,10 @@
                   "input": "public"
                 },
                 {
+                  "glob": "overview.json",
+                  "input": "content-public"
+                },
+                {
                   "glob": "**/*.json",
                   "input": "content-build",
                   "output": "content"
@@ -98,6 +106,10 @@
                 {
                   "glob": "**/*",
                   "input": "public"
+                },
+                {
+                  "glob": "overview.json",
+                  "input": "content-public"
                 },
                 {
                   "glob": "**/*.json",

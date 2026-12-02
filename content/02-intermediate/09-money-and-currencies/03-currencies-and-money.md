@@ -21,7 +21,7 @@ quiz:
     options: ['Return 15.00 EUR', 'Return 15.00 USD', Throw an exception – adding different currencies needs an explicit conversion, Convert with a built-in fixed rate]
     answer: 2
   - question: Which information belongs to an exchange rate besides the two currencies and the factor?
-    options: [The colour of the banknotes, The date or time it is valid for and its source, The customer's name, Nothing else]
+    options: [The color of the banknotes, The date or time it is valid for and its source, The customer's name, Nothing else]
     answer: 1
     explanation: Rates change every day. To reproduce a conversion later – for a customer complaint or an audit – you must know which rate from which source was used.
 exercise:
@@ -86,7 +86,7 @@ The benefits:
 - **Type safety**: a method `Money premium()` documents its meaning better than `BigDecimal premium()`.
 - **Invariants in one place**: every `Money` object has a currency and a valid scale – checked once in the constructor.
 - **No mixing**: adding EUR and USD fails immediately instead of producing a meaningless number.
-- **Value semantics**: records are immutable and compare by value – and because the scale is normalised, `equals` works too.
+- **Value semantics**: records are immutable and compare by value – and because the scale is normalized, `equals` works too.
 
 You build exactly this type in the exercise.
 

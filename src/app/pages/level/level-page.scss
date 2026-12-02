@@ -1,0 +1,16 @@
+.kicker {
+  margin: 0 0 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent-text);
+}
+.hero > p.meta {
+  margin-bottom: 0.75rem;
+  font-size: 0.9rem;
+}
+.level-progress {
+  max-width: 24rem;
+  margin-bottom: 1.5rem;
+}

@@ -1,0 +1,11 @@
+<div role="status">
+  @if (ready()) {
+    <div class="banner no-print">
+      <p>{{ text.updateReady }}</p>
+      <button type="button" class="button" (click)="reload()">{{ text.updateReload }}</button>
+      <button type="button" class="dismiss" [attr.aria-label]="text.updateDismiss" (click)="ready.set(false)">
+        <span aria-hidden="true">×</span>
+      </button>
+    </div>
+  }
+</div>

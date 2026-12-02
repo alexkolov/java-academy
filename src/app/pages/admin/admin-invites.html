@@ -1,0 +1,59 @@
+<section class="card" aria-labelledby="invites-title">
+  <h2 id="invites-title">{{ t.title }}</h2>
+  <p class="intro">{{ t.intro }}</p>
+  @if (!emailsConfirmed) {
+    <p class="intro">{{ t.emailOnly }}</p>
+  }
+
+  <form class="add" (submit)="add($event, email)">
+    <label for="invite-email">{{ t.email }}</label>
+    <input #email id="invite-email" type="email" autocomplete="off" required />
+    <button type="submit" class="button" [disabled]="busy()">{{ busy() ? t.adding : t.add }}</button>
+  </form>
+  @if (message()) {
+    <p role="status">{{ message() }}</p>
+  }
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+
+  @if (invites.isLoading() && !invites.hasValue()) {
+    <p role="status">{{ t.loading }}</p>
+  } @else if (invites.error(); as loadError) {
+    <p role="alert">{{ t.failed }} {{ errorText(loadError) }}</p>
+  } @else if (invites.value()?.length) {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{{ t.address }}</th>
+            <th scope="col">{{ t.since }}</th>
+            <th scope="col">{{ t.state }}</th>
+            <th scope="col">{{ t.actions }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (invite of invites.value(); track invite.email) {
+            <tr>
+              <td class="who">{{ invite.email }}</td>
+              <td>{{ date(invite.created_at) }}</td>
+              <td>{{ invite.used_at ? t.used(date(invite.used_at)) : t.open }}</td>
+              <td>
+                <button
+                  type="button"
+                  class="button secondary"
+                  [attr.aria-label]="t.removeLabel(invite.email)"
+                  (click)="remove(invite)"
+                >
+                  {{ t.remove }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p>{{ t.none }}</p>
+  }
+</section>

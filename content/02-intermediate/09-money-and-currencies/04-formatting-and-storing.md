@@ -87,7 +87,7 @@ public class Booking {
 }
 ```
 
-Since JPA 3.2 (used by Hibernate 6.2+), records can be embeddables – unlike entities. Alternatively, an `AttributeConverter` maps a `Currency` field to its ISO code.
+Records can be embeddables – unlike entities. Jakarta Persistence 3.2 standardizes this; it comes with Hibernate 7 in Spring Boot 4. Hibernate 6.2+ already supported records as embeddables as its own extension. Alternatively, an `AttributeConverter` maps a `Currency` field to its ISO code.
 
 ## Money in JSON APIs
 

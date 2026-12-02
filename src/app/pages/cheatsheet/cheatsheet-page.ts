@@ -2,9 +2,9 @@ import { DOCUMENT } from '@angular/common';
 import { Component, computed, effect, inject, resource } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import { ContentService } from '../../content/content.service';
-import { UI_TEXT } from '../../core/ui-text';
-import { SafeHtmlPipe } from '../../shared/safe-html.pipe';
+import { ContentService } from '@app/content/content.service';
+import { UI_TEXT } from '@app/core/ui-text';
+import { SafeHtmlPipe } from '@app/shared/safe-html.pipe';
 
 /** All lesson summaries on one page, grouped by chapter – to look things up or print. */
 @Component({

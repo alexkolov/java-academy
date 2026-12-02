@@ -12,11 +12,11 @@ import {
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import { LessonSummary, QuizQuestion } from '../../content/content.model';
-import { ContentService } from '../../content/content.service';
-import { ProgressService } from '../../core/progress.service';
-import { UI_TEXT } from '../../core/ui-text';
-import { SafeHtmlPipe } from '../../shared/safe-html.pipe';
+import { LessonSummary, QuizQuestion } from '@app/content/content.model';
+import { ContentService } from '@app/content/content.service';
+import { ProgressService } from '@app/core/progress.service';
+import { UI_TEXT } from '@app/core/ui-text';
+import { SafeHtmlPipe } from '@app/shared/safe-html.pipe';
 
 const DAY = 24 * 60 * 60 * 1000;
 

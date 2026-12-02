@@ -1,10 +1,10 @@
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
-import { Exercise as ExerciseDef, SolutionFile } from '../../content/content.model';
-import { ContentService } from '../../content/content.service';
-import { ProgressService } from '../../core/progress.service';
-import { CheckResult } from '../../core/runner.service';
-import { UI_TEXT } from '../../core/ui-text';
-import { SafeHtmlPipe } from '../../shared/safe-html.pipe';
+import { Exercise as ExerciseDef, SolutionFile } from '@app/content/content.model';
+import { ContentService } from '@app/content/content.service';
+import { ProgressService } from '@app/core/progress.service';
+import { CheckResult } from '@app/core/runner.service';
+import { UI_TEXT } from '@app/core/ui-text';
+import { SafeHtmlPipe } from '@app/shared/safe-html.pipe';
 import { Playground } from './playground';
 
 type CheckState = 'pending' | 'passed' | 'failed';

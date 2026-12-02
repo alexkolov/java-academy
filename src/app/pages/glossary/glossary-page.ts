@@ -1,8 +1,8 @@
 import { Component, computed, effect, inject, resource, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import { ContentService } from '../../content/content.service';
-import { UI_TEXT } from '../../core/ui-text';
+import { ContentService } from '@app/content/content.service';
+import { UI_TEXT } from '@app/core/ui-text';
 
 /** Text split at `backticks`: odd parts are code. */
 const segments = (text: string) => text.split('`').map((part, i) => ({ code: i % 2 === 1, part }));

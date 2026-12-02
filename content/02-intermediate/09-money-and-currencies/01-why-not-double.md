@@ -87,7 +87,7 @@ if (a.compareTo(b) == 0) { … }                           // same value, any sc
 ```
 
 > [!WARNING]
-> The scale also matters in collections: a `HashSet<BigDecimal>` contains `2.0` and `2.00` as two elements. Normalise amounts to the currency's scale (e.g. always 2 for EUR) before storing or comparing them – a `Money` type (lesson 3) does that for you.
+> The scale also matters in collections: a `HashSet<BigDecimal>` contains `2.0` and `2.00` as two elements. Normalize amounts to the currency's scale (e.g. always 2 for EUR) before storing or comparing them – a `Money` type (lesson 3) does that for you.
 
 ## Alternative: minor units in a long
 

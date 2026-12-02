@@ -1,0 +1,56 @@
+<nav [attr.aria-label]="text.courseNav">
+  <div class="level-switch" role="group" [attr.aria-label]="text.levelNav">
+    @for (level of levels(); track level.slug) {
+      <button type="button" [attr.aria-pressed]="level.slug === selected()" (click)="selected.set(level.slug)">
+        {{ level.title }}
+      </button>
+    }
+  </div>
+  <div class="overall">
+    <span class="label">{{ text.levelProgress(selectedLevel()?.title ?? '') }}</span>
+    <app-progress-bar [value]="overall()" [label]="text.levelProgress(selectedLevel()?.title ?? '')" />
+  </div>
+
+  <section>
+    <h2>{{ text.learningTools }}</h2>
+    <ul>
+      @for (tool of tools(); track tool.path) {
+        <li>
+          <a [routerLink]="['/', tool.path]" routerLinkActive="active" ariaCurrentWhenActive="page">
+            <span class="tool-icon" aria-hidden="true">{{ tool.icon }}</span>
+            {{ tool.title }}
+            @if (tool.badge) {
+              <span class="badge">{{ tool.badge }}</span>
+            }
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+
+  @for (chapter of chapters(); track chapter.slug; let i = $index) {
+    <section>
+      <h2>
+        <span class="number">{{ i + 1 }}</span>
+        {{ chapter.title }}
+      </h2>
+      <ul>
+        @for (lesson of chapter.lessons; track lesson.id) {
+          <li>
+            <a
+              [routerLink]="'/' + lesson.id"
+              routerLinkActive="active"
+              ariaCurrentWhenActive="page"
+            >
+              <span class="check" [class.done]="progress.completed().has(lesson.id)" aria-hidden="true">✓</span>
+              {{ lesson.title }}
+              @if (progress.completed().has(lesson.id)) {
+                <span class="visually-hidden">({{ text.markedDone }})</span>
+              }
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</nav>

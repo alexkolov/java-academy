@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ContentService } from '../content/content.service';
+import { ContentService } from '@app/content/content.service';
 import searchDocs from '../../../content-build/search.json';
 import { SearchService } from './search.service';
 

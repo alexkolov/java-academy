@@ -30,6 +30,7 @@
 }
 
 .chapters,
+.features,
 .levels,
 .tools {
   display: grid;
@@ -214,4 +215,14 @@
   border-radius: 0.75rem;
   background: var(--surface);
   font-weight: 600;
+}
+
+// Landing page (visitors without access): the feature cards aren't links.
+.features .card:hover {
+  border-color: var(--border);
+}
+
+.hero > p.landing-hint {
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
 }

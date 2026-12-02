@@ -20,6 +20,7 @@ yarn-error.log
 .settings/
 *.sublime-workspace
 *.code-workspace
+.env
 
 # Visual Studio Code
 .vscode/*
@@ -47,6 +48,7 @@ Thumbs.db
 
 # Generated content (scripts/build-content.mjs)
 /content-build
+/content-public
 
 # Source materials
 /materials

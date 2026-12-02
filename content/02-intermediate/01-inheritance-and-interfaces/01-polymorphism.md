@@ -1,6 +1,6 @@
 ---
 title: Interfaces and Polymorphism
-minutes: 8
+minutes: 4
 summary: |-
   - An **interface** declares what a type can do: `interface Shape { double area(); }`.
   - Classes `implements` it and provide the behavior; `@Override` lets the compiler check the signature.

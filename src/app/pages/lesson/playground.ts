@@ -1,10 +1,10 @@
 import { Component, computed, inject, input, output, signal, viewChild } from '@angular/core';
-import { CHECK_MAIN_CLASS, Example, SourceFile } from '../../content/content.model';
-import { ContentService } from '../../content/content.service';
-import { BrowserStorage } from '../../core/browser-storage';
-import { CheckResult, CompileDiagnostic, parseCheckOutput, ProgramRun, RunnerError, RunnerService } from '../../core/runner.service';
-import { SITE } from '../../core/site';
-import { UI_TEXT } from '../../core/ui-text';
+import { CHECK_MAIN_CLASS, Example, SourceFile } from '@app/content/content.model';
+import { ContentService } from '@app/content/content.service';
+import { BrowserStorage } from '@app/core/browser-storage';
+import { CheckResult, CompileDiagnostic, parseCheckOutput, ProgramRun, RunnerError, RunnerService } from '@app/core/runner.service';
+import { SITE } from '@app/core/site';
+import { UI_TEXT } from '@app/core/ui-text';
 import { JavaEditor } from './java-editor';
 
 type State = 'idle' | 'loading' | 'ready' | 'error';

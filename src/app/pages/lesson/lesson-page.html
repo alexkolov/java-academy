@@ -12,8 +12,8 @@
             <span>{{ text.lessonOf(pos.index, pos.total) }}</span>
             <span aria-hidden="true">·</span>
           }
-          <span class="full-only">{{ text.readingTime(lesson.minutes) }}</span>
-          <span class="short-only">{{ text.readingTime(lesson.summaryMinutes) }}</span>
+          <span class="full-only">{{ text.lessonTime(lesson.minutes) }}</span>
+          <span class="short-only">{{ text.lessonTime(lesson.summaryMinutes) }}</span>
         </p>
 
         <div class="lesson-tools no-print">

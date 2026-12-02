@@ -1,0 +1,16 @@
+<nav [attr.aria-labelledby]="'toc-title'">
+  <p id="toc-title" class="title">{{ text.onThisPage }}</p>
+  <ul>
+    @for (entry of entries(); track entry.id) {
+      <li>
+        <a
+          [routerLink]="[]"
+          [fragment]="entry.id"
+          [class.active]="entry.id === active()"
+          [attr.aria-current]="entry.id === active() ? 'location' : null"
+          >{{ entry.text }}</a
+        >
+      </li>
+    }
+  </ul>
+</nav>

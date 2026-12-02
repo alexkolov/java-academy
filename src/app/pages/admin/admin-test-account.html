@@ -1,0 +1,51 @@
+<section class="card" aria-labelledby="test-account-title">
+  <h2 id="test-account-title">{{ t.title }}</h2>
+  <p class="intro">{{ t.intro }}</p>
+  @if (emailsConfirmed) {
+    <p class="intro">{{ t.needsSignUpWithoutConfirmation }}</p>
+  }
+
+  <form class="test-account" (submit)="create($event, emailInput)">
+    <label for="test-email">{{ t.email }}</label>
+    <input
+      #emailInput
+      id="test-email"
+      type="email"
+      autocomplete="off"
+      required
+      aria-describedby="test-email-hint"
+    />
+    <p id="test-email-hint" class="detail">{{ t.emailHint }}</p>
+
+    <label for="test-password">{{ t.password }}</label>
+    <div class="password">
+      <input id="test-password" type="text" readonly [value]="password()" autocomplete="off" />
+      <button type="button" class="button secondary" (click)="regenerate()">{{ t.regenerate }}</button>
+    </div>
+
+    <div class="buttons">
+      <button type="submit" class="button" [disabled]="busy()">{{ busy() ? t.creating : t.create }}</button>
+    </div>
+  </form>
+
+  @if (createdFor()) {
+    <label class="env-label" for="test-env">{{ t.envLabel }}</label>
+    <textarea id="test-env" readonly rows="3" [value]="envText()"></textarea>
+    <div class="buttons">
+      @if (canSaveFile) {
+        <button type="button" class="button" (click)="saveIntoFile()">{{ t.save }}</button>
+      }
+      <button type="button" class="button secondary" (click)="copy()">{{ t.copy }}</button>
+      <button type="button" class="button secondary" (click)="download()">{{ t.download }}</button>
+    </div>
+    @if (canSaveFile) {
+      <p class="detail">{{ t.saveHint }}</p>
+    }
+  }
+  @if (message()) {
+    <p role="status">{{ message() }}</p>
+  }
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+</section>

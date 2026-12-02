@@ -31,7 +31,7 @@ export default defineConfig(
     processor: angular.processInlineTemplates,
     languageOptions: {
       parserOptions: {
-        projectService: { allowDefaultProject: ['playwright.config.ts', 'e2e/*.ts'] },
+        projectService: { allowDefaultProject: ['playwright.config.ts', 'playwright.prod.config.ts', 'e2e/*.ts'] },
         tsconfigRootDir: import.meta.dirname,
       },
     },

@@ -1,0 +1,48 @@
+.test-account {
+  display: grid;
+  gap: 0.4rem;
+  max-width: 32rem;
+  margin: 1rem 0;
+
+  label {
+    font-weight: 600;
+  }
+
+  .detail {
+    margin: 0 0 0.5rem;
+  }
+}
+
+input,
+textarea {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.password {
+  display: flex;
+  gap: 0.5rem;
+
+  input {
+    font-family: var(--font-mono, monospace);
+  }
+}
+
+.env-label {
+  display: block;
+  margin-top: 1rem;
+  font-weight: 600;
+}
+
+textarea {
+  max-width: 40rem;
+  margin: 0.4rem 0 0.75rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.85rem;
+  resize: vertical;
+}

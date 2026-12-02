@@ -140,4 +140,4 @@ For anything larger than a file you'll use an **IDE** (integrated development en
 - **Eclipse** – free and still common in large companies, especially in older projects.
 - **VS Code** with the *Extension Pack for Java* – lightweight, popular if you also write frontend code.
 
-Most IDEs can download a JDK for you, too. Whichever you choose: point it to your JDK 25, and you're ready for the next lesson.
+Most IDEs can download a JDK for you, too. Whichever you choose: point it to your JDK 25. The IDEs chapter right after Getting Started shows you how to work with IntelliJ IDEA and VS Code.

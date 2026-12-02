@@ -3,12 +3,12 @@ import { afterNextRender, Component, effect, inject, Injector, signal, viewChild
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter, map, pairwise, startWith } from 'rxjs';
-import { AnalyticsService } from '../core/analytics.service';
-import { ContentService } from '../content/content.service';
-import { CloudService } from '../core/cloud.service';
-import { SITE } from '../core/site';
-import { UI_TEXT } from '../core/ui-text';
-import { VERSION } from '../core/version';
+import { AnalyticsService } from '@app/core/analytics.service';
+import { ContentService } from '@app/content/content.service';
+import { CloudService } from '@app/core/cloud.service';
+import { SITE } from '@app/core/site';
+import { UI_TEXT } from '@app/core/ui-text';
+import { VERSION } from '@app/core/version';
 import { Header } from './header';
 import { SearchDialog } from './search-dialog';
 import { Sidebar } from './sidebar';

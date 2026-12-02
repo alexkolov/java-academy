@@ -1,3 +1,14 @@
+/**
+ * Reading time alone is too optimistic: running and changing the examples, the quizzes and the exercises take about
+ * as long again. Every study time shown – of a lesson, chapter, level or the whole course – is the reading time
+ * (frontmatter `minutes`, or the computed time of the summary) multiplied by this factor. With a whole-number factor
+ * the total of a level is exactly the sum of its lessons.
+ */
+export const STUDY_TIME_FACTOR = 2;
+
+/** Study time in minutes for the given reading time. */
+export const studyMinutes = (readingMinutes: number) => Math.round(readingMinutes * STUDY_TIME_FACTOR);
+
 /** All texts of the user interface (English only). Course content lives in content/. */
 export const UI_TEXT = {
   appName: 'Java Academy',
@@ -73,7 +84,8 @@ export const UI_TEXT = {
   importFailed: 'This file does not contain valid progress data.',
   progressHint: 'Without an account, your progress is only stored in this browser.',
   lessonOf: (index: number, total: number) => `Lesson ${index} of ${total}`,
-  readingTime: (minutes: number) => `${minutes} min read`,
+  /** Study time of one lesson (see STUDY_TIME_FACTOR). */
+  lessonTime: (readingMinutes: number) => `${studyMinutes(readingMinutes)} min`,
   readingMode: 'View',
   readingShort: 'Short',
   readingFull: 'Full',
@@ -158,10 +170,13 @@ export const UI_TEXT = {
   restartPlacement: 'Retake the test',
   placementAllKnown:
     'You answered every question correctly. Just browse the chapters that interest you.',
-  duration: (minutes: number) =>
-    minutes < 60
+  /** Study time of a course part, from the summed reading time of its lessons (see STUDY_TIME_FACTOR). */
+  duration: (readingMinutes: number) => {
+    const minutes = studyMinutes(readingMinutes);
+    return minutes < 60
       ? `about ${minutes} min`
-      : `about ${(minutes / 60).toLocaleString('en', { maximumFractionDigits: 1 })} h`,
+      : `about ${(minutes / 60).toLocaleString('en', { maximumFractionDigits: 1 })} h`;
+  },
   quickCourseHint:
     'The summary only shows the essentials. You can find the whole text under “Full”.',
   onThisPage: 'On this page',
@@ -222,6 +237,38 @@ export const UI_TEXT = {
   rejectedTitle: 'No access',
   rejectedText: 'Your account has not been approved for this course. If you think this is a mistake, contact the admin of this course.',
   toCourse: 'Go to the course',
+  // Landing page: the home page for visitors who can't open the course (yet).
+  landingSignIn: 'Sign in to start learning',
+  landingStatus: 'See the status of your account',
+  landingAccess:
+    'The course is open to approved members: sign in with Google, GitHub or email, and an admin unlocks your account.',
+  landingFeaturesTitle: 'Why this course',
+  landingFeatures: [
+    {
+      title: 'Real Java 25 in your browser',
+      text: 'Every example runs on a real JDK. Change the code, press Run, see what happens – no installation needed to start.',
+    },
+    {
+      title: 'Exercises that check themselves',
+      text: 'Write the code, press Check and get instant feedback from hidden tests – with hints instead of just “wrong”.',
+    },
+    {
+      title: 'Made for banking and insurance projects',
+      text: 'Policies, premiums, claims and accounts instead of toy examples. Money is BigDecimal, and security and transactions get the weight they have in regulated finance.',
+    },
+    {
+      title: 'From the basics to Spring Boot in production',
+      text: 'Start with your first program, then Maven, Spring Boot, REST APIs, security, JPA, Docker and the cloud – the stack you’ll meet on client projects.',
+    },
+    {
+      title: 'Short or full – your pace',
+      text: 'Read the quick summaries to refresh what you know, or the full lessons to learn it properly. A placement test shows what you can skip.',
+    },
+    {
+      title: 'Built to make it stick',
+      text: 'Quizzes in every lesson, a review of the questions you got wrong, a cheat sheet, a glossary, notes and a certificate for each level.',
+    },
+  ],
   courseLoadError: (detail: string) => `The course could not be loaded: ${detail}`,
   pendingBadge: (count: number) => `${count} new`,
   cloudNotice: {

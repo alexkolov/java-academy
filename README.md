@@ -2,8 +2,50 @@
 
 [![Runner](https://github.com/alexkolov/java-academy/actions/workflows/runner.yml/badge.svg)](https://github.com/alexkolov/java-academy/actions/workflows/runner.yml)
 
-Interactive e-learning platform for Java 25: short lessons, code you edit and run right in the browser, quizzes
-with instant feedback and exercises that check themselves. Two levels – **Basics** and **Intermediate** – in English.
+**Learn Java the way you'll use it on real projects – right in your browser.**
+
+Java Academy takes you from your very first line of Java to Spring Boot applications with REST APIs, security,
+persistence and Docker. Every example runs on a real JDK 25, every exercise checks itself, and the examples come
+from the world the course is made for: **IT consultants building software for banks and insurance companies**.
+
+👉 **[alexkolov.github.io/java-academy](https://alexkolov.github.io/java-academy/)**
+
+![The start page: choose the quick or the full course, take the placement test, pick a level](docs/screenshots/home.png)
+
+## Why it's fun to learn here
+
+- **Run real Java in the browser.** Change the code, press *Run* (or Ctrl+Enter) and see the output a second later –
+  compiled and executed on a real JDK 25. No installation needed to start.
+- **Exercises that check themselves.** Hidden tests check your solution and give hints, not just "wrong". Your code is
+  kept while you work on it, and the solution is one click away when you're stuck.
+- **Real-world examples.** Policies, premiums, claims, accounts and transfers instead of toy examples. Money is
+  `BigDecimal`, and security, transactions and auditability get the weight they have in regulated finance.
+- **The stack you'll meet on client projects.** Modern Java 25, IntelliJ IDEA and VS Code, Maven, Spring Boot, Spring MVC,
+  REST and OpenAPI, Spring Security, JPA/Hibernate with Flyway, testing, Docker and cloud deployment.
+- **Two speeds.** The *quick course* shows the essentials of every lesson in a few bullet points – ideal to refresh
+  what you know. The *full course* explains everything step by step. A placement test shows what you can skip.
+- **Built to make it stick.** A quiz in every lesson, a review of the questions you got wrong, a cheat sheet, a
+  glossary, notes and bookmarks, full-text search – and a certificate for each level.
+- **Works everywhere.** Light and dark mode, phones and tablets, keyboard and screen readers (every page is checked
+  with axe). Sign in, and your progress follows you to every device.
+
+| Run code in every lesson | Exercises with instant feedback |
+|---|---|
+| ![A lesson with a runnable example and its output](docs/screenshots/playground.png) | ![An exercise in dark mode: three checks with hints](docs/screenshots/exercise.png) |
+
+| Two levels, step by step | On your phone |
+|---|---|
+| ![The Basics level page with its chapters, in dark mode](docs/screenshots/level.png) | ![A lesson on a phone](docs/screenshots/mobile.png) |
+
+**Two levels, more than 90 lessons:** *Basics* (no prior Java knowledge needed: the language, IDEs, Maven, the Spring
+Framework and Spring Boot, MVC, controllers, services, templating, i18n and testing) and *Intermediate* (object-oriented
+design, money and currencies, Spring Core in depth, REST APIs, web apps and the Backend for Frontend pattern, logging,
+OpenAPI, security, persistence, asynchronous messaging, deployment and environments). The course is
+open to approved members: sign in with Google, GitHub or email, and an admin unlocks your account.
+
+---
+
+## For developers
 
 The platform is the same Angular app as the sibling project *Angular Academy*. Java code runs on a small
 self-hosted **code runner** (a real JDK 25 in a locked-down container), see [runner/README.md](runner/README.md).
@@ -23,13 +65,16 @@ npm run lint              # ESLint for TypeScript, templates and scripts (npm ru
 npm run build             # production build: closed course, no content inside → dist/java-academy/browser
 npm run build:open        # same app with the course as plain files (for e2e) → dist/java-academy-open/browser
 npm run e2e               # Playwright + axe against both builds – run both builds first
+npm run e2e:prod          # the same tests against the live site (e2e account from /admin, credentials in .env)
 npm run verify:examples   # every example compiles and runs, every exercise is solvable (needs the runner)
+npm run screenshots       # README screenshots → docs/screenshots/ (needs build:open and the runner)
 ```
 
 `npm start`, `npm test` and the builds regenerate the content first (`npm run content` → `content-build/`). While the
 dev server is running, run `npm run content` again after changing `content/` or `examples/` and reload.
 
-The course content is **never bundled into the app**. The production site is a closed course: visitors sign in, an
+The course content is **never bundled into the app**. The production site is a closed course: visitors see a landing page built from the public
+`overview.json` (level titles and sizes only, written to `content-public/` by the content build), sign in, an
 admin approves them, and only then does the app load the content from Supabase
 ([docs/cloud-setup.md](docs/cloud-setup.md#members-and-approval)). `npm start` and `build:open` load the same content
 from local JSON files instead (`src/app/content/content-source.ts`).

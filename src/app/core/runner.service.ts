@@ -1,5 +1,5 @@
 import { inject, Service } from '@angular/core';
-import { CHECK_MARKER, SourceFile } from '../content/content.model';
+import { CHECK_MARKER, SourceFile } from '@app/content/content.model';
 import { CloudService } from './cloud.service';
 import { SITE } from './site';
 

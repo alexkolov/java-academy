@@ -1,9 +1,9 @@
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
-import { QuizQuestion } from '../../content/content.model';
+import { QuizQuestion } from '@app/content/content.model';
 import { RouterLink } from '@angular/router';
-import { ProgressService, reviewKey } from '../../core/progress.service';
-import { UI_TEXT } from '../../core/ui-text';
-import { SafeHtmlPipe } from '../../shared/safe-html.pipe';
+import { ProgressService, reviewKey } from '@app/core/progress.service';
+import { UI_TEXT } from '@app/core/ui-text';
+import { SafeHtmlPipe } from '@app/shared/safe-html.pipe';
 
 @Component({
   selector: 'app-quiz',

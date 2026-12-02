@@ -37,12 +37,29 @@
     – {{ text.placementLinkText(chapterCount()) }}
   </p>
 
-  @if (startLesson(); as lesson) {
+  @if (preview()) {
+    <a class="button" [routerLink]="['/', 'account']" [queryParams]="{ next: '/' }">{{ signedIn() ? text.landingStatus : text.landingSignIn }} →</a>
+    <p class="hint landing-hint">{{ text.landingAccess }}</p>
+  } @else if (startLesson(); as lesson) {
     <a class="button" [routerLink]="'/' + lesson.id">
       {{ hasStarted() ? text.continue : text.start }} →
     </a>
   }
 </section>
+
+@if (preview()) {
+  <h2 class="section-title">{{ text.landingFeaturesTitle }}</h2>
+  <ul class="features">
+    @for (feature of text.landingFeatures; track feature.title) {
+      <li class="card">
+        <div class="body">
+          <h3>{{ feature.title }}</h3>
+          <p>{{ feature.text }}</p>
+        </div>
+      </li>
+    }
+  </ul>
+}
 
 <h2 class="section-title">{{ text.levels }}</h2>
 <ol class="levels">
@@ -53,11 +70,13 @@
         <h3><a [routerLink]="['/', level.slug]">{{ level.title }}</a></h3>
         <p>{{ level.description }}</p>
         <p class="meta">
-          {{ text.levelMeta(level.chapters.length, level.lessonCount) }} ·
+          {{ text.levelMeta(level.chapters, level.lessons) }} ·
           <span class="full-only">{{ text.duration(level.minutes) }}</span>
           <span class="short-only">{{ text.duration(level.summaryMinutes) }}</span>
         </p>
-        <app-progress-bar [value]="level.percent" [label]="text.levelProgress(level.title)" />
+        @if (!preview()) {
+          <app-progress-bar [value]="level.percent" [label]="text.levelProgress(level.title)" />
+        }
       </div>
     </li>
   }
@@ -75,4 +94,6 @@
   }
 </ul>
 
-<app-progress-manager />
+@if (!preview()) {
+  <app-progress-manager />
+}

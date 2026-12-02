@@ -2,9 +2,9 @@ import { DOCUMENT } from '@angular/common';
 import { Component, computed, effect, inject } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import { ContentService } from '../../content/content.service';
-import { ProgressService } from '../../core/progress.service';
-import { UI_TEXT } from '../../core/ui-text';
+import { ContentService } from '@app/content/content.service';
+import { ProgressService } from '@app/core/progress.service';
+import { UI_TEXT } from '@app/core/ui-text';
 
 /** Bookmarked lessons and all personal notes on one page – to find them again or print them. */
 @Component({

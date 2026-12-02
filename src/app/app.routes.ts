@@ -11,6 +11,9 @@ const lessonResolver: ResolveFn<Lesson | undefined> = (route) =>
 /** Only "/basics/…" and "/intermediate/…" are course pages; anything else falls through to not-found. */
 const levelMatch = (_route: unknown, segments: UrlSegment[]) => isLevel(segments[0]?.path);
 
+/** Loads the course outline if this visitor may see it, but never blocks the page (the landing page needs no access). */
+const openCourseIfAllowed = () => inject(ContentService).open().then(() => true);
+
 export const routes: Routes = [
   {
     path: '',
@@ -20,12 +23,13 @@ export const routes: Routes = [
       { path: 'account', loadComponent: () => import('./pages/account/account-page') },
       { path: 'privacy', loadComponent: () => import('./pages/legal/privacy-page') },
       { path: 'admin', loadComponent: () => import('./pages/admin/admin-page') },
+      // The start page: the course overview for members, a landing page for everyone else (its links lead to sign-in).
+      { path: '', pathMatch: 'full', canActivate: [openCourseIfAllowed], loadComponent: () => import('./pages/home/home-page') },
       // The course: only when its content can be loaded (production: approved members, see course.guard.ts).
       {
         path: '',
         canActivateChild: [courseGuard],
         children: [
-          { path: '', pathMatch: 'full', loadComponent: () => import('./pages/home/home-page') },
           { path: 'placement', loadComponent: () => import('./pages/placement/placement-page') },
           { path: 'review', loadComponent: () => import('./pages/review/review-page') },
           { path: 'cheatsheet', loadComponent: () => import('./pages/cheatsheet/cheatsheet-page') },

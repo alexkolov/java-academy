@@ -18,14 +18,7 @@ import type { EditorView } from '@codemirror/view';
 @Component({
   selector: 'app-java-editor',
   template: '',
-  styles: `
-    :host {
-      display: block;
-      min-height: 12rem;
-      border-bottom: 1px solid var(--border);
-      background: var(--code-bg);
-    }
-  `,
+  styleUrl: './java-editor.scss',
 })
 export class JavaEditor {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);

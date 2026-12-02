@@ -57,6 +57,28 @@
   text: "An editor with compiler, debugger and refactoring built in, e.g. IntelliJ IDEA, Eclipse or VS Code with Java extensions."
   lessons:
     - basics/getting-started/versions-and-installation
+    - basics/ides/what-is-an-ide
+
+- id: refactoring
+  term: "Refactoring"
+  text: "Changing the structure of code without changing its behavior, e.g. renaming a method or extracting code into a new method. IDEs do it safely for every usage."
+  lessons:
+    - basics/ides/what-is-an-ide
+    - basics/ides/intellij-idea
+
+- id: debugger
+  term: "Debugger, breakpoint"
+  text: "The debugger runs a program step by step. It stops at a breakpoint – a marked line – and shows the values of all variables at that moment."
+  lessons:
+    - basics/ides/intellij-idea
+    - basics/ides/vs-code
+
+- id: run-configuration
+  term: "Run configuration"
+  text: "Saved settings for starting a program in the IDE: main class, arguments, environment variables, profile. In VS Code they live in `.vscode/launch.json`."
+  lessons:
+    - basics/ides/intellij-idea
+    - basics/ides/vs-code
 
 - id: static-typing
   term: "Static typing"
@@ -220,9 +242,11 @@
 - id: virtual-thread
   term: "Virtual thread"
   text: "A lightweight thread managed by the JVM (Java 21+). Millions of them can run blocking I/O code without tying up OS threads."
-  lessons: []
+  lessons:
+    - intermediate/web-apps/bff-with-spring
+    - intermediate/spring-core/scheduling-async-caching
 
-# --- Build tools (Basics 11) ---
+# --- Build tools (Basics 12) ---
 
 - id: build-tool
   term: "Build tool"
@@ -292,7 +316,160 @@
     - basics/build-tools/maven-project
     - basics/build-tools/gradle-and-others
 
-# --- Deployment (Intermediate 18) ---
+# --- Asynchronous messaging (Intermediate 20) ---
+
+- id: message-broker
+  term: "Message broker"
+  text: "A server that stores messages and delivers them to receivers, so that sender and receiver need not run at the same time – e.g. IBM MQ, ActiveMQ Artemis, RabbitMQ, Apache Kafka."
+  lessons:
+    - intermediate/messaging/why-asynchronous-messaging
+    - intermediate/messaging/jms-and-amqp
+
+- id: message-queue
+  term: "Queue (point-to-point)"
+  text: "A messaging channel where each message is processed by exactly one of the listening consumers – they share the work (competing consumers). Used for commands and work items."
+  lessons:
+    - intermediate/messaging/why-asynchronous-messaging
+
+- id: topic
+  term: "Topic (publish/subscribe)"
+  text: "A messaging channel where every subscriber receives its own copy of each message. Used for events such as “claim reported”; the publisher does not know who listens."
+  lessons:
+    - intermediate/messaging/why-asynchronous-messaging
+    - intermediate/messaging/apache-kafka
+
+- id: delivery-guarantee
+  term: "Delivery guarantee"
+  text: "What a messaging system promises when failures happen: at-most-once (may be lost), at-least-once (may be duplicated – the usual choice), exactly-once (only within narrow limits)."
+  lessons:
+    - intermediate/messaging/why-asynchronous-messaging
+
+- id: jms
+  term: "JMS (Jakarta Messaging)"
+  text: "The standard Java API for message brokers such as IBM MQ and ActiveMQ Artemis. In Spring: `JmsClient`/`JmsTemplate` to send, `@JmsListener` to receive."
+  lessons:
+    - intermediate/messaging/jms-and-amqp
+
+- id: amqp
+  term: "AMQP / RabbitMQ"
+  text: "The messaging protocol of RabbitMQ. Producers send to an exchange, which routes messages into queues by bindings and routing keys. In Spring: `RabbitTemplate` and `@RabbitListener`."
+  lessons:
+    - intermediate/messaging/jms-and-amqp
+
+- id: dead-letter-queue
+  term: "Dead-letter queue (DLQ)"
+  text: "Where a message goes after it has failed too often (a poison message), so it no longer blocks the queue. It must be monitored, analyzed and replayed – in Kafka a dead-letter topic."
+  lessons:
+    - intermediate/messaging/jms-and-amqp
+    - intermediate/messaging/apache-kafka
+    - intermediate/messaging/reliable-messaging
+
+- id: kafka
+  term: "Apache Kafka"
+  text: "A distributed, durable log for event streaming. Topics are split into partitions; records stay for the retention period and are read by consumer groups at their own offsets."
+  lessons:
+    - intermediate/messaging/apache-kafka
+
+- id: partition
+  term: "Partition (Kafka)"
+  text: "An ordered, append-only part of a Kafka topic. Records with the same key go to the same partition, so order is kept per key; each partition is read by one consumer per group."
+  lessons:
+    - intermediate/messaging/apache-kafka
+
+- id: consumer-group
+  term: "Consumer group"
+  text: "Kafka consumers with the same `group.id` share a topic's partitions and commit their offsets together. Different groups each read every record independently."
+  lessons:
+    - intermediate/messaging/apache-kafka
+
+- id: dual-write
+  term: "Dual write"
+  text: "Writing to two systems – e.g. the database and a message broker – without a shared transaction. A crash in between leaves them inconsistent; the transactional outbox avoids it."
+  lessons:
+    - intermediate/messaging/reliable-messaging
+
+- id: idempotent-consumer
+  term: "Idempotent consumer"
+  text: "A message consumer that recognizes duplicates (usually by message id, stored in the same transaction as the business change), so that a redelivered message has no second effect."
+  lessons:
+    - intermediate/messaging/reliable-messaging
+    - intermediate/batch-processing/restart-skip-and-retry
+
+- id: change-data-capture
+  term: "Change data capture (CDC)"
+  text: "Reading a database's transaction log to turn committed changes into events, e.g. with Debezium – one way to publish a transactional outbox."
+  lessons:
+    - intermediate/messaging/reliable-messaging
+
+# --- Batch processing (Intermediate 21) ---
+
+- id: batch-job
+  term: "Batch job"
+  text: "A program that processes a large, bounded set of data in one run without a user waiting – end-of-day bookings, interest runs, payment files. Needs restartability, a processing window and an audit trail."
+  lessons:
+    - intermediate/batch-processing/why-batch-processing
+    - intermediate/batch-processing/running-and-scaling-batch-jobs
+
+- id: spring-batch
+  term: "Spring Batch"
+  text: "The Spring project for robust batch processing: jobs and steps, chunk-oriented processing, restart after failure, skip and retry, and a job repository that records every run."
+  lessons:
+    - intermediate/batch-processing/why-batch-processing
+    - intermediate/batch-processing/jobs-steps-and-chunks
+
+- id: job-instance
+  term: "JobInstance / JobExecution"
+  text: "In Spring Batch, a JobInstance is a job plus its identifying parameters (e.g. `runDate`); each attempt to run it is a JobExecution. A COMPLETED instance can't be started again; a failed one is restarted as a new execution."
+  lessons:
+    - intermediate/batch-processing/why-batch-processing
+    - intermediate/batch-processing/restart-skip-and-retry
+
+- id: job-repository
+  term: "JobRepository"
+  text: "Stores Spring Batch's metadata – instances, executions, step counts and the ExecutionContext – usually in the `BATCH_` tables of the database. It makes restarts and auditing possible."
+  lessons:
+    - intermediate/batch-processing/why-batch-processing
+    - intermediate/batch-processing/running-and-scaling-batch-jobs
+
+- id: execution-context
+  term: "ExecutionContext"
+  text: "A small key-value map per step or job execution in which readers and your code save their progress. It's committed together with each chunk and read back on a restart."
+  lessons:
+    - intermediate/batch-processing/why-batch-processing
+    - intermediate/batch-processing/restart-skip-and-retry
+
+- id: chunk-processing
+  term: "Chunk-oriented processing"
+  text: "Spring Batch's main step type: an `ItemReader`, an optional `ItemProcessor` and an `ItemWriter` process items in chunks, one transaction per chunk. The chunk size is the commit interval."
+  lessons:
+    - intermediate/batch-processing/jobs-steps-and-chunks
+    - intermediate/batch-processing/restart-skip-and-retry
+
+- id: tasklet
+  term: "Tasklet step"
+  text: "A Spring Batch step that runs one piece of code (once, or until it returns `FINISHED`) instead of processing items – cleaning up, calling a procedure, moving files."
+  lessons:
+    - intermediate/batch-processing/jobs-steps-and-chunks
+
+- id: skip-limit
+  term: "Skip and retry (batch)"
+  text: "Fault tolerance in Spring Batch: skip sets aside bad records up to a skip limit (and records them, e.g. in an error file); retry repeats operations that failed because of transient errors such as deadlocks."
+  lessons:
+    - intermediate/batch-processing/restart-skip-and-retry
+
+- id: partitioning
+  term: "Partitioning (batch)"
+  text: "Scaling a Spring Batch step by splitting its input into independent slices (e.g. id ranges), each processed by its own worker step execution – on local threads or remote workers."
+  lessons:
+    - intermediate/batch-processing/running-and-scaling-batch-jobs
+
+- id: job-scheduler
+  term: "Enterprise job scheduler"
+  text: "A tool such as Control-M, Automic (UC4) or IBM Workload Scheduler that starts batch jobs on schedules and dependencies across systems and evaluates their exit codes."
+  lessons:
+    - intermediate/batch-processing/running-and-scaling-batch-jobs
+
+# --- Deployment (Intermediate 22) ---
 
 - id: deployment
   term: "Deployment"
@@ -314,6 +491,8 @@
   text: "An executable JAR that contains the application together with all its dependencies, so `java -jar app.jar` is enough to start it."
   lessons:
     - intermediate/deployment/packaging
+    - basics/spring-framework/spring-projects
+    - basics/spring-framework/spring-boot-cli
 
 - id: war
   term: "WAR (Web Application Archive)"
@@ -321,6 +500,7 @@
   lessons:
     - intermediate/deployment/packaging
     - intermediate/deployment/application-servers
+    - basics/mvc/spring-mvc-vs-spring-boot
 
 - id: application-server
   term: "Application server"
@@ -333,7 +513,7 @@
   text: "The set of enterprise Java specifications (Servlet, REST, CDI, Persistence, …) in the `jakarta.*` packages; formerly Java EE."
   lessons:
     - intermediate/deployment/application-servers
-    - basics/spring-and-spring-boot/alternatives
+    - basics/spring-framework/alternatives
     - basics/getting-started/versions-and-installation
 
 - id: container
@@ -374,6 +554,7 @@
   lessons:
     - intermediate/deployment/cloud
     - intermediate/environments/externalised-configuration
+    - intermediate/batch-processing/running-and-scaling-batch-jobs
 
 - id: twelve-factor
   term: "Twelve-factor app"
@@ -383,7 +564,7 @@
     - intermediate/environments/what-differs
     - intermediate/environments/externalised-configuration
 
-# --- Environments (Intermediate 19) ---
+# --- Environments (Intermediate 23) ---
 
 - id: environment
   term: "Environment (stage)"
@@ -398,6 +579,12 @@
   lessons:
     - intermediate/environments/what-are-environments
     - intermediate/environments/secrets-pipelines-frontend
+
+- id: segregation-of-duties
+  term: "Segregation of duties"
+  text: "Splitting critical tasks between people: developers build and test, but they have no write access to production – deployments run through the pipeline or operations."
+  lessons:
+    - intermediate/environments/what-are-environments
 
 - id: four-eyes-principle
   term: "Four-eyes principle"
@@ -416,12 +603,17 @@
   text: "A named set of configuration (`application-<profile>.yaml`, `@Profile` beans), activated at startup with `SPRING_PROFILES_ACTIVE` or `--spring.profiles.active`."
   lessons:
     - intermediate/environments/spring-profiles
+    - basics/spring-framework/spring-projects
+    - basics/spring-framework/spring-boot-architecture
+    - intermediate/logging/custom-log-configuration
 
 - id: externalised-configuration
-  term: "Externalised configuration"
+  term: "Externalized configuration"
   text: "Settings that come from outside the artifact – files, environment variables, command-line arguments, vaults – merged by precedence into Spring's `Environment`."
   lessons:
     - intermediate/environments/externalised-configuration
+    - basics/spring-framework/spring-projects
+    - basics/spring-framework/spring-boot-architecture
 
 - id: relaxed-binding
   term: "Relaxed binding"
@@ -442,69 +634,223 @@
   lessons:
     - intermediate/environments/secrets-pipelines-frontend
 
-# --- Spring (Basics 12) ---
+# --- Spring (Basics 13) ---
 
 - id: framework
   term: "Framework"
   text: "Reusable infrastructure that calls your code (inversion of control) – unlike a library, which your code calls. Example: Spring."
   lessons:
-    - basics/spring-and-spring-boot/why-spring
+    - basics/spring-framework/why-spring
     - basics/mvc/what-is-mvc
 
 - id: inversion-of-control
   term: "Inversion of control (IoC)"
   text: "The framework or server owns the program flow and calls your code at the right moment – \"don't call us, we'll call you\"."
   lessons:
-    - basics/spring-and-spring-boot/why-spring
+    - basics/spring-framework/why-spring
     - intermediate/deployment/application-servers
     - basics/mvc/spring-mvc-request-flow
+    - intermediate/spring-core/application-context
 
 - id: dependency-injection
   term: "Dependency injection"
   text: "An object receives the objects it needs from outside, usually through its constructor, instead of creating them with `new`."
   lessons:
-    - basics/spring-and-spring-boot/why-spring
-    - basics/spring-and-spring-boot/spring-ecosystem
+    - basics/spring-framework/why-spring
+    - basics/spring-framework/spring-ecosystem
     - basics/services/what-is-a-service
     - basics/testing/test-doubles-and-spring-tests
+    - intermediate/spring-core/application-context
 
 - id: spring
   term: "Spring Framework"
   text: "The most used Java framework: an IoC container for dependency injection plus projects for web, data, security, batch and messaging."
   lessons:
-    - basics/spring-and-spring-boot/why-spring
-    - basics/spring-and-spring-boot/spring-ecosystem
+    - basics/spring-framework/why-spring
+    - basics/spring-framework/spring-ecosystem
     - basics/mvc/spring-mvc-request-flow
+    - basics/spring-framework/spring-projects
+    - intermediate/spring-core/application-context
 
 - id: spring-boot
   term: "Spring Boot"
   text: "Builds on Spring with auto-configuration, starter dependencies, an embedded web server and external configuration – a service starts with `java -jar`."
   lessons:
-    - basics/spring-and-spring-boot/spring-ecosystem
-    - basics/spring-and-spring-boot/first-look-at-spring-boot
+    - basics/spring-framework/spring-ecosystem
+    - basics/spring-framework/first-look-at-spring-boot
     - intermediate/rest-apis/rest-controllers
+    - basics/mvc/spring-mvc-vs-spring-boot
+    - basics/spring-framework/why-spring
+    - basics/spring-framework/spring-projects
+    - basics/spring-framework/spring-boot-architecture
 
 - id: bean
   term: "Bean"
   text: "An object created and managed by the Spring container, e.g. a class annotated with `@Service`, `@Repository` or `@RestController`."
   lessons:
-    - basics/spring-and-spring-boot/spring-ecosystem
+    - basics/spring-framework/spring-ecosystem
     - basics/controllers/what-a-controller-does
+    - basics/spring-framework/spring-boot-architecture
+    - intermediate/spring-core/application-context
+    - intermediate/spring-core/scopes-lifecycle-events
 
-# --- Persistence (Basics 12, Intermediate 17) ---
+- id: pojo
+  term: "POJO"
+  text: "Plain old Java object: an ordinary class without framework base classes or special interfaces – easy to create and test without the framework."
+  lessons:
+    - basics/spring-framework/spring-ecosystem
+
+- id: starter
+  term: "Starter"
+  text: "A Spring Boot dependency such as `spring-boot-starter-data-jpa` that brings all libraries for one topic in matching versions, plus their auto-configuration."
+  lessons:
+    - basics/spring-framework/spring-projects
+    - basics/spring-framework/first-look-at-spring-boot
+
+- id: auto-configuration
+  term: "Auto-configuration"
+  text: "Spring Boot creates infrastructure beans based on conditions – e.g. a connection pool when a JDBC driver is on the classpath – and backs off when you define your own bean."
+  lessons:
+    - basics/spring-framework/spring-projects
+    - basics/spring-framework/spring-boot-architecture
+
+- id: convention-over-configuration
+  term: "Convention over configuration"
+  text: "Sensible defaults apply unless you configure otherwise – you only write down what differs. Followed by Maven and Spring Boot."
+  lessons:
+    - basics/spring-framework/spring-projects
+
+- id: actuator
+  term: "Spring Boot Actuator"
+  text: "Operations endpoints of a Spring Boot app: `/actuator/health`, `/actuator/metrics`, `/actuator/info` – used by monitoring and Kubernetes probes."
+  lessons:
+    - basics/spring-framework/spring-boot-architecture
+    - intermediate/logging/logging-in-spring-boot
+
+- id: spring-initializr
+  term: "Spring Initializr"
+  text: "The service behind start.spring.io that generates new Spring Boot projects; also used by IDE wizards and the Spring Boot CLI."
+  lessons:
+    - basics/spring-framework/first-look-at-spring-boot
+    - basics/spring-framework/spring-boot-cli
+
+- id: spring-boot-cli
+  term: "Spring Boot CLI"
+  text: "The `spring` command-line tool: creates projects (`spring init`) and offers helpers like `spring encodepassword`. Running Groovy scripts was removed in Spring Boot 3.0."
+  lessons:
+    - basics/spring-framework/spring-boot-cli
+
+- id: devtools
+  term: "Spring Boot DevTools"
+  text: "Development aid with automatic restart and dev-friendly defaults; switched off automatically for a packaged `java -jar` app – never for production."
+  lessons:
+    - basics/spring-framework/spring-boot-cli
+
+- id: application-context
+  term: "Application context"
+  text: "Spring's IoC container: it scans for components, creates the beans, injects their dependencies and manages their lifecycle."
+  lessons:
+    - basics/spring-framework/spring-ecosystem
+    - basics/spring-framework/spring-boot-architecture
+    - intermediate/spring-core/application-context
+
+- id: aop
+  term: "AOP (aspect-oriented programming)"
+  text: "Implements cross-cutting concerns such as transactions, security checks, audit or caching once, in an aspect, instead of in every method – in Spring through proxies, triggered by annotations like `@Transactional`."
+  lessons:
+    - basics/spring-framework/spring-ecosystem
+    - intermediate/spring-core/aop-and-proxies
+
+- id: proxy
+  term: "Proxy"
+  text: "An object that wraps a bean and adds behavior before and after its methods – a JDK dynamic proxy (interfaces) or a generated CGLIB subclass. `@Transactional`, `@Cacheable` and `@Async` work this way; calls on `this` bypass it."
+  lessons:
+    - basics/spring-framework/spring-ecosystem
+    - intermediate/spring-core/aop-and-proxies
+    - intermediate/persistence/transactions
+    - intermediate/spring-core/scheduling-async-caching
+
+# --- Spring Core (Intermediate 13) ---
+
+- id: component-scanning
+  term: "Component scanning"
+  text: "Spring searches the package of the `@SpringBootApplication` class and its sub-packages for classes with `@Component`, `@Service`, `@Repository` or `@Controller` and registers them as beans."
+  lessons:
+    - intermediate/spring-core/application-context
+
+- id: qualifier
+  term: "@Qualifier / @Primary"
+  text: "Resolve several beans of the same type: `@Primary` marks the default, `@Qualifier(\"name\")` selects a specific bean at the injection point."
+  lessons:
+    - intermediate/spring-core/application-context
+
+- id: bean-scope
+  term: "Bean scope"
+  text: "How long a bean instance lives and who shares it: `singleton` (default, one per context), `prototype` (new on each lookup), `request`, `session`."
+  lessons:
+    - intermediate/spring-core/scopes-lifecycle-events
+
+- id: application-event
+  term: "Application event"
+  text: "An object published with `ApplicationEventPublisher` and handled by `@EventListener` methods. It decouples the publisher from the modules that react; `@TransactionalEventListener` reacts only after a commit."
+  lessons:
+    - intermediate/spring-core/scopes-lifecycle-events
+    - intermediate/messaging/reliable-messaging
+
+- id: transactional-outbox
+  term: "Transactional outbox"
+  text: "Store outgoing events in the same database transaction as the business change and deliver them afterwards, so that no event is lost when the application crashes."
+  lessons:
+    - intermediate/spring-core/scopes-lifecycle-events
+    - intermediate/messaging/reliable-messaging
+
+- id: aspect
+  term: "Aspect"
+  text: "A module for one cross-cutting concern: advice (code that runs before, after or around a method) plus a pointcut that selects the methods. In Spring: a bean annotated with `@Aspect`."
+  lessons:
+    - intermediate/spring-core/aop-and-proxies
+
+- id: pointcut
+  term: "Pointcut"
+  text: "An expression that selects the methods an aspect applies to, e.g. `execution(* de.example..*Service.*(..))` or `@annotation(Audited)`."
+  lessons:
+    - intermediate/spring-core/aop-and-proxies
+
+- id: self-invocation
+  term: "Self-invocation"
+  text: "A bean calling its own method via `this`. The call does not go through the Spring proxy, so annotations like `@Transactional` or `@Cacheable` on that method are ignored."
+  lessons:
+    - intermediate/spring-core/aop-and-proxies
+    - intermediate/persistence/transactions
+
+- id: scheduled-job
+  term: "Scheduled job"
+  text: "A method run by Spring on a timer (`@Scheduled` with `cron`, `fixedRate` or `fixedDelay`). With several instances it runs on each one unless it is locked, e.g. with ShedLock."
+  lessons:
+    - intermediate/spring-core/scheduling-async-caching
+    - intermediate/batch-processing/why-batch-processing
+
+- id: cache
+  term: "Cache"
+  text: "Keeps results of expensive calls by key (`@Cacheable`, `@CachePut`, `@CacheEvict`). It needs a TTL and invalidation; never cache data that must be exact and current, like account balances."
+  lessons:
+    - intermediate/spring-core/scheduling-async-caching
+
+# --- Persistence (Basics 13, Intermediate 14) ---
 
 - id: persistence
   term: "Persistence"
   text: "Storing data so that it outlives the program – in business software usually in a relational database."
   lessons:
-    - basics/spring-and-spring-boot/persistence-in-brief
+    - basics/spring-framework/persistence-in-brief
 
 - id: jdbc
   term: "JDBC"
   text: "Java Database Connectivity: the JDK's low-level API to send SQL to relational databases (`Connection`, `PreparedStatement`, `ResultSet`)."
   lessons:
-    - basics/spring-and-spring-boot/persistence-in-brief
+    - basics/spring-framework/persistence-in-brief
     - intermediate/persistence/jdbc-basics
+    - basics/spring-framework/spring-ecosystem
 
 - id: sql-injection
   term: "SQL injection"
@@ -517,7 +863,7 @@
   term: "JPA (Jakarta Persistence)"
   text: "The standard API for object-relational mapping: entities annotated with `@Entity` are mapped to tables. Hibernate is the main implementation."
   lessons:
-    - basics/spring-and-spring-boot/persistence-in-brief
+    - basics/spring-framework/persistence-in-brief
     - intermediate/persistence/jpa-entities
     - intermediate/money-and-currencies/formatting-and-storing
 
@@ -531,7 +877,7 @@
   term: "Entity"
   text: "A class whose objects are stored as rows of a database table, marked with `@Entity` and an `@Id`."
   lessons:
-    - basics/spring-and-spring-boot/persistence-in-brief
+    - basics/spring-framework/persistence-in-brief
     - intermediate/persistence/jpa-entities
     - intermediate/rest-apis/rest-controllers
 
@@ -539,7 +885,7 @@
   term: "Repository (Spring Data)"
   text: "An interface such as `JpaRepository<Policy, Long>` that Spring implements at startup, including queries derived from method names."
   lessons:
-    - basics/spring-and-spring-boot/persistence-in-brief
+    - basics/spring-framework/persistence-in-brief
     - intermediate/persistence/spring-data-repositories
     - basics/mvc/mvc-in-spring-boot
 
@@ -553,9 +899,13 @@
   term: "Transaction"
   text: "A unit of database work that is committed completely or rolled back completely (ACID). In Spring declared with `@Transactional`."
   lessons:
-    - basics/spring-and-spring-boot/persistence-in-brief
+    - basics/spring-framework/persistence-in-brief
     - intermediate/persistence/transactions
     - basics/services/designing-services
+    - basics/spring-framework/spring-ecosystem
+    - intermediate/spring-core/scopes-lifecycle-events
+    - intermediate/messaging/reliable-messaging
+    - intermediate/batch-processing/jobs-steps-and-chunks
 
 - id: schema-migration
   term: "Schema migration"
@@ -563,7 +913,27 @@
   lessons:
     - intermediate/persistence/migrations-and-testing
 
-# --- MVC, controllers, services and templating (Basics 13–16) ---
+- id: acid
+  term: "ACID"
+  text: "The four guarantees of a database transaction: atomicity (all or nothing), consistency (constraints hold), isolation (no half-finished changes visible to others) and durability (committed data survives a crash)."
+  lessons:
+    - intermediate/persistence/transactions
+
+- id: optimistic-locking
+  term: "Optimistic locking"
+  text: "Detecting concurrent updates with a version column instead of locks: JPA's `@Version` is checked on every update, and a stale version fails with an `OptimisticLockException`."
+  lessons:
+    - intermediate/persistence/jpa-entities
+    - intermediate/persistence/transactions
+    - intermediate/rest-apis/api-design
+
+- id: flyway
+  term: "Flyway"
+  text: "The most widely used tool for schema migrations in Spring Boot: versioned SQL scripts (`V1__init.sql`, …) in `db/migration` are applied in order at startup and recorded in a history table."
+  lessons:
+    - intermediate/persistence/migrations-and-testing
+
+# --- MVC, controllers, services and templating (Basics 14–17) ---
 
 - id: mvc
   term: "MVC (Model–View–Controller)"
@@ -580,12 +950,14 @@
   lessons:
     - basics/mvc/what-is-mvc
     - basics/mvc/spring-mvc-request-flow
+    - basics/mvc/spring-mvc-vs-spring-boot
 
 - id: front-controller
   term: "Front controller (DispatcherServlet)"
   text: "A single entry point that receives every web request and dispatches it to the matching handler. In Spring that is the `DispatcherServlet`."
   lessons:
     - basics/mvc/spring-mvc-request-flow
+    - basics/spring-framework/spring-boot-architecture
 
 - id: controller
   term: "Controller"
@@ -601,6 +973,7 @@
   lessons:
     - basics/mvc/mvc-in-spring-boot
     - basics/services/a-complete-feature
+    - basics/spring-framework/spring-boot-architecture
 
 - id: service
   term: "Service (@Service)"
@@ -647,6 +1020,7 @@
   text: "A web front end (e.g. Angular or React) that renders pages in the browser and fetches data from a REST API."
   lessons:
     - basics/controllers/page-and-rest-controllers
+    - intermediate/web-apps/spa-and-rest
 
 - id: template-engine
   term: "Template engine"
@@ -676,7 +1050,7 @@
     - basics/templating/why-templates
 
 - id: i18n
-  term: "Internationalisation (i18n)"
+  term: "Internationalization (i18n)"
   text: "Preparing an application for several languages and formats: texts in message files such as `messages_de.properties`, locale-aware dates and numbers."
   lessons:
     - basics/templating/forms-layouts-i18n
@@ -684,8 +1058,8 @@
     - basics/internationalization/i18n-in-spring
 
 - id: l10n
-  term: "Localisation (l10n)"
-  text: "Adapting an internationalised application to one language and region: translated texts, checked formats, local wording."
+  term: "Localization (l10n)"
+  text: "Adapting an internationalized application to one language and region: translated texts, checked formats, local wording."
   lessons:
     - basics/internationalization/i18n-and-l10n
 
@@ -726,7 +1100,7 @@
   lessons:
     - basics/internationalization/formatting-for-locales
 
-# --- Testing (Basics 18) ---
+# --- Testing (Basics 19) ---
 
 - id: unit-test
   term: "Unit test"
@@ -735,12 +1109,20 @@
     - basics/testing/why-test
     - basics/testing/unit-tests-with-junit
 
+- id: testcontainers
+  term: "Testcontainers"
+  text: "A library that starts real databases, brokers and other services in Docker for the duration of a test; `@ServiceConnection` hands their connection details to Spring Boot."
+  lessons:
+    - basics/testing/test-doubles-and-spring-tests
+    - intermediate/persistence/migrations-and-testing
+
 - id: integration-test
   term: "Integration test"
   text: "A test of several parts working together, e.g. the Spring context with a real database (`@SpringBootTest`, Testcontainers)."
   lessons:
     - basics/testing/why-test
     - basics/testing/test-doubles-and-spring-tests
+    - intermediate/batch-processing/running-and-scaling-batch-jobs
 
 - id: end-to-end-test
   term: "End-to-end test (E2E)"
@@ -822,7 +1204,7 @@
     - intermediate/money-and-currencies/currencies-and-money
 
 
-# --- REST APIs (Intermediate 14) ---
+# --- REST APIs (Intermediate 15) ---
 
 - id: rest
   term: "REST"
@@ -843,6 +1225,21 @@
   lessons:
     - intermediate/rest-apis/rest-principles
     - intermediate/rest-apis/api-design
+    - intermediate/messaging/why-asynchronous-messaging
+    - intermediate/messaging/reliable-messaging
+    - intermediate/batch-processing/restart-skip-and-retry
+
+- id: etag
+  term: "ETag"
+  text: "An HTTP response header that identifies a version of a resource. Sent back in `If-Match`, it enables optimistic locking over HTTP: a stale version gets `412 Precondition Failed`."
+  lessons:
+    - intermediate/rest-apis/api-design
+
+- id: circuit-breaker
+  term: "Circuit breaker"
+  text: "A resilience pattern for remote calls: after repeated failures it stops calling the service for a while and fails fast, giving the service time to recover (e.g. Resilience4j)."
+  lessons:
+    - intermediate/rest-apis/clients-and-testing
 
 - id: dto
   term: "DTO (data transfer object)"
@@ -850,6 +1247,7 @@
   lessons:
     - intermediate/rest-apis/rest-controllers
     - basics/services/designing-services
+    - intermediate/web-apps/spa-and-rest
 
 - id: bean-validation
   term: "Bean Validation"
@@ -863,14 +1261,105 @@
   text: "A standard JSON format for HTTP error responses (`type`, `title`, `status`, `detail`, `instance`). In Spring: `ProblemDetail`."
   lessons:
     - intermediate/rest-apis/validation-and-errors
+    - intermediate/web-apps/spa-and-rest
 
 - id: rest-client
   term: "RestClient"
   text: "Spring's fluent, synchronous HTTP client for calling other APIs; also the basis of HTTP interface clients (`@HttpExchange`)."
   lessons:
     - intermediate/rest-apis/clients-and-testing
+    - intermediate/web-apps/bff-with-spring
 
-# --- API documentation (Intermediate 15) ---
+# --- Web apps and Backend for Frontend (Intermediate 18) ---
+
+- id: same-origin-policy
+  term: "Same-origin policy"
+  text: "Browser rule that JavaScript may only read responses from its own origin (scheme + host + port) unless the other origin allows it via CORS."
+  lessons:
+    - intermediate/web-apps/same-origin-and-cors
+
+- id: cors
+  term: "CORS (Cross-Origin Resource Sharing)"
+  text: "Standard by which a server allows other origins to read its responses, using `Access-Control-Allow-*` headers. Enforced by the browser – it is not access control."
+  lessons:
+    - intermediate/web-apps/same-origin-and-cors
+
+- id: preflight-request
+  term: "Preflight request"
+  text: "An `OPTIONS` request the browser sends before a non-simple cross-origin request (e.g. JSON body, `PUT`, `Authorization` header) to ask whether origin, method and headers are allowed."
+  lessons:
+    - intermediate/web-apps/same-origin-and-cors
+
+- id: backend-for-frontend
+  term: "Backend for Frontend (BFF)"
+  text: "A backend built for one frontend experience and owned by its team: it aggregates and shapes data for the screens and keeps OAuth tokens on the server, giving the browser only a session cookie."
+  lessons:
+    - intermediate/web-apps/backend-for-frontend
+    - intermediate/web-apps/bff-with-spring
+    - intermediate/security/tokens-oauth2-oidc
+
+- id: api-gateway
+  term: "API gateway"
+  text: "A central entry point in front of many services that handles cross-cutting concerns for all clients – routing, TLS, rate limiting, token validation, logging."
+  lessons:
+    - intermediate/web-apps/backend-for-frontend
+    - intermediate/web-apps/bff-with-spring
+
+- id: reverse-proxy
+  term: "Reverse proxy"
+  text: "A server that receives requests on behalf of backend servers and forwards them by rules, e.g. `/api/**` to Spring Boot and everything else to the SPA's static files – so both share one origin."
+  lessons:
+    - intermediate/web-apps/spa-and-rest
+
+# --- Logging (Intermediate 19) ---
+
+- id: slf4j
+  term: "SLF4J"
+  text: "Simple Logging Facade for Java – the logging API your code calls (`Logger`, `LoggerFactory`). An implementation such as Logback or Log4j2 does the actual writing."
+  lessons:
+    - intermediate/logging/why-and-how-to-log
+
+- id: logback
+  term: "Logback"
+  text: "The logging implementation behind SLF4J that Spring Boot uses by default. Configured with `logging.*` properties or `logback-spring.xml`."
+  lessons:
+    - intermediate/logging/why-and-how-to-log
+    - intermediate/logging/custom-log-configuration
+
+- id: log-level
+  term: "Log level"
+  text: "How important a log message is: `TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR`. The configuration sets per logger from which level on messages are written."
+  lessons:
+    - intermediate/logging/why-and-how-to-log
+    - intermediate/logging/logging-in-spring-boot
+
+- id: log-group
+  term: "Log group"
+  text: "A name for several loggers whose level is set together, e.g. `logging.group.payments=…`. Spring Boot predefines `web` and `sql`."
+  lessons:
+    - intermediate/logging/logging-in-spring-boot
+
+- id: structured-logging
+  term: "Structured logging"
+  text: "Writing each log event as a machine-readable record (usually one JSON line) with separate fields, so log platforms can filter and search them. In Spring Boot: `logging.structured.format.console=ecs`."
+  lessons:
+    - intermediate/logging/structured-logging-and-correlation
+
+- id: mdc
+  term: "MDC (Mapped Diagnostic Context)"
+  text: "Key-value pairs per thread that the logging system adds to every log line, e.g. a correlation id or claim id. Must be cleared after use and copied to other threads."
+  lessons:
+    - intermediate/logging/structured-logging-and-correlation
+
+
+- id: correlation-id
+  term: "Correlation id"
+  text: "An id that marks all log lines, calls and messages of one business request or process, across services – often the trace id from Micrometer Tracing, passed on in the `traceparent` header or a message header."
+  lessons:
+    - intermediate/logging/structured-logging-and-correlation
+    - intermediate/messaging/reliable-messaging
+
+# --- API documentation (Intermediate 16) ---
 
 - id: openapi
   term: "OpenAPI"
@@ -878,6 +1367,7 @@
   lessons:
     - intermediate/api-documentation/openapi-and-swagger
     - intermediate/api-documentation/openapi-document
+    - intermediate/web-apps/spa-and-rest
 
 - id: swagger-ui
   term: "Swagger UI"
@@ -906,7 +1396,7 @@
     - intermediate/api-documentation/api-first-and-governance
 
 
-# --- Security (Intermediate 16) ---
+# --- Security (Intermediate 17) ---
 
 - id: authentication
   term: "Authentication"
@@ -939,12 +1429,15 @@
   text: "The Spring project for authentication and authorization: a chain of servlet filters configured with a `SecurityFilterChain` bean."
   lessons:
     - intermediate/security/spring-security
+    - basics/spring-framework/spring-projects
 
 - id: csrf
   term: "CSRF (cross-site request forgery)"
   text: "An attack where another website makes the victim's browser send a request with the victim's session cookie. Prevented by CSRF tokens."
   lessons:
     - intermediate/security/spring-security
+    - intermediate/web-apps/same-origin-and-cors
+    - intermediate/web-apps/bff-with-spring
 
 - id: jwt
   term: "JWT (JSON Web Token)"
@@ -957,6 +1450,7 @@
   text: "A framework for delegated authorization: an authorization server issues access tokens to clients, which call resource servers (APIs)."
   lessons:
     - intermediate/security/tokens-oauth2-oidc
+    - intermediate/web-apps/bff-with-spring
 
 - id: openid-connect
   term: "OpenID Connect (OIDC)"
@@ -964,6 +1458,7 @@
   lessons:
     - intermediate/security/tokens-oauth2-oidc
     - intermediate/security/security-in-practice
+    - intermediate/web-apps/bff-with-spring
 
 - id: mfa
   term: "MFA (multi-factor authentication)"
@@ -982,3 +1477,33 @@
   text: "A tamper-resistant record of security-relevant actions: who did what, when, on which object, with which result."
   lessons:
     - intermediate/security/security-in-practice
+    - intermediate/spring-core/aop-and-proxies
+    - intermediate/logging/why-and-how-to-log
+
+- id: pkce
+  term: "PKCE (Proof Key for Code Exchange)"
+  text: "An extension of the OAuth 2.0 authorization code flow: the client sends a hash of a random secret with the login request and the secret itself when it redeems the code, so a stolen code is useless."
+  lessons:
+    - intermediate/security/tokens-oauth2-oidc
+
+- id: gdpr
+  term: "GDPR (DSGVO)"
+  text: "The EU General Data Protection Regulation (German: DSGVO). Personal data may only be processed for a purpose, kept as long as needed and must be protected – in logs and test environments, too."
+  lessons:
+    - intermediate/security/security-basics
+    - intermediate/logging/why-and-how-to-log
+    - intermediate/environments/what-are-environments
+
+- id: dora
+  term: "DORA (Digital Operational Resilience Act)"
+  text: "An EU regulation applying since 17 January 2025 that requires financial companies to manage ICT risks: access control, logging, incident reporting, resilience testing and control of IT service providers. It largely supersedes the German BAIT/VAIT."
+  lessons:
+    - intermediate/security/security-basics
+    - intermediate/environments/what-are-environments
+
+- id: bafin
+  term: "BaFin"
+  text: "Germany's Federal Financial Supervisory Authority. It supervises banks and insurers and sets out its expectations in circulars such as MaRisk and the IT requirements BAIT/VAIT."
+  lessons:
+    - intermediate/security/security-basics
+    - intermediate/environments/what-are-environments

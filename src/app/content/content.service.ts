@@ -1,8 +1,8 @@
 import { DOCUMENT } from '@angular/common';
 import { computed, effect, inject, Service, signal, untracked } from '@angular/core';
-import { CloudService, ContentLocked } from '../core/cloud.service';
+import { CloudService, ContentLocked } from '@app/core/cloud.service';
 import { CONTENT_SOURCE } from './content-source';
-import { Chapter, CourseContent, Example, Lesson, LessonSummary, Level, LevelSlug } from './content.model';
+import { Chapter, CourseContent, CourseOverview, Example, Lesson, LessonSummary, Level, LevelSlug } from './content.model';
 
 export interface LessonNeighbours {
   previous?: LessonSummary;
@@ -92,6 +92,16 @@ export class ContentService {
       if (value === undefined) throw new Error(`Course content "${key}" is missing.`);
       return value;
     });
+  }
+
+  /**
+   * The public overview for the landing page (levels and their sizes, see build-content.mjs). Served next to the app
+   * for everyone – unlike the course itself. Browser only.
+   */
+  async loadOverview(): Promise<CourseOverview> {
+    const response = await fetch(new URL('overview.json', this.document.baseURI));
+    if (!response.ok) throw new Error(`Loading the course overview failed (${response.status}).`);
+    return (await response.json()) as CourseOverview;
   }
 
   /** Previous and next lesson within the same level. */

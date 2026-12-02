@@ -1,0 +1,48 @@
+@if (course()) {
+<button
+  type="button"
+  class="icon-button menu-button"
+  [attr.aria-label]="text.menu"
+  [attr.aria-expanded]="menuOpen()"
+  aria-controls="course-nav"
+  (click)="menuOpen.set(!menuOpen())"
+>
+  <span aria-hidden="true">☰</span>
+</button>
+}
+
+<a class="brand" [routerLink]="['/']">
+  <img class="logo" ngSrc="logo.svg" width="32" height="32" alt="" priority />
+  <span>{{ text.appName }}</span>
+</a>
+
+@if (course()) {
+  <button type="button" class="search-button" [attr.aria-keyshortcuts]="'Control+K /'" (click)="searchRequested.emit()">
+    <span aria-hidden="true">⌕</span>
+    <span class="label">{{ text.search }}</span>
+    <kbd aria-hidden="true">{{ text.searchShortcut }}</kbd>
+  </button>
+}
+
+<div class="actions">
+  <button type="button" class="icon-button" [attr.aria-label]="text.toggleTheme" (click)="theme.toggle()">
+    <span aria-hidden="true">{{ theme.theme() === 'dark' ? '☀' : '☾' }}</span>
+  </button>
+</div>
+
+@if (cloud.enabled) {
+  @if (cloud.user(); as user) {
+    <a class="account-link signed-in" [routerLink]="['/', 'account']" [attr.aria-label]="text.accountOf(user.name)">
+      <span class="avatar" aria-hidden="true">{{ user.name.charAt(0).toUpperCase() }}</span>
+      <span class="label" aria-hidden="true">{{ user.name }}</span>
+    </a>
+  } @else {
+    <a class="account-link" [routerLink]="['/', 'account']" [attr.aria-label]="text.signInShort">
+      <svg class="person" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+      </svg>
+      <span class="label" aria-hidden="true">{{ text.signInShort }}</span>
+    </a>
+  }
+}

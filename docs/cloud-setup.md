@@ -1,7 +1,8 @@
 # Setting up accounts (Supabase + Google/GitHub login)
 
-The deployed site is a **closed course**: without an approved account it shows only the sign-in page and the legal
-pages. New accounts wait until an admin approves them on `/admin` (see [Members and approval](#members-and-approval)).
+The deployed site is a **closed course**: without an approved account it shows only a landing page (the start page with
+level titles and sizes from the public `overview.json` – no lesson titles or text), the sign-in page and the legal
+pages; every link into the course leads to sign-in. New accounts wait until an admin approves them on `/admin` (see [Members and approval](#members-and-approval)).
 The course content is not part of the published site at all – it lives in the Supabase table `content`, which only
 approved accounts can read.
 
@@ -133,11 +134,21 @@ external scheduler such as cron-job.org (method POST, headers `apikey: <publisha
 ## Members and approval
 
 - Signing up (any provider) creates a row in `public.members` with status `pending` (trigger on `auth.users`).
-- Pending or declined accounts see only the account page ("Waiting for approval" / "No access"). They can't read the
+- Pending or declined accounts see only the landing page and the account page ("Waiting for approval" / "No access"). They can't read the
   course content, keep progress in the cloud or run code.
 - Admins see the list on **`/admin` → Members**, newest first with waiting accounts on top, and **Approve**,
   **Decline** or **Revoke access** (database function `set_member_status`). The sidebar shows "n new" at *Admin*
   while accounts are waiting. There are no notification emails – check the dashboard now and then.
+- **Pre-approval:** on **`/admin` → Pre-approved email addresses** you enter the address of someone you expect
+  (table `member_invites`, functions `add_member_invite` / `remove_member_invite`). When an account with that address
+  signs up, it is approved immediately; an existing pending account is approved right when you add the address.
+  Only **verified** addresses count: Google and GitHub verify them, email/password accounts only after a real email
+  confirmation (`confirmation_sent_at` set) – with "Confirm email" off, anyone could register any address, so those
+  accounts still need a manual approval. Remove addresses you no longer need (privacy page).
+- **E2E test user:** `/admin` → **E2E test user** creates an approved email/password account for `npm run e2e:prod`
+  (sign-up on a separate Supabase client, so the admin stays signed in; then `set_member_status`). The page shows the
+  `E2E_BASE_URL` / `E2E_EMAIL` / `E2E_PASSWORD` lines once and can write them into your local `.env` (Chrome/Edge:
+  *Save into .env …*, otherwise copy or download). Works while "Confirm email" is off (`cloud.emails: false`).
 - A waiting learner gets in as soon as they reload, click **Check again** or come back to the tab after approval.
 - In SQL (e.g. to approve many at once): `update public.members set status = 'approved' where email like '%@example.com';`
 - Who counts as approved is decided by `public.has_access()` (approved member or admin). Row level security on

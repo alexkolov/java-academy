@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { expect, isProd, test } from './fixtures';
 import { readFileSync } from 'node:fs';
 import type { Level, PlacementQuestion, QuizQuestion } from '../src/app/content/content.model';
 import { SITE } from '../src/app/core/site';
@@ -236,6 +237,7 @@ test('notes and bookmarks are saved and collected on the notes page', async ({ p
 });
 
 test('the transfer code moves progress and notes to another browser', async ({ page, browser }) => {
+  test.skip(isProd(), 'the second browser would need its own sign-in; cloud sync replaces the code there');
   await page.goto(firstUrl);
   await page
     .getByRole('main')
@@ -285,6 +287,7 @@ test('lessons stay readable offline once the service worker has cached the cours
   page,
   context,
 }) => {
+  test.skip(isProd(), 'in the closed course the content comes from Supabase and is not cached for offline use');
   test.setTimeout(120_000);
   await page.goto(firstUrl);
 
@@ -295,7 +298,7 @@ test('lessons stay readable offline once the service worker has cached the cours
       () =>
         page.evaluate(async () => {
           if (!navigator.serviceWorker.controller) return false;
-          const manifest = await fetch('/ngsw.json', { cache: 'no-store' }).then((r) => r.json());
+          const manifest = await fetch(new URL('ngsw.json', document.baseURI), { cache: 'no-store' }).then((r) => r.json());
           const keys = await caches.keys();
           for (const group of ['app', 'content']) {
             const urls = manifest.assetGroups.find((g: { name: string }) => g.name === group).urls;
@@ -317,6 +320,7 @@ test('lessons stay readable offline once the service worker has cached the cours
 test('the account page offers the GitHub sign-in – or explains that accounts are off', async ({
   page,
 }) => {
+  test.skip(isProd(), 'signed in as the e2e account – the sign-in page is covered by members.spec.ts');
   if (SITE.cloud.url) {
     // Reached from the sign-in button at the top right, on every page.
     await page.goto('/');

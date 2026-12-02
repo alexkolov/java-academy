@@ -1,7 +1,7 @@
 import { inject, Service } from '@angular/core';
 import type MiniSearch from 'minisearch';
-import { SearchDoc } from '../content/content.model';
-import { ContentService } from '../content/content.service';
+import { SearchDoc } from '@app/content/content.model';
+import { ContentService } from '@app/content/content.service';
 
 export interface SnippetPart {
   text: string;

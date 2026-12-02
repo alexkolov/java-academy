@@ -1,9 +1,9 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import { CONTENT_SOURCE } from '../../content/content-source';
-import { SITE } from '../../core/site';
-import { UI_TEXT } from '../../core/ui-text';
+import { CONTENT_SOURCE } from '@app/content/content-source';
+import { SITE } from '@app/core/site';
+import { UI_TEXT } from '@app/core/ui-text';
 
 /**
  * Privacy policy. It describes what the site actually does – keep it in sync when adding anything

@@ -1,68 +1,15 @@
 import { DOCUMENT } from '@angular/common';
 import { afterNextRender, Component, DestroyRef, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TocEntry } from '../../content/content.model';
-import { UI_TEXT } from '../../core/ui-text';
+import { TocEntry } from '@app/content/content.model';
+import { UI_TEXT } from '@app/core/ui-text';
 
 /** "On this page" navigation that highlights the section currently in view. */
 @Component({
   selector: 'app-toc',
   imports: [RouterLink],
-  template: `
-    <nav [attr.aria-labelledby]="'toc-title'">
-      <p id="toc-title" class="title">{{ text.onThisPage }}</p>
-      <ul>
-        @for (entry of entries(); track entry.id) {
-          <li>
-            <a
-              [routerLink]="[]"
-              [fragment]="entry.id"
-              [class.active]="entry.id === active()"
-              [attr.aria-current]="entry.id === active() ? 'location' : null"
-              >{{ entry.text }}</a
-            >
-          </li>
-        }
-      </ul>
-    </nav>
-  `,
-  styles: `
-    :host {
-      display: block;
-    }
-    .title {
-      margin: 0 0 0.5rem;
-      font-size: 0.8rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-    }
-    ul {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      border-left: 2px solid var(--border);
-    }
-    a {
-      display: block;
-      margin-left: -2px;
-      padding: 0.3rem 0 0.3rem 0.85rem;
-      border-left: 2px solid transparent;
-      font-size: 0.88rem;
-      line-height: 1.4;
-      color: var(--text-muted);
-      text-decoration: none;
-      &:hover {
-        color: var(--text);
-      }
-      &.active {
-        border-left-color: var(--accent);
-        color: var(--accent-text);
-        font-weight: 600;
-      }
-    }
-  `,
+  templateUrl: './toc.html',
+  styleUrl: './toc.scss',
 })
 export class Toc {
   private readonly document = inject(DOCUMENT);

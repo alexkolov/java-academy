@@ -7,7 +7,7 @@ small server-side runner (`runner/`).
 
 **Goal and focus:** the academy prepares IT consultants to develop software for **insurance companies and banks in
 Germany**. The framework focus is **Spring / Spring Boot**: Basics switches to it after the Java fundamentals and Maven
-(chapter `spring-and-spring-boot`), Intermediate deepens it step by step. Prefer the most widely used stack (Maven,
+(chapter `spring-framework`), Intermediate deepens it step by step. Prefer the most widely used stack (Maven,
 Spring Boot, Spring Data JPA/Hibernate, Flyway, Docker/Kubernetes), use insurance/banking examples where they help, and
 use `BigDecimal` for money. Details: "Goal and focus" in docs/CURRICULUM.md.
 
@@ -26,7 +26,8 @@ examples/_check-kit/                           CheckKit.java + CheckRunner.java,
 materials/                                     raw source material from the user (git-ignored) – input for lessons
 runner/                                        Java 25 code runner service (Docker), no dependencies
 supabase/migrations/                           database schema: accounts, members/approval, course content (docs/cloud-setup.md)
-scripts/build-content.mjs                      content/ + examples/ → content-build/*.json (validates!, git-ignored)
+scripts/build-content.mjs                      content/ + examples/ → content-build/*.json (validates!, git-ignored) + content-public/overview.json
+scripts/screenshots.mjs                        README screenshots → docs/screenshots/ (open build + runner)
 scripts/upload-content.mjs                     content-build/ → Supabase table "content" (CI deploy job)
 scripts/verify-examples.mjs                    runs every example/exercise against the runner
 src/app/content/                               data model, ContentService, content-source.ts, course.guard.ts
@@ -51,6 +52,8 @@ npm run lint              # ESLint (typescript-eslint + angular-eslint incl. tem
 npm run build             # production build, closed course without content → dist/java-academy/browser (deployed to Pages)
 npm run build:open        # same app, course as files → dist/java-academy-open/browser (for e2e)
 npm run e2e               # Playwright + axe: platform.spec.ts on the open build, members.spec.ts on the production build
+npm run e2e:prod          # same tests against the live site: members.spec as visitor, platform.spec as the e2e account
+                          # (create it on /admin → "E2E test user"; E2E_EMAIL/E2E_PASSWORD in the git-ignored .env)
 npx ngc -p tsconfig.app.json --noEmit   # type-check app incl. templates without the Angular CLI
 ```
 
@@ -170,9 +173,12 @@ Changing the request/response format means changing `runner/src`, `runner.servic
 
 ## Closed course and accounts (Supabase)
 
-The deployed site is a **closed course**: only the account page (sign-in, "waiting for approval"), `/admin` and the
-privacy policy are public. New accounts are `pending` until an admin approves them on `/admin` (table `members`,
-function `set_member_status`, `has_access()` decides). Details: [docs/cloud-setup.md](docs/cloud-setup.md).
+The deployed site is a **closed course**: only the start page (as a landing page for visitors without access, built from
+`content-public/overview.json` – level titles and sizes, no lesson titles; `ContentService.loadOverview`), the account
+page (sign-in, "waiting for approval"), `/admin` and the privacy policy are public. After signing in, the account page
+leads on to `?next=` or the start page. New accounts are `pending` until an admin approves them on `/admin` (table `members`,
+function `set_member_status`, `has_access()` decides). Admins can pre-approve email addresses (`member_invites`;
+only verified addresses – OAuth, or a real email confirmation – are approved automatically). Details: [docs/cloud-setup.md](docs/cloud-setup.md).
 - **Course content must never be bundled into the app.** Pages load it at runtime through `ContentService`
   (`levels()`, `loadLesson`, `loadExample`, `get('search' | 'quizzes' | …)`), never by importing `content-build/`.
   `CONTENT_SOURCE` (`src/app/content/content-source.ts`) is `members` in production (Supabase table `content`,
@@ -203,6 +209,11 @@ Same conventions as the Angular Academy:
   `computed()` for derived state, `linkedSignal()` for resettable derived state, `input()`/`output()`/`model()`,
   `inject()` instead of constructor injection, `@Service()` for singletons, native control flow (`@if`, `@for`),
   `class`/`style` bindings instead of `ngClass`/`ngStyle`, host bindings in the `host` object.
+- Templates and styles always live in their own files (`templateUrl: './<component>.html'`,
+  `styleUrl: './<component>.scss'`), never inline `template:`/`styles:` – easier to read. (Only trivial one-liners like
+  `<router-outlet />` or an empty template stay inline.)
+- Imports across folders use the path alias `@app/…` (= `src/app/…`, `tsconfig.json` `paths`), e.g.
+  `import { Lesson } from '@app/content/content.model'`; only same-folder imports stay relative (`./…`).
 - All UI text lives in `src/app/core/ui-text.ts` (`UI_TEXT`, English). Site/deployment facts live in
   `src/app/core/site.ts` (`SITE`): name, storage prefix, runner URL, Supabase. The site is private, so there is no imprint.
 - Every page must pass axe (WCAG 2 A/AA + best practices) in light and dark mode; colors come from CSS custom

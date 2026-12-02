@@ -2,11 +2,11 @@ import { DOCUMENT } from '@angular/common';
 import { Component, computed, effect, inject, input, linkedSignal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import { isLevel, LevelSlug } from '../../content/content.model';
-import { ContentService } from '../../content/content.service';
-import { ProgressService } from '../../core/progress.service';
-import { UI_TEXT } from '../../core/ui-text';
-import { ProgressBar } from '../../shared/progress-bar';
+import { isLevel, LevelSlug } from '@app/content/content.model';
+import { ContentService } from '@app/content/content.service';
+import { ProgressService } from '@app/core/progress.service';
+import { UI_TEXT } from '@app/core/ui-text';
+import { ProgressBar } from '@app/shared/progress-bar';
 
 /**
  * Certificates of completion, one per level (?level=basics|intermediate), available once every

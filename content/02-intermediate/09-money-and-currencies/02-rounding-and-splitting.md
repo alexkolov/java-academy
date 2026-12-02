@@ -18,7 +18,7 @@ quiz:
     answer: 0
     explanation: Exactly halfway, `HALF_EVEN` rounds to the even neighbour – 4 is even. `HALF_UP` would give 2.35.
   - question: Why do many banking systems prefer `HALF_EVEN` for large numbers of calculations?
-    options: [It is faster, Rounding errors cancel out on average instead of always going up, It is required by the Java compiler, It always rounds in the customer's favour]
+    options: [It is faster, Rounding errors cancel out on average instead of always going up, It is required by the Java compiler, It always rounds in the customer's favor]
     answer: 1
   - question: A yearly premium of 100.00 EUR is paid in 3 instalments. Which split is correct?
     options: ['33.33 + 33.33 + 33.33', '33.34 + 33.33 + 33.33', '33.33 + 33.33 + 33.33 and the rest is ignored', '33.3333… each']
