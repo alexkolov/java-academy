@@ -1,5 +1,6 @@
 # Java Academy
 
+[![CI](https://github.com/alexkolov/java-academy/actions/workflows/ci.yml/badge.svg)](https://github.com/alexkolov/java-academy/actions/workflows/ci.yml)
 [![Runner](https://github.com/alexkolov/java-academy/actions/workflows/runner.yml/badge.svg)](https://github.com/alexkolov/java-academy/actions/workflows/runner.yml)
 
 **Learn Java the way you'll use it on real projects – right in your browser.**
@@ -37,7 +38,7 @@ from the world the course is made for: **IT consultants building software for ba
 |---|---|
 | ![The Basics level page with its chapters, in dark mode](docs/screenshots/level.png) | ![A lesson on a phone](docs/screenshots/mobile.png) |
 
-**Two levels, more than 90 lessons:** *Basics* (no prior Java knowledge needed: the language, IDEs, Maven, the Spring
+**Two levels, about 140 lessons:** *Basics* (no prior Java knowledge needed: the Java language from variables to classes, interfaces, annotations and exceptions, IDEs, Maven, HTTP, the Spring
 Framework and Spring Boot, MVC, controllers, services, templating, i18n and testing) and *Intermediate* (object-oriented
 design, money and currencies, Spring Core in depth, REST APIs, web apps and the Backend for Frontend pattern, logging,
 OpenAPI, security, persistence, asynchronous messaging, deployment and environments). The course is
@@ -207,10 +208,3 @@ The site is private (closed course), so it has no imprint; review `src/app/pages
 setup changes. Search engines are blocked by the `noindex` meta tag in
 `src/index.html` (GitHub Pages cannot send custom headers).
 
----
-
-## Training resources
-
-### Level 1 - Basics
-
-- [Video: Git Crash Course](https://youtu.be/yatvk0IqX84?si=5wWnP27C129zKQLK)

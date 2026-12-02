@@ -22,7 +22,7 @@ quiz:
     options: ['`A`', '`B`', '`A` and `B`', '`C`']
     answer: 0
     explanation: Java runs only the **first** branch whose condition is true. `300 < 1000` already matches, so `B` is never reached – the conditions are in the wrong order.
-  - question: What is `x` after `int x = 7 > 3 ? 10 : 20;`?
+  - question: 'What is `x` after `int x = 7 > 3 ? 10 : 20;`?'
     options: ['`7`', '`10`', '`20`', '`true`']
     answer: 1
   - question: When does the `else` block run?

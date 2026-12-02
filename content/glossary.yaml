@@ -72,6 +72,7 @@
   lessons:
     - basics/ides/intellij-idea
     - basics/ides/vs-code
+    - basics/control-flow/tracing-and-debugging
 
 - id: run-configuration
   term: "Run configuration"
@@ -85,6 +86,7 @@
   text: "Every variable and expression has a type that the compiler checks before the program runs, e.g. `int` or `String`."
   lessons:
     - basics/getting-started/key-concepts
+    - basics/variables-and-types/variables-and-primitive-types
 
 - id: oop
   term: "Object-oriented programming (OOP)"
@@ -97,12 +99,14 @@
   text: "An object hides its state (`private` fields) and only allows changes through methods that enforce its rules."
   lessons:
     - basics/getting-started/key-concepts
+    - basics/classes-and-objects/encapsulation
 
 - id: abstraction
   term: "Abstraction"
   text: "Working with what something does instead of how it does it – in Java mostly through interfaces."
   lessons:
     - basics/getting-started/key-concepts
+    - basics/classes-and-objects/interfaces
 
 - id: garbage-collector
   term: "Garbage collector"
@@ -116,18 +120,21 @@
   lessons:
     - basics/getting-started/what-is-java
     - basics/getting-started/first-program
+    - basics/control-flow/tracing-and-debugging
 
 - id: main-method
   term: "main method"
   text: "Where a program starts. In Java 25 it can be as short as `void main() { … }`; the classic form is `public static void main(String[] args)`."
   lessons:
     - basics/getting-started/first-program
+    - basics/classes-and-objects/from-compact-file-to-class
 
 - id: compact-source-file
   term: "Compact source file"
   text: "A `.java` file with methods and fields but no class declaration around them (Java 25, JEP 512). The compiler wraps it in a class."
   lessons:
     - basics/getting-started/first-program
+    - basics/classes-and-objects/from-compact-file-to-class
 
 - id: statement
   term: "Statement"
@@ -140,16 +147,22 @@
   text: "A piece of text, written in double quotes: `\"Hello\"`. Strings are objects of the class `String` and cannot be changed (immutable)."
   lessons:
     - basics/getting-started/first-program
+    - basics/strings-and-input/string-basics
+    - basics/strings-and-input/comparing-strings
 
 - id: variable
   term: "Variable"
   text: "A named storage place with a type, e.g. `int count = 0;`. With `var` the compiler infers the type of local variables."
-  lessons: []
+  lessons:
+    - basics/variables-and-types/variables-and-primitive-types
+    - basics/variables-and-types/var-and-constants
 
 - id: primitive-type
   term: "Primitive type"
   text: "One of the eight built-in value types: `byte`, `short`, `int`, `long`, `float`, `double`, `char`, `boolean`. Everything else is a reference type."
-  lessons: []
+  lessons:
+    - basics/variables-and-types/variables-and-primitive-types
+    - basics/variables-and-types/type-conversion
 
 - id: class
   term: "Class"
@@ -157,23 +170,31 @@
   lessons:
     - intermediate/inheritance-and-interfaces/polymorphism
     - basics/getting-started/key-concepts
+    - basics/classes-and-objects/from-compact-file-to-class
+    - basics/classes-and-objects/fields-constructors-and-this
 
 - id: object
   term: "Object"
   text: "An instance of a class with its own field values. Variables of reference types hold a reference to an object, not the object itself."
   lessons:
     - basics/getting-started/key-concepts
+    - basics/classes-and-objects/from-compact-file-to-class
+    - basics/classes-and-objects/fields-constructors-and-this
 
 - id: record
   term: "Record"
   text: "A compact class for immutable data: `record Point(int x, int y) {}` generates constructor, accessors, `equals`, `hashCode` and `toString`."
   lessons:
     - intermediate/money-and-currencies/currencies-and-money
+    - basics/records-and-enums/records
+    - basics/records-and-enums/choosing-a-model
 
 - id: enum
   term: "Enum"
   text: "A type with a fixed set of named constants, e.g. `enum Priority { LOW, MEDIUM, HIGH }`. Works well with `switch`."
-  lessons: []
+  lessons:
+    - basics/records-and-enums/enums
+    - basics/records-and-enums/choosing-a-model
 
 - id: interface
   term: "Interface"
@@ -182,6 +203,7 @@
     - intermediate/inheritance-and-interfaces/polymorphism
     - basics/getting-started/key-concepts
     - basics/testing/test-doubles-and-spring-tests
+    - basics/classes-and-objects/interfaces
 
 - id: polymorphism
   term: "Polymorphism"
@@ -189,6 +211,7 @@
   lessons:
     - intermediate/inheritance-and-interfaces/polymorphism
     - basics/getting-started/key-concepts
+    - basics/classes-and-objects/interfaces
 
 - id: dynamic-dispatch
   term: "Dynamic dispatch"
@@ -201,33 +224,48 @@
   text: "Annotation on a method that overrides or implements another one. The compiler reports an error if nothing is overridden."
   lessons:
     - intermediate/inheritance-and-interfaces/polymorphism
+    - basics/classes-and-objects/tostring-equals-hashcode
+    - basics/classes-and-objects/interfaces
 
 - id: inheritance
   term: "Inheritance"
   text: "A class `extends` another class and takes over its fields and methods. Java allows only one superclass, but many interfaces."
   lessons:
     - basics/getting-started/key-concepts
+    - basics/classes-and-objects/interfaces
+    - basics/handling-errors/throwing-exceptions
 
 - id: exception
   term: "Exception"
   text: "An object that signals an error and interrupts normal flow. It is thrown with `throw` and handled with `try` / `catch`."
   lessons:
     - basics/getting-started/key-concepts
+    - basics/handling-errors/exceptions-explained
+    - basics/handling-errors/try-catch-finally
+    - basics/handling-errors/throwing-exceptions
+    - basics/control-flow/tracing-and-debugging
+    - basics/strings-and-input/reading-input
 
 - id: generics
   term: "Generics"
   text: "Type parameters such as `List<String>` that let one class or method work with many types – checked by the compiler."
-  lessons: []
+  lessons:
+    - basics/arrays-and-lists/arraylist-and-wrapper-classes
+    - basics/arrays-and-lists/maps
 
 - id: collection
   term: "Collection"
   text: "A container of objects from the collections framework, e.g. `List`, `Set` or `Map` and implementations like `ArrayList` and `HashMap`."
-  lessons: []
+  lessons:
+    - basics/arrays-and-lists/arraylist-and-wrapper-classes
+    - basics/arrays-and-lists/maps
 
 - id: lambda
   term: "Lambda expression"
   text: "A short anonymous function, e.g. `x -> x * 2`, that implements a functional interface."
-  lessons: []
+  lessons:
+    - basics/arrays-and-lists/lambdas-with-lists
+    - basics/handling-errors/optional-instead-of-null
 
 - id: stream
   term: "Stream"
@@ -245,6 +283,290 @@
   lessons:
     - intermediate/web-apps/bff-with-spring
     - intermediate/spring-core/scheduling-async-caching
+
+# --- Java fundamentals (Basics 03–11) ---
+
+- id: integer-division
+  term: "Integer division"
+  text: "Dividing two whole numbers gives a whole number – the decimals are cut off: `7 / 2` is `3`. `%` gives the remainder."
+  lessons:
+    - basics/variables-and-types/arithmetic-and-operators
+
+- id: cast
+  term: "Cast"
+  text: "An explicit type conversion such as `(int) 3.99`. Needed for narrowing conversions that may lose information; a cast to `int` cuts off, it does not round."
+  lessons:
+    - basics/variables-and-types/type-conversion
+
+- id: overflow
+  term: "Overflow"
+  text: "When a calculation exceeds the range of its type, e.g. `Integer.MAX_VALUE + 1`, the value silently wraps around. `Math.addExact` throws an exception instead."
+  lessons:
+    - basics/variables-and-types/type-conversion
+
+- id: type-inference
+  term: "Type inference (`var`)"
+  text: "The compiler works out the type of a local variable from its initial value: `var count = 3;` is an `int`. The type is still fixed."
+  lessons:
+    - basics/variables-and-types/var-and-constants
+
+- id: constant
+  term: "Constant"
+  text: "A `final` value with a fixed business meaning, named in `UPPER_SNAKE_CASE`, e.g. `INSURANCE_TAX_RATE`. Replaces magic numbers in the code."
+  lessons:
+    - basics/variables-and-types/var-and-constants
+
+- id: format-string
+  term: "Format string"
+  text: "Text with placeholders such as `%s`, `%d` or `%,.2f`, filled by `formatted(…)`, `String.format` or `printf`."
+  lessons:
+    - basics/strings-and-input/formatting-and-text-blocks
+
+- id: text-block
+  term: "Text block"
+  text: "A multi-line string literal between `\"\"\"` delimiters; the common indentation is removed."
+  lessons:
+    - basics/strings-and-input/formatting-and-text-blocks
+
+- id: string-builder
+  term: "StringBuilder"
+  text: "A changeable text buffer for building a string in many steps with `append(…)`; `toString()` returns the result."
+  lessons:
+    - basics/strings-and-input/formatting-and-text-blocks
+
+- id: boolean
+  term: "Boolean, condition"
+  text: "A value of type `boolean` is either `true` or `false`. Conditions in `if`, `while` and `for` are boolean expressions, often built with comparisons (`<`, `==`, `!=`) and the logical operators `&&`, `||`, `!`."
+  lessons:
+    - basics/control-flow/booleans-and-comparisons
+
+- id: short-circuit
+  term: "Short-circuit evaluation"
+  text: "`&&` and `||` evaluate their right side only if it can still change the result. That allows guards like `count > 0 && total / count > 100`."
+  lessons:
+    - basics/control-flow/booleans-and-comparisons
+
+- id: ternary-operator
+  term: "Ternary operator"
+  text: "`condition ? a : b` – an expression that gives `a` if the condition is true, otherwise `b`. Good for short choices between two values."
+  lessons:
+    - basics/control-flow/if-else
+
+- id: switch-expression
+  term: "Switch expression"
+  text: "A `switch` with arrow cases (`case \"NEW\" -> …`) that produces a value. It has no fall-through, several labels can share a case, and `yield` returns a value from a block."
+  lessons:
+    - basics/control-flow/switch-expressions
+
+- id: fall-through
+  term: "Fall-through"
+  text: "In the old `switch` with `case X:`, execution continues into the next case when `break` is missing – a frequent source of bugs. The arrow form never falls through."
+  lessons:
+    - basics/control-flow/switch-expressions
+
+- id: compiler-error
+  term: "Compiler error"
+  text: "A problem `javac` finds before the program runs, reported with file, line and message, e.g. `cannot find symbol`. Fix the first one first – later errors are often follow-ups."
+  lessons:
+    - basics/control-flow/tracing-and-debugging
+
+- id: loop
+  term: "Loop, iteration"
+  text: "A statement that repeats a block: `while` and `do-while` while a condition holds, `for` for counting. One pass through the body is an iteration."
+  lessons:
+    - basics/loops/while-and-do-while
+    - basics/loops/for-loops
+
+- id: endless-loop
+  term: "Endless loop"
+  text: "A loop whose condition never becomes false, e.g. because the loop variable is never updated. Every loop needs progress towards its end condition."
+  lessons:
+    - basics/loops/while-and-do-while
+
+- id: sentinel
+  term: "Sentinel value"
+  text: "A special input that is not real data and ends a loop, e.g. `done` or an empty line."
+  lessons:
+    - basics/loops/while-and-do-while
+
+- id: off-by-one
+  term: "Off-by-one error"
+  text: "A loop that runs one round too many or too few, typically from mixing up `<` and `<=` or starting at 0 instead of 1."
+  lessons:
+    - basics/loops/for-loops
+
+- id: accumulator
+  term: "Accumulator, counter"
+  text: "Variables declared before a loop that collect a result over all rounds (`total += amount`) or count events (`count++`). Start with the neutral value: 0 for sums, 1 for products."
+  lessons:
+    - basics/loops/break-continue-and-loop-design
+
+- id: check-digit
+  term: "Check digit, Luhn algorithm"
+  text: "A digit calculated from the other digits of a number so that typos are detected. The Luhn algorithm (credit cards) doubles every second digit from the right and checks that the sum is divisible by 10; the IBAN uses modulo 97."
+  lessons:
+    - basics/loops/common-loop-algorithms
+
+- id: method
+  term: "Method"
+  text: "A named block of code with parameters and a return type, e.g. `double monthlyPremium(double yearly)`. Called by name with arguments: `monthlyPremium(1200.0)`."
+  lessons:
+    - basics/methods/defining-and-calling-methods
+
+- id: parameter
+  term: "Parameter and argument"
+  text: "A parameter is an input variable declared by a method; an argument is the value passed for it in a call."
+  lessons:
+    - basics/methods/defining-and-calling-methods
+
+- id: return-value
+  term: "Return value"
+  text: "The value a method hands back with `return`; its type is declared before the method name. `void` methods return nothing."
+  lessons:
+    - basics/methods/defining-and-calling-methods
+
+- id: scope
+  term: "Scope"
+  text: "The part of the code where a variable is visible – for a local variable, from its declaration to the end of its block `{ }`."
+  lessons:
+    - basics/methods/scope-and-pass-by-value
+
+- id: pass-by-value
+  term: "Pass-by-value"
+  text: "Java copies every argument into the parameter. For objects the copied value is a reference, so the method can change the object but not the caller's variable."
+  lessons:
+    - basics/methods/scope-and-pass-by-value
+
+- id: overloading
+  term: "Overloading"
+  text: "Several methods with the same name but different parameter lists; the compiler picks the one that matches the arguments."
+  lessons:
+    - basics/methods/overloading-and-method-design
+
+- id: pure-method
+  term: "Pure method"
+  text: "A method whose result depends only on its parameters and that changes nothing else – easy to understand, reuse and test."
+  lessons:
+    - basics/methods/overloading-and-method-design
+
+- id: recursion
+  term: "Recursion"
+  text: "A method that calls itself with a smaller problem until it reaches a base case that is answered directly."
+  lessons:
+    - basics/methods/recursion
+
+- id: call-stack
+  term: "Call stack"
+  text: "The stack of frames for the method calls in progress, each with its own parameters and local variables. A stack trace lists it; too deep recursion causes `StackOverflowError`."
+  lessons:
+    - basics/methods/recursion
+
+- id: array
+  term: "Array"
+  text: "A fixed-length container of values of one type, accessed by an index starting at 0, e.g. `int[] claims = {12, 8, 15};`."
+  lessons:
+    - basics/arrays-and-lists/arrays
+    - basics/arrays-and-lists/array-algorithms
+    - basics/arrays-and-lists/two-dimensional-arrays
+
+- id: list
+  term: "List / ArrayList"
+  text: "An ordered collection that grows as needed, e.g. `List<String> policies = new ArrayList<>();`. `List.of(…)` creates an unmodifiable list."
+  lessons:
+    - basics/arrays-and-lists/arraylist-and-wrapper-classes
+
+- id: wrapper-class
+  term: "Wrapper class and autoboxing"
+  text: "Object versions of primitive types (`Integer`, `Double`, `Boolean`, …) needed in collections. Autoboxing converts `int` ↔ `Integer` automatically."
+  lessons:
+    - basics/arrays-and-lists/arraylist-and-wrapper-classes
+
+- id: map
+  term: "Map / HashMap"
+  text: "A collection of key → value pairs with unique keys, e.g. `Map<String, Integer>` from tariff code to premium. `HashMap` is the usual implementation, `TreeMap` keeps keys sorted."
+  lessons:
+    - basics/arrays-and-lists/maps
+
+- id: method-reference
+  term: "Method reference"
+  text: "A shorthand for a lambda that only calls one method, e.g. `IO::println` or `String::length`."
+  lessons:
+    - basics/arrays-and-lists/lambdas-with-lists
+
+- id: constructor
+  term: "Constructor"
+  text: "Special method with the class name and no return type that runs once per `new` and puts the object into a valid starting state. `this(…)` calls another constructor."
+  lessons:
+    - basics/classes-and-objects/fields-constructors-and-this
+
+- id: invariant
+  term: "Invariant"
+  text: "A rule that is true for an object at all times, e.g. “the balance is never negative”. Constructors and methods check it; `private` fields keep others from breaking it."
+  lessons:
+    - basics/classes-and-objects/encapsulation
+
+- id: equals-hashcode
+  term: "equals and hashCode"
+  text: "`equals` compares values (equality), `==` compares references (identity). Equal objects must have the same `hashCode`, or `HashMap` and `HashSet` can't find them."
+  lessons:
+    - basics/classes-and-objects/tostring-equals-hashcode
+
+- id: static
+  term: "static"
+  text: "Marks a field or method that belongs to the class, not to an object – one shared value, called as `Policy.created()`. Constants are `static final`."
+  lessons:
+    - basics/classes-and-objects/static-members-and-packages
+
+- id: package
+  term: "Package"
+  text: "A namespace for classes that matches the folder structure, named after the reversed company domain, e.g. `de.example.insurance`. Other packages are used via `import`; `java.lang` is imported automatically."
+  lessons:
+    - basics/classes-and-objects/static-members-and-packages
+
+- id: annotation
+  term: "Annotation"
+  text: "Metadata on code written with `@`, e.g. `@Override` or `@GetMapping(\"/policies\")`. The compiler or frameworks read it – Spring at runtime via reflection."
+  lessons:
+    - basics/classes-and-objects/annotations
+
+- id: reflection
+  term: "Reflection"
+  text: "Inspecting and using classes at runtime – listing methods, reading annotations, calling methods by name. Frameworks like Spring use it so application code can stay simple."
+  lessons:
+    - basics/classes-and-objects/annotations
+
+- id: immutability
+  term: "Immutability"
+  text: "An immutable object can't change after creation – strings, records, classes with only `final` fields. Methods like `toUpperCase()` return a new object. Immutable objects are safe to share and to use as map keys."
+  lessons:
+    - basics/strings-and-input/string-basics
+    - basics/records-and-enums/records
+    - basics/records-and-enums/choosing-a-model
+
+- id: stack-trace
+  term: "Stack trace"
+  text: "The report Java prints for an uncaught exception: the type, the message and the chain of method calls with file and line numbers, newest first. Start at the first line that mentions your own code."
+  lessons:
+    - basics/control-flow/tracing-and-debugging
+    - basics/handling-errors/exceptions-explained
+
+- id: checked-exception
+  term: "Checked exception"
+  text: "An exception that extends `Exception` but not `RuntimeException`, e.g. `IOException`. It must be caught or declared with `throws`. Unchecked exceptions (`RuntimeException`) need neither."
+  lessons:
+    - basics/handling-errors/throwing-exceptions
+
+- id: try-with-resources
+  term: "try-with-resources"
+  text: "`try (var r = …) { … }` closes the resource (file, stream, connection) automatically at the end, even after an exception. Works with every `AutoCloseable`."
+  lessons:
+    - basics/handling-errors/try-catch-finally
+
+- id: optional
+  term: "Optional"
+  text: "`Optional<T>` holds a value or is empty – a return type for “maybe no result” instead of `null`. Used with `orElse`, `orElseThrow` and `map`; Spring Data's `findById` returns one."
+  lessons:
+    - basics/handling-errors/optional-instead-of-null
 
 # --- Build tools (Basics 12) ---
 
@@ -661,6 +983,7 @@
     - basics/services/what-is-a-service
     - basics/testing/test-doubles-and-spring-tests
     - intermediate/spring-core/application-context
+    - basics/classes-and-objects/interfaces
 
 - id: spring
   term: "Spring Framework"
@@ -888,6 +1211,8 @@
     - basics/spring-framework/persistence-in-brief
     - intermediate/persistence/spring-data-repositories
     - basics/mvc/mvc-in-spring-boot
+    - basics/classes-and-objects/interfaces
+    - basics/handling-errors/optional-instead-of-null
 
 - id: n-plus-one
   term: "N+1 select problem"
@@ -996,6 +1321,8 @@
   lessons:
     - basics/services/what-is-a-service
     - basics/services/a-complete-feature
+    - basics/handling-errors/throwing-exceptions
+    - basics/handling-errors/optional-instead-of-null
 
 - id: view-resolver
   term: "View resolver"
@@ -1216,6 +1543,7 @@
   term: "HTTP status code"
   text: "The three-digit result of an HTTP request: 2xx success (`200`, `201`, `204`), 4xx client error (`400`, `404`), 5xx server error (`500`)."
   lessons:
+    - basics/mvc/http-basics
     - intermediate/rest-apis/rest-principles
     - intermediate/rest-apis/rest-controllers
 
@@ -1248,6 +1576,7 @@
     - intermediate/rest-apis/rest-controllers
     - basics/services/designing-services
     - intermediate/web-apps/spa-and-rest
+    - basics/records-and-enums/records
 
 - id: bean-validation
   term: "Bean Validation"

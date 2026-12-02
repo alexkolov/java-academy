@@ -8,7 +8,7 @@ const TEXT = {
   intro:
     'Creates an approved email/password account for “npm run e2e:prod”, which runs the end-to-end tests against the live site. The credentials go into the git-ignored .env file of your local repository – they are shown only here and only once.',
   email: 'Email address of the test user',
-  emailHint: 'Use an address you own, e.g. with plus addressing (you+e2e@example.com). No email is sent.',
+  emailHint: 'Use an address you own, e.g. with plus addressing (you+e2e@example.com).',
   password: 'Password',
   regenerate: 'New password',
   create: 'Create test user',
@@ -21,8 +21,8 @@ const TEXT = {
   saveHint: 'Choose the .env file in the repository root – E2E_* lines are replaced, everything else stays.',
   saved: (name: string) => `Saved into ${name}.`,
   download: 'Download',
-  needsSignUpWithoutConfirmation:
-    'With email confirmation switched on in Supabase, the account has to be confirmed first – then approve it in the members list.',
+  confirmFirst:
+    'Email confirmation is on: Supabase sends a confirmation link to this address. Click it – the address is pre-approved, so the account is approved automatically. Then save the lines below into your .env file.',
 };
 
 /** Minimal typing of the File System Access API (Chromium browsers). */
@@ -45,7 +45,6 @@ type OpenFilePicker = (options?: { multiple?: boolean }) => Promise<WritableFile
 export class AdminTestAccount {
   private readonly cloud = inject(CloudService);
   protected readonly t = TEXT;
-  protected readonly emailsConfirmed = SITE.cloud.emails;
   protected readonly password = signal(randomPassword());
   protected readonly busy = signal(false);
   protected readonly error = signal('');
@@ -74,9 +73,9 @@ export class AdminTestAccount {
     this.message.set('');
     this.busy.set(true);
     try {
-      await this.cloud.createTestAccount(email, this.password());
+      const result = await this.cloud.createTestAccount(email, this.password());
       this.createdFor.set({ email, password: this.password() });
-      this.message.set(this.t.created);
+      this.message.set(result === 'approved' ? this.t.created : this.t.confirmFirst);
     } catch (error) {
       this.error.set(error instanceof Error ? error.message : String(error));
     } finally {

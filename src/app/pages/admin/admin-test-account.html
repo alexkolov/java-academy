@@ -1,9 +1,6 @@
 <section class="card" aria-labelledby="test-account-title">
   <h2 id="test-account-title">{{ t.title }}</h2>
   <p class="intro">{{ t.intro }}</p>
-  @if (emailsConfirmed) {
-    <p class="intro">{{ t.needsSignUpWithoutConfirmation }}</p>
-  }
 
   <form class="test-account" (submit)="create($event, emailInput)">
     <label for="test-email">{{ t.email }}</label>

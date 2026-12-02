@@ -111,10 +111,24 @@ The dashboard is at `/admin`. Views from `localhost` are not counted; to try it 
 
 ## 8. Emails (confirmation, forgotten password)
 
-Without your own mail server, Supabase sends emails **only to members of your Supabase team**, and only a few per
+This project uses **Brevo** as SMTP provider (named in the privacy policy). Without your own mail server, Supabase sends emails **only to members of your Supabase team**, and only a few per
 hour. Without SMTP: under **Authentication → Sign In / Providers → Email**, turn off "Confirm email" and leave
-`cloud.emails: false` in `site.ts` (this hides "Forgot password?"). With SMTP: enter credentials under
-**Authentication → Emails → SMTP Settings** (e.g. Brevo, free up to 300 emails per day) and set `cloud.emails: true`.
+`cloud.emails: false` in `site.ts` (this hides "Forgot password?").
+
+**With SMTP (recommended – needed for pre-approving email/password accounts):**
+1. Create a free account at an SMTP provider, e.g. [Brevo](https://www.brevo.com) (300 emails per day), verify your
+   sender address or domain and create SMTP credentials (host `smtp-relay.brevo.com`, port 587, login, SMTP key).
+2. Supabase: **Authentication → Emails → SMTP Settings** → enable custom SMTP, enter host, port, login, password
+   (the SMTP key), sender email and sender name (e.g. "Java Academy").
+3. **Authentication → Sign In / Providers → Email**: turn **"Confirm email" on**.
+4. **Authentication → URL Configuration**: the site URL `https://alexkolov.github.io/java-academy/` and the redirect
+   URL `https://alexkolov.github.io/java-academy/**` must be there (confirmation links lead back to `/account`).
+5. Set `cloud.emails: true` in `src/app/core/site.ts` and deploy – the account page then offers "Forgot your
+   password?", and new email sign-ups see "we sent you an email".
+6. Optional: adapt the texts under **Authentication → Emails → Templates**.
+
+From then on, email/password accounts confirm their address, so a pre-approved address is approved automatically
+when its confirmation link is clicked. Accounts created before with "Confirm email" off stay as they are.
 Templates: **Authentication → Emails → Templates**. Google and GitHub logins don't need any email.
 
 ## 9. Keep the free project awake
@@ -148,7 +162,8 @@ external scheduler such as cron-job.org (method POST, headers `apikey: <publisha
 - **E2E test user:** `/admin` → **E2E test user** creates an approved email/password account for `npm run e2e:prod`
   (sign-up on a separate Supabase client, so the admin stays signed in; then `set_member_status`). The page shows the
   `E2E_BASE_URL` / `E2E_EMAIL` / `E2E_PASSWORD` lines once and can write them into your local `.env` (Chrome/Edge:
-  *Save into .env …*, otherwise copy or download). Works while "Confirm email" is off (`cloud.emails: false`).
+  *Save into .env …*, otherwise copy or download). With "Confirm email" on, the address is pre-approved and Supabase
+  sends a confirmation link – click it, and the account is approved automatically.
 - A waiting learner gets in as soon as they reload, click **Check again** or come back to the tab after approval.
 - In SQL (e.g. to approve many at once): `update public.members set status = 'approved' where email like '%@example.com';`
 - Who counts as approved is decided by `public.has_access()` (approved member or admin). Row level security on

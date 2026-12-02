@@ -23,7 +23,7 @@ quiz:
     answer: 0
     explanation: The method reference calls `length()` on the element it receives – exactly what `s -> s.length()` does.
   - question: 'In `assertThrows(IllegalArgumentException.class, () -> service.transfer(-5))`, what does `() ->` mean?'
-    options: [The method `transfer` is called before `assertThrows`, A lambda without parameters – `assertThrows` runs it itself, later, It is a comment, An empty list]
+    options: [The method `transfer` is called before `assertThrows`, A lambda without parameters – `assertThrows` runs it later itself, It is a comment, An empty list]
     answer: 1
     explanation: The lambda packages the call so `assertThrows` can run it and check that it throws.
 ---

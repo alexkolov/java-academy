@@ -347,22 +347,31 @@ export class CloudService {
 
   /**
    * Creates an approved email/password account for the end-to-end tests against the live site (`npm run e2e:prod`).
-   * The sign-up runs on a separate client without a stored session, so the admin stays signed in; the admin then
-   * approves the new account. Works only while "Confirm email" is off in Supabase (SITE.cloud.emails false) –
-   * otherwise the address has to be confirmed first.
+   * The address is pre-approved first, then the sign-up runs on a separate client without a stored session, so the
+   * admin stays signed in.
+   * - "Confirm email" off in Supabase: the account exists right away and is approved here → 'approved'.
+   * - "Confirm email" on: Supabase sends a confirmation link; once it is clicked, the pre-approval approves the
+   *   account automatically → 'confirm-email'.
    */
-  async createTestAccount(email: string, password: string): Promise<void> {
+  async createTestAccount(email: string, password: string): Promise<'approved' | 'confirm-email'> {
+    await this.addInvite(email);
     const { url, key } = this.config;
     const { createClient } = await import('@supabase/supabase-js');
     const temp = createClient(url, key, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: `${AUTH_KEY}.e2e` },
     });
-    const { data, error } = await temp.auth.signUp({ email, password, options: { data: { full_name: 'E2E tests' } } });
+    const { data, error } = await temp.auth.signUp({
+      email,
+      password,
+      options: { data: { full_name: 'E2E tests' }, emailRedirectTo: this.absolute('/account') },
+    });
     if (error) throw error;
     const userId = data.user?.id;
-    if (!userId || !data.session) throw new Error('The account needs an email confirmation first – confirm it, then approve it in the list.');
+    if (!userId) throw new Error('Supabase did not create the account.');
+    if (!data.session) return 'confirm-email';
     await temp.auth.signOut({ scope: 'local' });
     await this.setMemberStatus(userId, 'approved');
+    return 'approved';
   }
 
   private async countPending(): Promise<void> {

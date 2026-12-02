@@ -63,58 +63,67 @@ Short overview, then the two IDEs that matter most on client projects. Read-and-
 
 ### 03 `variables-and-types`: Variables and Types
 Storing data and calculating with it.
-- **Variables and primitive types** [RUN]: `int`, `long`, `double`, `boolean`, `char`; declaring and assigning.
-- **Arithmetic and operators** [EX]: `+ - * / %`, integer division, precedence, compound assignment, `++`.
-- **Type conversion:** widening and narrowing casts, overflow, `double` precision pitfalls.
-- **`var` and constants:** local type inference, `final`, naming conventions.
+- ✅ **Variables and primitive types** [RUN]: `int`, `long`, `double`, `boolean`, `char`; declaring, assigning, printing; why static types catch mistakes early.
+- ✅ **Arithmetic and operators** [RUN] [EX]: `+ - * / %`, integer division, precedence, string-concatenation trap, compound assignment, `++`/`--`. Exercise: premium calculator (yearly premium, years/months, insurance tax in cents, average).
+- ✅ **Type conversion** [RUN]: widening and narrowing casts, `Math.round`, overflow and `Math.addExact`, `double` precision pitfalls (`0.1 + 0.2`), why banks use `BigDecimal`, counting in cents.
+- ✅ **`var` and constants** [RUN]: local type inference and its rules, `final`, constants instead of magic numbers, naming conventions (camelCase, UPPER_SNAKE_CASE, PascalCase).
 
 ### 04 `strings-and-input`: Strings and Input
 Working with text and reading user input.
-- **String basics** [EX]: concatenation, `length`, `charAt`, `substring`, `indexOf`, immutability.
-- **Comparing strings:** `equals` vs `==`, `equalsIgnoreCase`, `compareTo`.
-- **Reading input** [RUN]: `IO.readln(prompt)`, `Integer.parseInt`/`Double.parseDouble`; `Scanner` as the older alternative.
-- **Formatting and text blocks** [EX]: `formatted`, `printf`, `"""` text blocks, `StringBuilder`.
+- ✅ **String basics** [RUN] [EX]: concatenation, escapes, `length`, `charAt`, `indexOf`, `substring`, `strip`, `toUpperCase`, `replace`, immutability. Exercise: clean up, split and mask an IBAN.
+- ✅ **Comparing strings** [RUN]: `equals` vs `==`, `equalsIgnoreCase`, `null`-safe `"DE".equals(x)`, `compareTo`, `isEmpty` vs `isBlank`.
+- ✅ **Reading input** [RUN]: `IO.readln(prompt)`, `Integer.parseInt`/`Double.parseDouble`, `NumberFormatException` on bad input; `Scanner` as the older alternative and its `nextInt`/`nextLine` trap.
+- ✅ **Formatting and text blocks** [RUN] [EX]: `formatted`, `String.format`/`printf` with `%s %d %.2f %,d`, widths for columns, locale-dependent separators, `"""` text blocks, `StringBuilder`. Exercise: a renewal letter.
 
 ### 05 `control-flow`: Making Decisions
-- **Booleans and comparisons:** relational operators, `&&`, `||`, `!`, short-circuiting.
-- **`if` / `else if` / `else`** [EX]: branching, nesting, the ternary operator.
-- **Switch expressions** [EX]: arrow form, `yield`, several labels per case; why old-style fall-through is risky.
-- **Tracing and debugging:** reading compiler errors and stack traces, print debugging, using a debugger.
+Conditions with booleans and comparisons, branching with if/else and switch expressions – and how to find out what your program really does when it goes wrong.
+- ✅ **Booleans and comparisons** [RUN]: relational operators, `=` vs `==`, `double` comparison pitfall, `&&`, `||`, `!`, precedence, short-circuiting as a guard, `equals` vs `==` (recap).
+- ✅ **`if` / `else if` / `else`** [RUN] [EX]: branching, order of conditions and boundaries, braces, nesting vs combined conditions, the ternary operator; exercise: premium surcharge by age and claims.
+- ✅ **Switch expressions** [RUN] [EX]: arrow form, several labels per case, `default`, `yield`, switch on strings, switch as a statement; why old-style fall-through is risky; exercise: claim status text and handling fee.
+- ✅ **Tracing and debugging** [RUN]: reading compiler errors and stack traces, print debugging, tracing by hand with a variable table, the debugger (links to the IDE chapter).
 
 ### 06 `loops`: Loops
-- **`while` and `do-while`** [EX]: loop conditions, sentinel input, avoiding endless loops.
-- **`for` loops** [EX]: counting loops, nested loops (patterns, tables).
-- **`break`, `continue` and loop design:** early exit, accumulators, counters.
-- **Common loop algorithms** [EX]: sum/average, min/max, digit manipulation, FizzBuzz.
+Repeating work with while, do-while and for loops, stopping early with break and continue, and the classic loop algorithms every developer knows.
+- ✅ **`while` and `do-while`** [RUN] [EX]: loop conditions, sentinel input, input validation with `do-while`, avoiding endless loops; exercise: years until a savings target with interest.
+- ✅ **`for` loops** [RUN] [EX]: counting loops, `for` vs `while`, off-by-one errors, nested loops (tables, patterns); exercise: multiplication table and star triangle.
+- ✅ **`break`, `continue` and loop design** [RUN]: early exit, skipping rounds, accumulators and counters, designing a loop, choosing the right loop.
+- ✅ **Common loop algorithms** [RUN] [EX]: sum/average, min/max, digit manipulation, check digits (Luhn), FizzBuzz.
 
 ### 07 `methods`: Methods
-- **Defining and calling methods** [EX]: parameters, return values, `void`.
-- **Scope and pass-by-value:** local variables; primitives vs references.
-- **Overloading and good method design:** naming, one task per method, small methods.
-- **Recursion** [EX]: base case, factorial/Fibonacci, the call stack.
+- ✅ **Defining and calling methods** [RUN] [EX]: why methods (reuse, naming, testing), parameters vs arguments, return values, `void`, methods calling methods. Exercise: premium and interest helper methods.
+- ✅ **Scope and pass-by-value** [RUN]: local variables and block scope, primitives are copied, references preview with an array and `StringBuilder`, immutable `String`, return instead of modifying.
+- ✅ **Overloading and method design** [RUN]: overloading rules, naming conventions (`is`/`has`, verbs), one task per method, small methods and Extract Method, pure methods are easy to test.
+- ✅ **Recursion** [RUN] [EX]: base case, factorial/Fibonacci, the call stack, `StackOverflowError`, recursion vs loop. Exercise: factorial, digit sum, power.
 
 ### 08 `arrays-and-lists`: Arrays and Lists
-- **Arrays** [EX]: declaring, indexing, `length`, enhanced `for`, `ArrayIndexOutOfBoundsException`.
-- **Array algorithms** [EX]: search, reverse, count, `Arrays.sort`/`toString`.
-- **Two-dimensional arrays:** grids, nested iteration.
-- **`ArrayList` and wrapper classes** [EX]: `add`/`get`/`remove`/`size`, autoboxing, `List.of`.
+- ✅ **Arrays** [RUN] [EX]: declaring, default values, indexing, `length`, enhanced `for`, `ArrayIndexOutOfBoundsException`. Exercise: claims per month (total, highest, last).
+- ✅ **Array algorithms** [RUN] [EX]: linear search, counting, reverse (in place / new array), `Arrays.sort`/`toString`, `clone()`. Exercise: search, count, reverse, sort.
+- ✅ **Two-dimensional arrays** [RUN]: grids, row and column totals with nested iteration, when to prefer lists of records.
+- ✅ **`ArrayList` and wrapper classes** [RUN] [EX]: `List<String>` as "list of", `add`/`get`/`remove`/`size`/`contains`, `List` vs `ArrayList`, autoboxing and its traps, unmodifiable `List.of`, array vs list. Exercise: filter, deduplicate, sum.
+- ✅ **Maps** [RUN] [EX]: `Map<String, Integer>`, `HashMap`/`TreeMap`/`Map.of`, `put`/`get`/`getOrDefault`/`containsKey`, iterating `entrySet`, reading nested generic types. Exercise: tariff lookup and claim counts per type.
+- ✅ **A first look at lambdas** [RUN]: arrow syntax, `forEach`, `removeIf`, `sort(Comparator.comparing(…))`, method references (`IO::println`), reading `assertThrows(…, () -> …)`; functional interfaces and streams follow in Intermediate.
 
 ### 09 `classes-and-objects`: Classes and Objects
-- **From a compact file to a class:** an explicit `class` with `public static void main(String[] args)`, and why both forms exist.
-- **Fields, constructors and `this`** [EX]: object state, `new`, the default constructor.
-- **Encapsulation:** `private`, getters/setters, invariants.
-- **`toString`, `equals` and `hashCode`** [EX]: identity vs equality.
-- **Static members and packages:** `static`, `package`/`import`, `java.lang`.
+Includes interfaces and annotations – the Spring chapters rely on both from the first line.
+- ✅ **From a compact file to a class** [RUN]: what the compiler wraps around a compact file, `public class Main` with `public static void main(String[] args)` part by part, one public class per file with the file name = class name, `System.out.println` vs `IO.println`, why both forms exist.
+- ✅ **Fields, constructors and `this`** [RUN] [EX]: object state and references, `new`, constructors, `this` and the `number = number` bug, `this(…)` for defaults, the default constructor, `final` fields. Exercise: a `Policy` class.
+- ✅ **Encapsulation** [RUN]: `private` and the access levels, invariants (an account balance never negative), getters, why setters are often a smell, business methods instead.
+- ✅ **`toString`, `equals` and `hashCode`** [RUN] [EX]: identity vs equality, `@Override` as the first annotation, the hashCode contract and `HashMap`/`HashSet`, `Objects.hash`. Exercise: an `Iban` value object.
+- ✅ **Static members and packages** [RUN]: `static` fields and methods, constants, utility classes, the risk of mutable static state, `package`/`import`, `java.lang`, package naming (`de.example.insurance`), the root package in Spring Boot.
+- ✅ **Interfaces** [RUN] [EX]: an interface as a contract (`PremiumCalculator`), `implements`, programming against the interface, polymorphism, `default` methods, Spring injects by interface and Spring Data repositories are interfaces, `extends` in brief. Exercise: an age-based calculator and a `QuoteService`.
+- ✅ **Annotations** [RUN]: metadata on code, `@Override`/`@Deprecated`/`@FunctionalInterface`/`@SuppressWarnings`, attributes and the `value` shorthand, an own `@Audited` annotation read via reflection (`@Retention(RUNTIME)`), meta-annotations (`@SpringBootApplication`), the Spring annotations of the later chapters.
 
 ### 10 `records-and-enums`: Records and Enums
-- **Records** [EX]: `record Point(int x, int y)`, generated members, compact constructors for validation.
-- **Enums** [EX]: constants, `switch` over enums, enums with fields and methods.
-- **Choosing a model:** class vs record vs enum; immutability as the default.
+- ✅ **Records** [RUN] [EX]: `record Policy(…)`, generated members, compact constructors for validation and normalization, immutability and copy methods, records as DTOs. Exercise: a `Transfer` record.
+- ✅ **Enums** [RUN] [EX]: constants, `values`/`valueOf`/`name`/`ordinal`, switch expressions without `default`, enums with fields and methods (`PolicyStatus`, `PaymentFrequency`), enums in JPA/JSON. Exercise: payment frequencies with surcharges and German labels.
+- ✅ **Choosing a model** [RUN]: enum vs record vs class in three questions, a claim with all three, immutability as the default, a mapping table for Spring (DTOs, entities, services).
 
 ### 11 `handling-errors`: Handling Errors
-- **Exceptions explained:** stack traces, common runtime exceptions (`NullPointerException`, `NumberFormatException`).
-- **`try` / `catch` / `finally`** [EX]: catching specific exceptions, validating input in a loop.
-- **Throwing exceptions:** `throw new IllegalArgumentException(…)`; checked vs unchecked (a preview of Intermediate 3).
+Includes `Optional` – Spring Data's `findById` returns one.
+- ✅ **Exceptions explained** [RUN]: how exceptions travel up the call stack, reading stack traces (`Caused by:`), `NullPointerException`, `NumberFormatException`, `ArithmeticException`, `IndexOutOfBoundsException`.
+- ✅ **`try` / `catch` / `finally`** [RUN] [EX]: catching specific exceptions, validating input in a loop, format vs rule checks, several catch blocks and multi-catch, the empty-catch anti-pattern, `finally`, try-with-resources. Exercise: read a valid age.
+- ✅ **Throwing exceptions** [RUN] [EX]: `throw new IllegalArgumentException(…)`, the standard exception types, check first and change later, domain exceptions (`PolicyNotFoundException extends RuntimeException`), checked vs unchecked (a preview of Intermediate 3). Exercise: `InsufficientFundsException` on withdrawal.
+- ✅ **`Optional` instead of `null`** [RUN]: `null` and NPE, `Optional.of/empty/ofNullable`, `isPresent`, `orElse`, `orElseThrow`, `map` with a lambda, why Spring Data's `findById` returns `Optional`, when not to use it.
 
 ### 12 `build-tools`: Build Tools
 Why build tools exist, Maven in depth, the other tools as an overview. Read-and-quiz lessons plus runnable simulations
@@ -139,6 +148,7 @@ Clear separation: the Spring **Framework** (container, DI, AOP, modules) vs **Sp
 
 ### 14 `mvc`: The MVC Pattern in Spring
 MVC in general, then mapped onto the layers of a Spring Boot application. Read-and-quiz lessons plus plain-Java simulations.
+- ✅ **HTTP in 10 minutes** [RUN]: request and response as text, methods (`GET`/`POST`/`PUT`/`PATCH`/`DELETE`), status code ranges, headers (`Content-Type`, `Accept`, `Location`, `Authorization`, cookies), body (HTML, JSON), path/query/body parameters, statelessness with session cookies and tokens, HTTPS, browser dev tools.
 - ✅ **What is MVC?** [RUN]: model, view, controller, separation of concerns, request flow, MVC in plain Java (insurance quote app), the same in Spring, thin controllers.
 - ✅ **MVC in a Spring Boot application** [RUN]: layers controller → service → repository plus domain and views, mapping table MVC role ↔ Spring building block, MVC model vs Spring's `Model`, one request through all layers (plain-Java simulation with page and REST controller), layering rules, package by layer vs by feature, hexagonal architecture in one sentence.
 - ✅ **How Spring Web MVC handles a request:** `DispatcherServlet` as front controller, handler mapping, argument conversion, `Model`, view names and view resolver, mapping annotations, 404/405, `@ControllerAdvice`/`@ExceptionHandler`.

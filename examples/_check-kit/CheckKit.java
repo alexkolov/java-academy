@@ -62,7 +62,8 @@ public final class CheckKit {
     return runMain("Main", "");
   }
 
-  /** Runs Main's main method with the given text as input (System.in / IO.readln). */
+  /** Runs Main's main method with the given text as System.in. Note: IO.readln caches its reader on first use, so
+   *  within one check run it may not see this input – let exercises take input as a parameter instead. */
   public String runMain(String stdin) throws Throwable {
     return runMain("Main", stdin);
   }

@@ -110,7 +110,10 @@
         <a [routerLink]="['/', 'account']">account</a> page with an email address and password.
       }
       @if (site.cloud.emails) {
-        You then get an email to confirm it and, if you ask for it, to reset your password.
+        You then get an email to confirm it and, if you ask for it, to reset your password. These
+        emails are sent through Brevo (Sendinblue GmbH, Köpenicker Str. 126, 10179 Berlin, Germany),
+        which receives your email address and the content of the email for this purpose only
+        (processing on our behalf, Art. 28 GDPR).
       }
       The password is never stored in plain text, only as a hash. If you sign in with Google, Google
       (Google Ireland Ltd., Gordon House, Barrow Street, Dublin 4, Ireland) sends your name, email

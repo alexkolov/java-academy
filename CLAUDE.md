@@ -157,6 +157,9 @@ all checks with the compiler message, which is fine).
 - **Always run `npm run verify:examples` after adding or changing examples** – starter must fail ≥ 1 check,
   solution must pass all.
 - Prefer checks on return values (`call`) over exact output where possible; they give clearer feedback.
+- Input in checks: `IO.readln` caches its reader on first use, so `runMain(stdin)` / `captureOutput(stdin, …)` may not
+  reach it. For input exercises, let the learner's method take its input as a parameter (e.g. `Supplier<String>` with
+  `() -> IO.readln("Age: ")` in `main`) and pass simulated lines in the check (see `examples/ex-errors-read-age`).
 
 ## The code runner
 
