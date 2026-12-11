@@ -56,12 +56,14 @@ export type SyncStatus = 'signed-out' | 'syncing' | 'saved' | 'error';
 /** Approval of an account (Supabase table "members"): new accounts wait until an admin approves them. */
 export type MemberStatus = 'pending' | 'approved' | 'rejected';
 
-/** Row of the Supabase table "members", as admins see it. */
+/** An account as admins see it (Supabase function admin_members). */
 export interface Member {
   user_id: string;
   email: string | null;
   name: string | null;
-  provider: string | null;
+  /** Sign-in methods linked to the account, e.g. ["google", "email"]. */
+  providers: string[];
+  is_admin: boolean;
   status: MemberStatus;
   created_at: string;
   decided_at: string | null;
@@ -130,7 +132,7 @@ export class CloudService {
 
   private readonly config = inject(CLOUD_CONFIG);
   readonly enabled = !!(this.config.url && this.config.key);
-  readonly user = signal<{ id: string; name: string } | null>(null);
+  readonly user = signal<{ id: string; name: string; email: string | null } | null>(null);
   readonly status = signal<SyncStatus>('signed-out');
   readonly lastSync = signal<Date | null>(null);
   /** True while the session is being restored after a page load or the GitHub redirect. */
@@ -291,17 +293,13 @@ export class CloudService {
     return (await client.auth.getSession()).data.session?.access_token ?? null;
   }
 
-  /** All accounts with their approval state, newest first (admins only, row level security). */
+  /** All accounts with their approval state, sign-in methods and admin flag, newest first (admins only). */
   async members(): Promise<Member[]> {
     const client = await this.getClient();
-    const { data, error } = await client
-      .from('members')
-      .select('user_id, email, name, provider, status, created_at, decided_at')
-      .order('created_at', { ascending: false })
-      .returns<Member[]>();
+    const { data, error } = await client.rpc('admin_members');
     if (error) throw error;
     void this.countPending();
-    return data;
+    return (data ?? []) as Member[];
   }
 
   /** Approves or declines an account (Supabase function set_member_status, admins only). */
@@ -473,7 +471,7 @@ export class CloudService {
       user.user_metadata['name'] ??
       user.email ??
       'Account';
-    this.user.set({ id: user.id, name });
+    this.user.set({ id: user.id, name, email: user.email ?? null });
   }
 
   private signedOut(): void {

@@ -22,12 +22,12 @@
             @for (member of sorted(); track member.user_id) {
               <tr>
                 <td>
-                  <span class="who">{{ who(member) }}</span>
+                  <span class="who">{{ who(member) }}{{ member.is_admin ? ' ' + t.admin : '' }}</span>
                   @if (member.name && member.email) {
                     <span class="detail">{{ member.email }}</span>
                   }
-                  @if (member.provider) {
-                    <span class="detail">{{ member.provider }}</span>
+                  @if (member.providers.length) {
+                    <span class="detail">{{ t.authentication }}: {{ providers(member) }}</span>
                   }
                 </td>
                 <td>{{ date(member.created_at) }}</td>

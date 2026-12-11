@@ -1,17 +1,22 @@
-import { mergeEnv, randomPassword } from './env-file';
+import { e2eEnv, randomPassword, randomTestEmail } from './env-file';
 
-describe('mergeEnv', () => {
-  it('replaces existing keys and keeps everything else', () => {
-    const text = '# secrets\nSUPABASE_DB_URL=postgres://x\nE2E_EMAIL=old@x.de\n\nexport E2E_PASSWORD=old\n';
-    expect(mergeEnv(text, { E2E_EMAIL: 'new@x.de', E2E_PASSWORD: 'secret' })).toBe(
-      '# secrets\nSUPABASE_DB_URL=postgres://x\nE2E_EMAIL=new@x.de\n\nE2E_PASSWORD=secret\n',
+describe('e2eEnv', () => {
+  it('writes the three E2E_* lines', () => {
+    expect(e2eEnv('https://x.dev/app/', 'a@b.de', 'secret')).toBe(
+      'E2E_BASE_URL=https://x.dev/app/\nE2E_EMAIL=a@b.de\nE2E_PASSWORD=secret\n',
     );
   });
+});
 
-  it('appends missing keys, also to an empty file or one without final newline', () => {
-    expect(mergeEnv('', { A: '1' })).toBe('A=1\n');
-    expect(mergeEnv('X=2', { A: '1' })).toBe('X=2\nA=1\n');
-    expect(mergeEnv('X=2\r\nY=3\r\n', { Y: '4' })).toBe('X=2\nY=4\n');
+describe('randomTestEmail', () => {
+  it("makes a random plus address of the admin's mailbox", () => {
+    const a = randomTestEmail('Ada.Lovelace+old@Example.org');
+    expect(a).toMatch(/^ada\.lovelace\+e2e-[a-z0-9x]{8}@example\.org$/);
+    expect(randomTestEmail('ada@example.org')).not.toBe(randomTestEmail('ada@example.org'));
+  });
+
+  it('falls back to a reserved domain without an admin address', () => {
+    expect(randomTestEmail(null)).toMatch(/^e2e-[a-z0-9x]{8}@e2e\.invalid$/);
   });
 });
 

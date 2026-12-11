@@ -96,16 +96,22 @@
         <p class="message" role="alert">{{ text.cloudNotice['invite-invalid'] }}</p>
       }
     }
-    <div class="providers">
-      <button type="button" class="button" (click)="cloud.signIn('google', returnPath())">
-        {{ text.signInGoogle }}
-      </button>
-      <button type="button" class="button" (click)="cloud.signIn('github', returnPath())">
-        {{ text.signInGithub }}
-      </button>
-    </div>
+    <!-- With an invitation the email form comes first: that is the way the link is meant for. -->
+    <ng-template #providers>
+      <div class="providers">
+        <button type="button" class="button" (click)="cloud.signIn('google', returnPath())">
+          {{ text.signInGoogle }}
+        </button>
+        <button type="button" class="button" (click)="cloud.signIn('github', returnPath())">
+          {{ text.signInGithub }}
+        </button>
+      </div>
+    </ng-template>
+    @if (!invitation.value()) {
+      <ng-container [ngTemplateOutlet]="providers" />
+    }
 
-    <form class="email-form" (submit)="submitEmail($event, email.value, password.value)">
+    <form class="email-form" [class.invited]="invitation.value()" (submit)="submitEmail($event, email.value, password.value)">
       <h2>{{ mode() === 'sign-in' ? text.emailSignIn : text.emailSignUp }}</h2>
       <label for="account-email">{{ text.email }}</label>
       <input
@@ -150,6 +156,10 @@
         </p>
       }
     </form>
+    @if (invitation.value(); as invited) {
+      <p class="hint social-hint">{{ text.invitedSocialHint(invited) }}</p>
+      <ng-container [ngTemplateOutlet]="providers" />
+    }
     <p class="hint">
       {{ text.accountPrivacy }}
       <a [routerLink]="['/', 'privacy']">{{ text.privacy }}</a>

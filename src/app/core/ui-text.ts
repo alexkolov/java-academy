@@ -224,7 +224,9 @@ export const UI_TEXT = {
   forgotPasswordHint: 'Forgot your password? Ask the course admin.',
   invitedTitle: 'You’re invited',
   invitedText: (email: string) =>
-    `Create your account with ${email} – below with a password, or with Google or GitHub using this address. Your account is unlocked right away.`,
+    `Create your account for ${email} with a password below – it is unlocked right away.`,
+  invitedSocialHint: (email: string) =>
+    `You can also sign in with Google or GitHub. If that account uses ${email}, it is unlocked right away too; with a different address, an admin has to approve it first.`,
   adminDashboard: 'Go to the admin dashboard',
   // Closed course (production): sign in, then an admin approves the account.
   signInTitle: 'Sign in',

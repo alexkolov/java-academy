@@ -18,7 +18,11 @@ const TEXT = {
   revoke: 'Revoke access',
   actionLabel: (action: string, who: string) => `${action}: ${who}`,
   none: 'No accounts yet.',
+  admin: '(Admin)',
+  authentication: 'Authentication',
 };
+
+const PROVIDER_LABEL: Record<string, string> = { google: 'Google', github: 'GitHub', email: 'Email' };
 
 const ORDER: Record<MemberStatus, number> = { pending: 0, approved: 1, rejected: 2 };
 
@@ -49,6 +53,10 @@ export class AdminMembers {
 
   protected who(member: Member): string {
     return member.name || member.email || member.user_id;
+  }
+
+  protected providers(member: Member): string {
+    return member.providers.map((p) => PROVIDER_LABEL[p] ?? p.charAt(0).toUpperCase() + p.slice(1)).join(', ');
   }
 
   protected date(iso: string): string {

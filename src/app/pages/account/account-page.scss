@@ -77,3 +77,13 @@
     margin: 0;
   }
 }
+.email-form.invited {
+  margin-top: 1rem;
+  padding-top: 0;
+  border-top: 0;
+}
+.social-hint {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}

@@ -2,42 +2,30 @@
   <h2 id="test-account-title">{{ t.title }}</h2>
   <p class="intro">{{ t.intro }}</p>
 
-  <form class="test-account" (submit)="create($event, emailInput)">
-    <label for="test-email">{{ t.email }}</label>
-    <input
-      #emailInput
-      id="test-email"
-      type="email"
-      autocomplete="off"
-      required
-      aria-describedby="test-email-hint"
-    />
-    <p id="test-email-hint" class="detail">{{ t.emailHint }}</p>
+  <div class="buttons">
+    <button type="button" class="button" [class.secondary]="created()" [disabled]="busy()" (click)="create()">
+      {{ busy() ? t.creating : created() ? t.createAgain : t.create }}
+    </button>
+  </div>
 
-    <label for="test-password">{{ t.password }}</label>
-    <div class="password">
-      <input id="test-password" type="text" readonly [value]="password()" autocomplete="off" />
-      <button type="button" class="button secondary" (click)="regenerate()">{{ t.regenerate }}</button>
-    </div>
-
-    <div class="buttons">
-      <button type="submit" class="button" [disabled]="busy()">{{ busy() ? t.creating : t.create }}</button>
-    </div>
-  </form>
-
-  @if (createdFor()) {
-    <label class="env-label" for="test-env">{{ t.envLabel }}</label>
-    <textarea id="test-env" readonly rows="3" [value]="envText()"></textarea>
-    <div class="buttons">
-      @if (canSaveFile) {
-        <button type="button" class="button" (click)="saveIntoFile()">{{ t.save }}</button>
-      }
-      <button type="button" class="button secondary" (click)="copy()">{{ t.copy }}</button>
-      <button type="button" class="button secondary" (click)="download()">{{ t.download }}</button>
-    </div>
-    @if (canSaveFile) {
-      <p class="detail">{{ t.saveHint }}</p>
-    }
+  @if (created(); as c) {
+    <p>{{ t.created(c.email) }}</p>
+    <ol class="steps">
+      <li>
+        <p>{{ t.step1 }}</p>
+        <label class="env-label" for="test-env">{{ t.envLabel }}</label>
+        <textarea id="test-env" readonly rows="3" [value]="c.env" (focus)="$any($event.target).select()"></textarea>
+        <button type="button" class="button" (click)="copy(c.env)">{{ t.copyEnv }}</button>
+      </li>
+      <li>
+        <p>{{ t.step2 }}</p>
+        <label class="env-label" for="test-command">{{ t.commandLabel }}</label>
+        <div class="command">
+          <input id="test-command" type="text" readonly [value]="command" (focus)="$any($event.target).select()" />
+          <button type="button" class="button secondary" (click)="copy(command + '\n')">{{ t.copyCommand }}</button>
+        </div>
+      </li>
+    </ol>
   }
   @if (message()) {
     <p role="status">{{ message() }}</p>

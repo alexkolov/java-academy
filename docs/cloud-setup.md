@@ -164,9 +164,12 @@ external scheduler such as cron-job.org (method POST, headers `apikey: <publisha
   Remove entries you no longer need (privacy page).
   This replaced the email-based pre-approval (`member_invites`, migration `20261211120000_invitation_links.sql`).
 - **E2E test user:** `/admin` → **E2E test user** creates an approved email/password account for `npm run e2e:prod`
-  (sign-up on a separate Supabase client, so the admin stays signed in; then `set_member_status`). The page shows the
-  `E2E_BASE_URL` / `E2E_EMAIL` / `E2E_PASSWORD` lines once and can write them into your local `.env` (Chrome/Edge:
-  *Save into .env …*, otherwise copy or download).
+  with a random address (plus address of the admin's own mailbox, e.g. `you+e2e-x7k2q9ab@gmail.com` – no email is
+  sent) and a random password (sign-up on a separate Supabase client, so the admin stays signed in; then
+  `set_member_status`). The page copies the `E2E_BASE_URL` / `E2E_EMAIL` / `E2E_PASSWORD` lines to the clipboard and
+  shows them once, with the command to run. Paste them into your local `.env`; decline old test accounts you no longer use.
+- **Member list:** `/admin` reads it through `public.admin_members()` (migration `20261211150000_admin_members.sql`),
+  which adds each account's sign-in methods (`auth.users.raw_app_meta_data.providers`) and its admin flag.
 - A waiting learner gets in as soon as they reload, click **Check again** or come back to the tab after approval.
 - In SQL (e.g. to approve many at once): `update public.members set status = 'approved' where email like '%@example.com';`
 - Who counts as approved is decided by `public.has_access()` (approved member or admin). Row level security on
