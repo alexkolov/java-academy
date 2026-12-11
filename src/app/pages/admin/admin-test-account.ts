@@ -8,7 +8,7 @@ const TEXT = {
   intro:
     'Creates an approved email/password account for “npm run e2e:prod”, which runs the end-to-end tests against the live site. The credentials go into the git-ignored .env file of your local repository – they are shown only here and only once.',
   email: 'Email address of the test user',
-  emailHint: 'Use an address you own, e.g. with plus addressing (you+e2e@example.com).',
+  emailHint: 'No email is sent – any address that is not taken yet works, e.g. you+e2e@example.com.',
   password: 'Password',
   regenerate: 'New password',
   create: 'Create test user',
@@ -21,8 +21,6 @@ const TEXT = {
   saveHint: 'Choose the .env file in the repository root – E2E_* lines are replaced, everything else stays.',
   saved: (name: string) => `Saved into ${name}.`,
   download: 'Download',
-  confirmFirst:
-    'Email confirmation is on: Supabase sends a confirmation link to this address. Click it – the address is pre-approved, so the account is approved automatically. Then save the lines below into your .env file.',
 };
 
 /** Minimal typing of the File System Access API (Chromium browsers). */
@@ -73,9 +71,9 @@ export class AdminTestAccount {
     this.message.set('');
     this.busy.set(true);
     try {
-      const result = await this.cloud.createTestAccount(email, this.password());
+      await this.cloud.createTestAccount(email, this.password());
       this.createdFor.set({ email, password: this.password() });
-      this.message.set(result === 'approved' ? this.t.created : this.t.confirmFirst);
+      this.message.set(this.t.created);
     } catch (error) {
       this.error.set(error instanceof Error ? error.message : String(error));
     } finally {

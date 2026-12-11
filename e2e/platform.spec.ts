@@ -335,8 +335,9 @@ test('the account page offers the GitHub sign-in – or explains that accounts a
   if (SITE.cloud.url) {
     await expect(main.getByRole('button', { name: 'Sign in with GitHub' })).toBeVisible();
     await expect(main.getByRole('textbox', { name: 'Email address' })).toBeVisible();
-    await main.getByRole('button', { name: 'No account yet? Sign up' }).click();
-    await expect(main.getByRole('button', { name: 'Create account' })).toBeVisible();
+    // New email accounts need an invitation link, so there is no sign-up without one.
+    await expect(main.getByText('New accounts with email need an invitation link', { exact: false })).toBeVisible();
+    await expect(main.getByRole('button', { name: 'No account yet? Sign up' })).toHaveCount(0);
     await expect(nav.getByRole('link', { name: 'Account' })).toBeVisible();
   } else {
     await expect(

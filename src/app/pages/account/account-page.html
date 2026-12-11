@@ -32,21 +32,6 @@
       </button>
     </details>
   } @else if (cloud.user(); as user) {
-    @if (cloud.recovery()) {
-      <form class="email-form" (submit)="setPassword($event, newPassword.value)">
-        <h2>{{ text.newPasswordTitle }}</h2>
-        <label for="new-password">{{ text.newPassword }}</label>
-        <input
-          #newPassword
-          id="new-password"
-          type="password"
-          autocomplete="new-password"
-          minlength="8"
-          required
-        />
-        <button type="submit" class="button">{{ text.savePassword }}</button>
-      </form>
-    }
     <p class="signed-in">{{ text.signedInAs(user.name) }}</p>
     @if (members) {
       @if (content.loadError(); as error) {
@@ -101,6 +86,16 @@
     </details>
   } @else {
     <p>{{ members ? text.membersIntro : text.accountIntro }}</p>
+    @if (cloud.invite()) {
+      @if (invitation.value(); as invited) {
+        <div class="invitation" role="status">
+          <h2>{{ text.invitedTitle }}</h2>
+          <p>{{ text.invitedText(invited) }}</p>
+        </div>
+      } @else if (invitation.hasValue() || invitation.error()) {
+        <p class="message" role="alert">{{ text.cloudNotice['invite-invalid'] }}</p>
+      }
+    }
     <div class="providers">
       <button type="button" class="button" (click)="cloud.signIn('google', returnPath())">
         {{ text.signInGoogle }}
@@ -113,7 +108,14 @@
     <form class="email-form" (submit)="submitEmail($event, email.value, password.value)">
       <h2>{{ mode() === 'sign-in' ? text.emailSignIn : text.emailSignUp }}</h2>
       <label for="account-email">{{ text.email }}</label>
-      <input #email id="account-email" type="email" autocomplete="email" required />
+      <input
+        #email
+        id="account-email"
+        type="email"
+        autocomplete="email"
+        required
+        [value]="invitation.value() ?? ''"
+      />
       <label for="account-password">{{ text.password }}</label>
       <input
         #password
@@ -129,19 +131,24 @@
         <button type="submit" class="button" [disabled]="busy()">
           {{ mode() === 'sign-in' ? text.signInAction : text.signUpAction }}
         </button>
-        <button
-          type="button"
-          class="link"
-          (click)="mode.set(mode() === 'sign-in' ? 'sign-up' : 'sign-in')"
-        >
-          {{ mode() === 'sign-in' ? text.switchToSignUp : text.switchToSignIn }}
-        </button>
-        @if (mode() === 'sign-in' && emails) {
-          <button type="button" class="link" (click)="forgot(email)">
-            {{ text.forgotPassword }}
+        @if (invitation.value()) {
+          <button
+            type="button"
+            class="link"
+            (click)="mode.set(mode() === 'sign-in' ? 'sign-up' : 'sign-in')"
+          >
+            {{ mode() === 'sign-in' ? text.switchToSignUp : text.switchToSignIn }}
           </button>
         }
       </div>
+      @if (mode() === 'sign-in') {
+        <p class="hint">
+          @if (!invitation.value()) {
+            {{ text.signUpNeedsInvite }}
+          }
+          {{ text.forgotPasswordHint }}
+        </p>
+      }
     </form>
     <p class="hint">
       {{ text.accountPrivacy }}

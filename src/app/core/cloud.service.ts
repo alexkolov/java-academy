@@ -67,11 +67,12 @@ export interface Member {
   decided_at: string | null;
 }
 
-/** Row of the Supabase table "member_invites": a pre-approved email address. */
-export interface MemberInvite {
+/** Row of the Supabase table "member_invitations": an invitation link for an expected address. */
+export interface MemberInvitation {
   email: string;
   created_at: string;
-  /** When an account with this address was approved through the invitation. */
+  expires_at: string;
+  /** When an account with this address was approved through the link. */
   used_at: string | null;
 }
 
@@ -81,7 +82,8 @@ export class ContentLocked extends Error {
     super('The course is only available to approved members.');
   }
 }
-export type CloudNotice = 'confirm-sent' | 'reset-sent' | 'password-updated' | 'link-other-browser';
+/** Outcome of an invitation link that did not approve the account. */
+export type CloudNotice = 'invite-other-email' | 'invite-invalid';
 
 /** Result of the Supabase function admin_stats (see docs/cloud-setup.md). */
 export interface AdminStats {
@@ -106,6 +108,9 @@ const META_KEY = `${SITE.storagePrefix}.cloud`;
 const PUSH_DELAY = 2000;
 /** Pull again when the tab comes back, at most this often. */
 const PULL_INTERVAL = 30_000;
+/** Sign-up without a session: Supabase still waits for an email confirmation, which this site can't send. */
+const NO_SESSION =
+  'The account was created but not signed in – “Confirm email” must be off in Supabase (docs/cloud-setup.md).';
 
 /** Social logins offered on the account page; each must be enabled in Supabase (docs/cloud-setup.md). */
 export type OAuthProvider = 'github' | 'google';
@@ -133,10 +138,13 @@ export class CloudService {
   readonly error = signal('');
   /** Supabase error code of the last failure (e.g. "invalid_credentials"), for a translated message. */
   readonly errorCode = signal('');
-  /** Outcome to tell the visitor about, e.g. that a confirmation email was sent. */
+  /** Outcome to tell the visitor about, e.g. that an invitation link was meant for another address. */
   readonly notice = signal<CloudNotice | ''>('');
-  /** True after opening a password reset link: the account page asks for a new password. */
-  readonly recovery = signal(false);
+  /**
+   * Code of the invitation link the visitor came with (`/account?invite=…`), taken out of the address bar. It is
+   * redeemed right after signing in; Google/GitHub carry it through their redirect in the return path.
+   */
+  readonly invite = signal<string | null>(null);
   /** True for accounts listed in the Supabase table "admins" (see docs/cloud-setup.md). */
   readonly isAdmin = signal(false);
   /** Approval of the signed-in account; null while signed out or unknown (admins are always approved). */
@@ -163,6 +171,12 @@ export class CloudService {
 
     afterNextRender(() => {
       const url = new URL(this.document.location.href);
+      const invite = url.searchParams.get('invite');
+      if (invite) {
+        this.invite.set(invite);
+        url.searchParams.delete('invite');
+        this.replaceUrl(url);
+      }
       const returning = url.searchParams.has('code') || url.searchParams.has('error_description');
       if (returning || this.storage.has(AUTH_KEY)) void this.restore(url);
       else this.markReady();
@@ -199,20 +213,16 @@ export class CloudService {
   }
 
   /**
-   * Creates an account with email and password. If Supabase requires a confirmed email address,
-   * it sends a link that leads back to `returnPath`; otherwise the visitor is signed in right away.
+   * Creates an account with email and password and signs it in right away ("Confirm email" is off in Supabase – the
+   * site sends no emails). The account page offers this only with an invitation link.
    */
-  async signUpWithEmail(email: string, password: string, returnPath: string): Promise<void> {
+  async signUpWithEmail(email: string, password: string): Promise<void> {
     this.clearMessages();
     const client = await this.getClient();
-    const { data, error } = await client.auth.signUp({
-      email,
-      password,
-      options: { emailRedirectTo: this.absolute(returnPath) },
-    });
+    const { data, error } = await client.auth.signUp({ email, password });
     if (error) return this.fail(error);
-    if (data.session) await this.signedIn(data.session.user);
-    else this.notice.set('confirm-sent');
+    if (!data.session) return this.fail({ message: NO_SESSION });
+    await this.signedIn(data.session.user);
   }
 
   async signInWithEmail(email: string, password: string): Promise<void> {
@@ -223,25 +233,12 @@ export class CloudService {
     await this.signedIn(data.user);
   }
 
-  /** Sends a link to set a new password; it leads back to `returnPath`. */
-  async resetPassword(email: string, returnPath: string): Promise<void> {
-    this.clearMessages();
+  /** The address an invitation link is meant for – null if the link is unknown, expired or already used. */
+  async invitationEmail(code: string): Promise<string | null> {
     const client = await this.getClient();
-    const { error } = await client.auth.resetPasswordForEmail(email, {
-      redirectTo: this.absolute(returnPath),
-    });
-    if (error) return this.fail(error);
-    this.notice.set('reset-sent');
-  }
-
-  /** Sets a new password for the signed-in account (after a reset link, or any time). */
-  async updatePassword(password: string): Promise<void> {
-    this.clearMessages();
-    const client = await this.getClient();
-    const { error } = await client.auth.updateUser({ password });
-    if (error) return this.fail(error);
-    this.recovery.set(false);
-    this.notice.set('password-updated');
+    const { data, error } = await client.rpc('invitation_email', { p_code: code });
+    if (error) throw error;
+    return typeof data === 'string' ? data : null;
   }
 
   /**
@@ -315,46 +312,40 @@ export class CloudService {
     await this.countPending();
   }
 
-  /** Pre-approved email addresses (table "member_invites", admins only), newest first. */
-  async invites(): Promise<MemberInvite[]> {
+  /** Invitation links (table "member_invitations", admins only), newest first. */
+  async invitations(): Promise<MemberInvitation[]> {
     const client = await this.getClient();
     const { data, error } = await client
-      .from('member_invites')
-      .select('email, created_at, used_at')
+      .from('member_invitations')
+      .select('email, created_at, expires_at, used_at')
       .order('created_at', { ascending: false })
-      .returns<MemberInvite[]>();
+      .returns<MemberInvitation[]>();
     if (error) throw error;
     return data;
   }
 
   /**
-   * Pre-approves an email address: an account with this (verified) address is approved as soon as it exists.
-   * Returns how many existing accounts were approved right away.
+   * Creates an invitation link for an address (valid 30 days, usable once); a link created before for the same
+   * address stops working. The code is only stored as a hash, so the link can be shown only now.
    */
-  async addInvite(email: string): Promise<number> {
+  async createInvitation(email: string): Promise<string> {
     const client = await this.getClient();
-    const { data, error } = await client.rpc('add_member_invite', { p_email: email });
+    const { data, error } = await client.rpc('create_member_invitation', { p_email: email });
     if (error) throw error;
-    await this.countPending();
-    return Number(data ?? 0);
+    return this.absolute(`/account?invite=${encodeURIComponent(String(data))}`);
   }
 
-  async removeInvite(email: string): Promise<void> {
+  async removeInvitation(email: string): Promise<void> {
     const client = await this.getClient();
-    const { error } = await client.rpc('remove_member_invite', { p_email: email });
+    const { error } = await client.from('member_invitations').delete().eq('email', email);
     if (error) throw error;
   }
 
   /**
    * Creates an approved email/password account for the end-to-end tests against the live site (`npm run e2e:prod`).
-   * The address is pre-approved first, then the sign-up runs on a separate client without a stored session, so the
-   * admin stays signed in.
-   * - "Confirm email" off in Supabase: the account exists right away and is approved here → 'approved'.
-   * - "Confirm email" on: Supabase sends a confirmation link; once it is clicked, the pre-approval approves the
-   *   account automatically → 'confirm-email'.
+   * The sign-up runs on a separate client without a stored session, so the admin stays signed in.
    */
-  async createTestAccount(email: string, password: string): Promise<'approved' | 'confirm-email'> {
-    await this.addInvite(email);
+  async createTestAccount(email: string, password: string): Promise<void> {
     const { url, key } = this.config;
     const { createClient } = await import('@supabase/supabase-js');
     const temp = createClient(url, key, {
@@ -363,15 +354,12 @@ export class CloudService {
     const { data, error } = await temp.auth.signUp({
       email,
       password,
-      options: { data: { full_name: 'E2E tests' }, emailRedirectTo: this.absolute('/account') },
+      options: { data: { full_name: 'E2E tests' } },
     });
     if (error) throw error;
-    const userId = data.user?.id;
-    if (!userId) throw new Error('Supabase did not create the account.');
-    if (!data.session) return 'confirm-email';
+    if (!data.session) throw new Error(NO_SESSION);
     await temp.auth.signOut({ scope: 'local' });
-    await this.setMemberStatus(userId, 'approved');
-    return 'approved';
+    await this.setMemberStatus(data.session.user.id, 'approved');
   }
 
   private async countPending(): Promise<void> {
@@ -458,16 +446,9 @@ export class CloudService {
       if (url.searchParams.has('code') || url.searchParams.has('error_description')) {
         for (const key of ['code', 'error', 'error_code', 'error_description'])
           url.searchParams.delete(key);
-        this.document.defaultView?.history.replaceState(
-          this.document.defaultView.history.state,
-          '',
-          url.pathname + url.search + url.hash,
-        );
+        this.replaceUrl(url);
       }
-      // An email link opened in another browser than the one that requested it: the address is
-      // confirmed, but this browser can't finish the sign-in (it lacks the PKCE code verifier).
-      if (failure && /code verifier/i.test(failure)) this.notice.set('link-other-browser');
-      else if (failure) this.error.set(failure);
+      if (failure) this.error.set(failure);
       if (!data.session) return;
       await this.signedIn(data.session.user);
     } catch (error) {
@@ -482,6 +463,7 @@ export class CloudService {
     const meta = this.meta();
     // Another account than last time: its cloud state is unrelated to the local one, so merge.
     if (meta?.userId !== user.id) this.writeMeta({ userId: user.id, dirty: true });
+    await this.redeemInvite();
     // Only approved accounts keep progress in the cloud (row level security), so ask first.
     await this.refreshAccess(user.id);
     if (this.access() === 'approved') await this.run(() => this.pull());
@@ -500,10 +482,35 @@ export class CloudService {
     this.isAdmin.set(false);
     this.access.set(null);
     this.pendingMembers.set(0);
-    this.recovery.set(false);
     this.status.set('signed-out');
     this.synced = undefined;
     this.writeMeta(undefined);
+  }
+
+  /**
+   * Redeems the invitation link the visitor came with: approves the account if its address is the invited one. With
+   * another address the link stays valid (the visitor may sign out and come back with the invited address).
+   */
+  private async redeemInvite(): Promise<void> {
+    const code = this.invite();
+    if (!code) return;
+    const client = await this.getClient();
+    const { data, error } = await client.rpc('redeem_member_invitation', { p_code: code });
+    if (error) {
+      this.error.set(error.message);
+      return;
+    }
+    if (data === 'other-email') {
+      this.notice.set('invite-other-email');
+      return;
+    }
+    this.invite.set(null);
+    if (data === 'invalid') this.notice.set('invite-invalid');
+  }
+
+  private replaceUrl(url: URL): void {
+    const history = this.document.defaultView?.history;
+    history?.replaceState(history.state, '', url.pathname + url.search + url.hash);
   }
 
   /** Runs one sync step after the previous one, so pulls and pushes never overlap. */
@@ -589,7 +596,6 @@ export class CloudService {
       // Only set signals here – Supabase must not be called again inside this callback.
       client.auth.onAuthStateChange((event) => {
         if (event === 'SIGNED_OUT') this.signedOut();
-        if (event === 'PASSWORD_RECOVERY') this.recovery.set(true);
       });
       return client;
     });

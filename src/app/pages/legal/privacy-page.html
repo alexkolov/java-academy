@@ -109,12 +109,7 @@
         An account is optional. You can create one on the
         <a [routerLink]="['/', 'account']">account</a> page with an email address and password.
       }
-      @if (site.cloud.emails) {
-        You then get an email to confirm it and, if you ask for it, to reset your password. These
-        emails are sent through Brevo (Sendinblue GmbH, Köpenicker Str. 126, 10179 Berlin, Germany),
-        which receives your email address and the content of the email for this purpose only
-        (processing on our behalf, Art. 28 GDPR).
-      }
+      This site sends no emails.
       The password is never stored in plain text, only as a hash. If you sign in with Google, Google
       (Google Ireland Ltd., Gordon House, Barrow Street, Dublin 4, Ireland) sends your name, email
       address and the address of your profile picture to Supabase. If you sign in with GitHub,
@@ -131,10 +126,12 @@
         approved; it only remembers the result for a few minutes and stores nothing else about you.
       </p>
       <p>
-        Admins can pre-approve an expected participant by entering their email address. The address
-        is stored in Supabase together with the time it was entered and, once used, when the account
-        was approved through it. Admins remove it when it is no longer needed; it is not used for
-        anything else (legitimate interest in organising access, Art. 6 (1) (f) GDPR).
+        Admins can invite an expected participant: they enter the participant's email address and
+        pass on a personal invitation link themselves. The address is stored in Supabase together
+        with a fingerprint (hash) of the link, when it was created, when it expires (after 30 days)
+        and, once used, when the account was approved through it. Opening the link shows the invited
+        address on the sign-in page. Admins remove the entry when it is no longer needed; it is not
+        used for anything else (legitimate interest in organising access, Art. 6 (1) (f) GDPR).
       </p>
     }
     <p>

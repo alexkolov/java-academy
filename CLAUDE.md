@@ -180,8 +180,10 @@ The deployed site is a **closed course**: only the start page (as a landing page
 `content-public/overview.json` – level titles and sizes, no lesson titles; `ContentService.loadOverview`), the account
 page (sign-in, "waiting for approval"), `/admin` and the privacy policy are public. After signing in, the account page
 leads on to `?next=` or the start page. New accounts are `pending` until an admin approves them on `/admin` (table `members`,
-function `set_member_status`, `has_access()` decides). Admins can pre-approve email addresses (`member_invites`;
-only verified addresses – OAuth, or a real email confirmation – are approved automatically). Details: [docs/cloud-setup.md](docs/cloud-setup.md).
+function `set_member_status`, `has_access()` decides). Admins create invitation links on `/admin`
+(`member_invitations`, `create_member_invitation`/`redeem_member_invitation`): signing up through one with the invited
+address approves the account at once. The site sends no emails ("Confirm email" off, no SMTP), so email/password
+sign-up is only offered with an invitation link and there is no password reset. Details: [docs/cloud-setup.md](docs/cloud-setup.md).
 - **Course content must never be bundled into the app.** Pages load it at runtime through `ContentService`
   (`levels()`, `loadLesson`, `loadExample`, `get('search' | 'quizzes' | …)`), never by importing `content-build/`.
   `CONTENT_SOURCE` (`src/app/content/content-source.ts`) is `members` in production (Supabase table `content`,

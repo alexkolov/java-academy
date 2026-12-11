@@ -219,11 +219,12 @@ export const UI_TEXT = {
   signUpAction: 'Create account',
   switchToSignUp: 'No account yet? Sign up',
   switchToSignIn: 'Already have an account? Sign in',
-  forgotPassword: 'Forgot your password?',
-  forgotNeedsEmail: 'Enter your email address first.',
-  newPasswordTitle: 'Set a new password',
-  newPassword: 'New password',
-  savePassword: 'Save password',
+  signUpNeedsInvite:
+    'New accounts with email need an invitation link from the course admin – or sign in with Google or GitHub.',
+  forgotPasswordHint: 'Forgot your password? Ask the course admin.',
+  invitedTitle: 'You’re invited',
+  invitedText: (email: string) =>
+    `Create your account with ${email} – below with a password, or with Google or GitHub using this address. Your account is unlocked right away.`,
   adminDashboard: 'Go to the admin dashboard',
   // Closed course (production): sign in, then an admin approves the account.
   signInTitle: 'Sign in',
@@ -272,22 +273,15 @@ export const UI_TEXT = {
   courseLoadError: (detail: string) => `The course could not be loaded: ${detail}`,
   pendingBadge: (count: number) => `${count} new`,
   cloudNotice: {
-    'confirm-sent':
-      'Almost done: we sent you an email. Click the link in it to confirm your account.',
-    'reset-sent':
-      'If there is an account with this address, an email with a reset link is on its way.',
-    'password-updated': 'Your new password has been saved.',
-    'link-other-browser':
-      'Your email address is confirmed. Now sign in with your email and password.',
+    'invite-other-email':
+      'Your invitation is for another email address, so an admin still has to approve this account. To be unlocked right away, sign out and sign in with the invited address.',
+    'invite-invalid':
+      'This invitation link is not valid any more – it has expired or was already used. Ask the course admin for a new one.',
   },
   authErrors: {
     invalid_credentials: 'The email address or password is wrong.',
-    email_not_confirmed:
-      'Please confirm your email address first – the link is in the email we sent you.',
-    user_already_exists:
-      'There is already an account for this email address. Sign in or reset your password.',
+    user_already_exists: 'There is already an account for this email address. Sign in instead.',
     weak_password: 'This password is too weak. Use at least 8 characters.',
-    over_email_send_rate_limit: 'Too many emails were sent just now. Try again in a few minutes.',
     email_address_invalid: 'This email address is not accepted.',
     signup_disabled: 'New accounts can’t be created right now.',
   },

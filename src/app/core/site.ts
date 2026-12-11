@@ -28,15 +28,9 @@ export const SITE = {
   cloud: {
     url: 'https://apmoszcxsxmiepfpvsdv.supabase.co',
     key: 'sb_publishable_q2GRKfK9j4ViLpF1z6VdpA_qyMRybsG',
-    /**
-     * Whether Supabase can send emails to anyone (custom SMTP set up, "Confirm email" on – docs/cloud-setup.md § 8).
-     * true: email sign-ups confirm their address by link (then pre-approved addresses are approved automatically)
-     * and "Forgot your password?" is shown. false: "Confirm email" must be off, new email accounts work right away.
-     */
-    emails: true,
   },
   /** Date of the privacy policy, shown at its end. */
-  privacyDate: '2026-12-02',
+  privacyDate: '2026-12-11',
 };
 
 /** Link to a new issue about a lesson, with title and body filled in – empty without a repository. */

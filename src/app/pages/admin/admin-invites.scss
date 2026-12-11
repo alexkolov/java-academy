@@ -19,3 +19,33 @@
     font: inherit;
   }
 }
+
+.created {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0 0 1rem;
+
+  p {
+    margin: 0;
+  }
+
+  label {
+    font-weight: 600;
+  }
+}
+
+.link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+
+  input {
+    flex: 1 1 20rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 0.5rem;
+    background: var(--bg);
+    color: var(--text);
+    font: 0.9rem/1.4 var(--font-mono, monospace);
+  }
+}

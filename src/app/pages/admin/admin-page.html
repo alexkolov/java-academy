@@ -9,8 +9,8 @@
       <a class="button" [routerLink]="['/', 'account']">{{ t().toAccount }}</a>
     }
   } @else {
-    <app-admin-members #members />
-    <app-admin-invites (approved)="members.reload()" />
+    <app-admin-members />
+    <app-admin-invites />
     <app-admin-test-account />
     <div class="filters">
       <label>

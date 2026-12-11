@@ -11,7 +11,15 @@ interface Row {
 
 /** Just enough of the Supabase client for CloudService, with the "progress" and "members" tables in memory. */
 function fakeSupabase(row: Row | null, status: MemberStatus = 'approved') {
-  const db = { row, status, uploads: [] as unknown[], clock: 0 };
+  const db = {
+    row,
+    status,
+    uploads: [] as unknown[],
+    clock: 0,
+    /** Answer of redeem_member_invitation; 'approved' also approves the account. */
+    redeem: 'approved' as 'approved' | 'other-email' | 'invalid',
+    redeemed: [] as unknown[],
+  };
   const user = { id: 'user-1', user_metadata: { user_name: 'octocat' } };
   const client = {
     auth: {
@@ -35,7 +43,12 @@ function fakeSupabase(row: Row | null, status: MemberStatus = 'approved') {
         }),
       }),
     }),
-    rpc: async () => ({ error: null }),
+    rpc: async (name: string, args?: { p_code?: string }) => {
+      if (name !== 'redeem_member_invitation') return { error: null };
+      db.redeemed.push(args?.p_code);
+      if (db.redeem === 'approved') db.status = 'approved';
+      return { data: db.redeem, error: null };
+    },
   };
   return { client: client as unknown as SupabaseClient, db };
 }
@@ -44,8 +57,13 @@ const key = (name: string) => `${SITE.storagePrefix}.${name}`;
 const remoteProgress = (completedLessons: string[]) => ({ version: 1, completedLessons });
 
 /** Sets up the services as after a page load with a stored session, and waits for the first sync. */
-async function signedIn(row: Row | null, status: MemberStatus = 'approved') {
+async function signedIn(
+  row: Row | null,
+  status: MemberStatus = 'approved',
+  redeem?: ReturnType<typeof fakeSupabase>['db']['redeem'],
+) {
   const supabase = fakeSupabase(row, status);
+  if (redeem) supabase.db.redeem = redeem;
   localStorage.setItem(key('auth'), '{"session":"stored"}');
   TestBed.configureTestingModule({
     providers: [
@@ -61,7 +79,10 @@ async function signedIn(row: Row | null, status: MemberStatus = 'approved') {
 }
 
 describe('CloudService', () => {
-  beforeEach(() => localStorage.clear());
+  beforeEach(() => {
+    localStorage.clear();
+    history.replaceState(null, '', '/');
+  });
 
   it('merges the local and the cloud progress on the first sign-in and uploads the result', async () => {
     localStorage.setItem(key('progress'), JSON.stringify(remoteProgress(['a/local'])));
@@ -138,5 +159,22 @@ describe('CloudService', () => {
     await cloud.refreshAccess();
     expect(cloud.access()).toBe('approved');
     await vi.waitFor(() => expect(db.uploads).toHaveLength(1));
+  });
+
+  it('redeems an invitation link after signing in and takes the code out of the address bar', async () => {
+    history.replaceState(null, '', '/account?next=%2F&invite=secret-code');
+    const { cloud, db } = await signedIn(null, 'pending');
+    expect(db.redeemed).toEqual(['secret-code']);
+    expect(cloud.access()).toBe('approved');
+    expect(cloud.invite()).toBeNull();
+    expect(location.search).toBe('?next=%2F');
+  });
+
+  it('keeps an invitation for another address, so the visitor can come back with the invited one', async () => {
+    history.replaceState(null, '', '/account?invite=secret-code');
+    const { cloud } = await signedIn(null, 'pending', 'other-email');
+    expect(cloud.access()).toBe('pending');
+    expect(cloud.notice()).toBe('invite-other-email');
+    expect(cloud.invite()).toBe('secret-code');
   });
 });

@@ -1,32 +1,33 @@
-import { Component, inject, output, resource, signal } from '@angular/core';
-import { CloudService, MemberInvite } from '@app/core/cloud.service';
-import { SITE } from '@app/core/site';
+import { Component, inject, resource, signal } from '@angular/core';
+import { CloudService, MemberInvitation } from '@app/core/cloud.service';
 
 const TEXT = {
-  title: 'Pre-approved email addresses',
+  title: 'Invitation links',
   intro:
-    'Enter the email address of someone you expect. As soon as they sign in with Google or GitHub using that address, their account is approved automatically. An account that already exists with this address is approved right away.',
-  emailOnly:
-    'Email/password accounts are only approved automatically once their address has been confirmed by email – which needs email delivery (SMTP) set up in Supabase. Until then, approve them in the list above.',
+    'Enter the email address of someone you expect and send them the link (by chat or your own email). Whoever signs up through it with exactly this address – with a password, Google or GitHub – is approved at once; any other address waits for your approval above. A link works once and for 30 days.',
   email: 'Email address',
-  add: 'Pre-approve',
-  adding: 'Saving …',
-  added: (email: string, approved: number) =>
-    approved ? `${email} is pre-approved – the existing account was approved now.` : `${email} is pre-approved.`,
+  create: 'Create link',
+  creating: 'Creating …',
+  created: (email: string) =>
+    `Link for ${email} – copy it now, it is shown only once. Creating a new link for this address replaces it.`,
+  linkLabel: 'Invitation link',
+  copy: 'Copy link',
+  copied: 'Copied.',
   loading: 'Loading …',
   failed: 'The list could not be loaded:',
-  none: 'No pre-approved addresses yet.',
+  none: 'No invitation links yet.',
   address: 'Address',
-  since: 'Added',
+  since: 'Created',
   state: 'State',
   actions: 'Actions',
   used: (date: string) => `Used ${date}`,
-  open: 'Not used yet',
+  expired: (date: string) => `Expired ${date}`,
+  open: (date: string) => `Valid until ${date}`,
   remove: 'Remove',
-  removeLabel: (email: string) => `Remove ${email}`,
+  removeLabel: (email: string) => `Remove the invitation for ${email}`,
 };
 
-/** Pre-approval of members by email address (table "member_invites", functions add_/remove_member_invite). */
+/** Invitation links for expected members (table "member_invitations", function create_member_invitation). */
 @Component({
   selector: 'app-admin-invites',
   templateUrl: './admin-invites.html',
@@ -35,36 +36,41 @@ const TEXT = {
 export class AdminInvites {
   private readonly cloud = inject(CloudService);
   protected readonly t = TEXT;
-  protected readonly emailsConfirmed = SITE.cloud.emails;
-  /** Fires when adding an address approved an existing account, so the members list can reload. */
-  readonly approved = output<void>();
 
-  protected readonly invites = resource({ loader: () => this.cloud.invites() });
+  protected readonly invitations = resource({ loader: () => this.cloud.invitations() });
   protected readonly busy = signal(false);
   protected readonly message = signal('');
   protected readonly error = signal('');
+  /** The link just created – the code is not stored, so it can only be shown now. */
+  protected readonly created = signal<{ email: string; link: string } | null>(null);
 
   protected date(iso: string): string {
     return new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(new Date(iso));
+  }
+
+  protected state(invitation: MemberInvitation): string {
+    if (invitation.used_at) return this.t.used(this.date(invitation.used_at));
+    if (Date.parse(invitation.expires_at) <= Date.now()) return this.t.expired(this.date(invitation.expires_at));
+    return this.t.open(this.date(invitation.expires_at));
   }
 
   protected errorText(error: unknown): string {
     return error instanceof Error ? error.message : String(error);
   }
 
-  protected async add(event: Event, input: HTMLInputElement): Promise<void> {
+  protected async create(event: Event, input: HTMLInputElement): Promise<void> {
     event.preventDefault();
     const email = input.value.trim().toLowerCase();
     if (!email || !input.checkValidity()) return;
     this.message.set('');
     this.error.set('');
+    this.created.set(null);
     this.busy.set(true);
     try {
-      const approved = await this.cloud.addInvite(email);
-      this.message.set(this.t.added(email, approved));
+      const link = await this.cloud.createInvitation(email);
+      this.created.set({ email, link });
       input.value = '';
-      this.invites.reload();
-      if (approved) this.approved.emit();
+      this.invitations.reload();
     } catch (error) {
       this.error.set(this.errorText(error));
     } finally {
@@ -72,12 +78,18 @@ export class AdminInvites {
     }
   }
 
-  protected async remove(invite: MemberInvite): Promise<void> {
+  protected async copy(link: string): Promise<void> {
+    await navigator.clipboard.writeText(link);
+    this.message.set(this.t.copied);
+  }
+
+  protected async remove(invitation: MemberInvitation): Promise<void> {
     this.message.set('');
     this.error.set('');
     try {
-      await this.cloud.removeInvite(invite.email);
-      this.invites.update((list) => list?.filter((i) => i.email !== invite.email));
+      await this.cloud.removeInvitation(invitation.email);
+      this.invitations.update((list) => list?.filter((i) => i.email !== invitation.email));
+      if (this.created()?.email === invitation.email) this.created.set(null);
     } catch (error) {
       this.error.set(this.errorText(error));
     }

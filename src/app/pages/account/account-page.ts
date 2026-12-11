@@ -1,16 +1,18 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, resource, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CONTENT_SOURCE } from '@app/content/content-source';
 import { ContentService } from '@app/content/content.service';
 import { CloudService } from '@app/core/cloud.service';
-import { SITE } from '@app/core/site';
 import { UI_TEXT } from '@app/core/ui-text';
 
 /**
  * Sign in with Google, GitHub or email so the progress is saved in the cloud and shows up on every device. In the
  * closed course (CONTENT_SOURCE "members") this is also the entrance: new accounts wait here until an admin
  * approves them, then the page leads on to where the visitor wanted to go (`?next=`).
+ *
+ * New email/password accounts need an invitation link (`?invite=…`, created on /admin): the site sends no emails,
+ * so nothing else proves an address. Whoever signs up through the link with the invited address is approved at once.
  */
 @Component({
   selector: 'app-account-page',
@@ -30,13 +32,20 @@ export default class AccountPage {
   protected readonly message = signal('');
   protected readonly mode = signal<'sign-in' | 'sign-up'>('sign-in');
   protected readonly busy = signal(false);
-  /** Password reset needs email delivery (see SITE.cloud.emails). */
-  protected readonly emails = SITE.cloud.emails;
+  /** The address the invitation link is meant for; null for an unknown, expired or used link. */
+  protected readonly invitation = resource({
+    params: () => this.cloud.invite() ?? undefined,
+    loader: ({ params }) => this.cloud.invitationEmail(params),
+  });
   /**
-   * Sign-in links (OAuth, email confirmation) lead back here and then on to `next` – the home page if the visitor
-   * came here directly, so that nobody lands on the account page after signing in.
+   * Sign-in links (OAuth) lead back here and then on to `next` – the home page if the visitor came here directly, so
+   * that nobody lands on the account page after signing in. They carry the invitation code along.
    */
-  protected readonly returnPath = computed(() => `/account?next=${encodeURIComponent(this.next() ?? '/')}`);
+  protected readonly returnPath = computed(() => {
+    const invite = this.cloud.invite();
+    const path = `/account?next=${encodeURIComponent(this.next() ?? '/')}`;
+    return invite ? `${path}&invite=${encodeURIComponent(invite)}` : path;
+  });
   protected readonly noticeText = computed(() => {
     const notice = this.cloud.notice();
     return notice ? this.text.cloudNotice[notice] : '';
@@ -53,14 +62,17 @@ export default class AccountPage {
 
   constructor() {
     effect(() => this.title.setTitle(`${this.text.account} – ${this.text.appName}`));
-    // Approved (right after signing in, or after "Check again"): continue to the page the visitor came for. Not while
-    // a password reset link is open – the new password has to be set here first.
+    // Approved (right after signing in, or after "Check again"): continue to the page the visitor came for.
     effect(() => {
       const next = this.next();
-      if (this.members && next && this.cloud.access() === 'approved' && !this.cloud.recovery()) {
+      if (this.members && next && this.cloud.access() === 'approved') {
         this.next.set(null);
         void this.content.open().then((open) => open && this.router.navigateByUrl(next));
       }
+    });
+    // A valid invitation link opens the sign-up form.
+    effect(() => {
+      if (this.invitation.value()) this.mode.set('sign-up');
     });
   }
 
@@ -84,26 +96,10 @@ export default class AccountPage {
     this.next.update((next) => next ?? '/');
     try {
       if (this.mode() === 'sign-in') await this.cloud.signInWithEmail(email.trim(), password);
-      else await this.cloud.signUpWithEmail(email.trim(), password, this.returnPath());
+      else await this.cloud.signUpWithEmail(email.trim(), password);
     } finally {
       this.busy.set(false);
     }
-  }
-
-  protected async forgot(email: HTMLInputElement): Promise<void> {
-    this.message.set('');
-    if (!email.value.trim() || !email.checkValidity()) {
-      this.message.set(this.text.forgotNeedsEmail);
-      email.focus();
-      return;
-    }
-    // The reset link must stay on this page (new password form), so it doesn't carry `next`.
-    await this.cloud.resetPassword(email.value.trim(), '/account');
-  }
-
-  protected async setPassword(event: Event, password: string): Promise<void> {
-    event.preventDefault();
-    await this.cloud.updatePassword(password);
   }
 
   protected async deleteAccount(): Promise<void> {

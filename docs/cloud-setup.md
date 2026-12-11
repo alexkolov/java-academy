@@ -109,27 +109,25 @@ Admins always have access – click **Check again** (or reload) and the course o
 The dashboard is at `/admin`. Views from `localhost` are not counted; to try it locally run
 `localStorage.setItem('java-academy.track-local', '1')` in the browser console.
 
-## 8. Emails (confirmation, forgotten password)
+## 8. Email/password accounts (no emails)
 
-This project uses **Brevo** as SMTP provider (named in the privacy policy). Without your own mail server, Supabase sends emails **only to members of your Supabase team**, and only a few per
-hour. Without SMTP: under **Authentication → Sign In / Providers → Email**, turn off "Confirm email" and leave
-`cloud.emails: false` in `site.ts` (this hides "Forgot password?").
+The site sends **no emails** – there is no SMTP server. New email/password accounts come in through invitation links
+instead (see "Members and approval"), so nothing has to prove an address by email.
 
-**With SMTP (recommended – needed for pre-approving email/password accounts):**
-1. Create a free account at an SMTP provider, e.g. [Brevo](https://www.brevo.com) (300 emails per day), verify your
-   sender address or domain and create SMTP credentials (host `smtp-relay.brevo.com`, port 587, login, SMTP key).
-2. Supabase: **Authentication → Emails → SMTP Settings** → enable custom SMTP, enter host, port, login, password
-   (the SMTP key), sender email and sender name (e.g. "Java Academy").
-3. **Authentication → Sign In / Providers → Email**: turn **"Confirm email" on**.
-4. **Authentication → URL Configuration**: the site URL `https://alexkolov.github.io/java-academy/` and the redirect
-   URL `https://alexkolov.github.io/java-academy/**` must be there (confirmation links lead back to `/account`).
-5. Set `cloud.emails: true` in `src/app/core/site.ts` and deploy – the account page then offers "Forgot your
-   password?", and new email sign-ups see "we sent you an email".
-6. Optional: adapt the texts under **Authentication → Emails → Templates**.
+1. **Authentication → Sign In / Providers → Email**: keep the provider enabled and turn **"Confirm email" off** (new
+   accounts are signed in right away; with it on, sign-ups fail with a hint to this section).
+2. **Authentication → Emails → SMTP Settings**: no custom SMTP needed (an old Brevo setup can be removed).
 
-From then on, email/password accounts confirm their address, so a pre-approved address is approved automatically
-when its confirmation link is clicked. Accounts created before with "Confirm email" off stay as they are.
-Templates: **Authentication → Emails → Templates**. Google and GitHub logins don't need any email.
+There is no "Forgot your password?" (it would need an email): the account page tells learners to ask the course
+admin. Set a temporary password in the SQL Editor and pass it on, the learner can't change it on the site yet:
+
+```sql
+update auth.users set encrypted_password = extensions.crypt('<temporary password>', extensions.gen_salt('bf'))
+where email = 'learner@example.com';
+```
+
+Or delete the account (**Authentication → Users**) and send a new invitation link – the cloud progress of that account
+is then lost. Google and GitHub logins never need a password.
 
 ## 9. Keep the free project awake
 
@@ -153,17 +151,22 @@ external scheduler such as cron-job.org (method POST, headers `apikey: <publisha
 - Admins see the list on **`/admin` → Members**, newest first with waiting accounts on top, and **Approve**,
   **Decline** or **Revoke access** (database function `set_member_status`). The sidebar shows "n new" at *Admin*
   while accounts are waiting. There are no notification emails – check the dashboard now and then.
-- **Pre-approval:** on **`/admin` → Pre-approved email addresses** you enter the address of someone you expect
-  (table `member_invites`, functions `add_member_invite` / `remove_member_invite`). When an account with that address
-  signs up, it is approved immediately; an existing pending account is approved right when you add the address.
-  Only **verified** addresses count: Google and GitHub verify them, email/password accounts only after a real email
-  confirmation (`confirmation_sent_at` set) – with "Confirm email" off, anyone could register any address, so those
-  accounts still need a manual approval. Remove addresses you no longer need (privacy page).
+- **Invitation links:** on **`/admin` → Invitation links** you enter the address of someone you expect and get a link
+  `…/account?invite=<code>` (function `create_member_invitation`, table `member_invitations`). Send it yourself
+  (chat, your own email). The link shows "You're invited" with the address filled in and opens the sign-up form –
+  **creating an email/password account is only offered with a valid link**; Google and GitHub stay open to everyone
+  (pending until approved). After signing in through the link (password, Google or GitHub – the code travels through
+  the OAuth redirect in the return path), the app calls `redeem_member_invitation`: if the account's address is
+  exactly the invited one, it is approved at once and the link is used up; with another address the account waits
+  for a manual approval and the link stays valid.
+  Codes are random (122 bits), stored only as SHA-256 hash (so a link is shown once – creating a new one for the same
+  address replaces it), usable once and valid for 30 days; `invitation_email` lets the account page show the address.
+  Remove entries you no longer need (privacy page).
+  This replaced the email-based pre-approval (`member_invites`, migration `20261211120000_invitation_links.sql`).
 - **E2E test user:** `/admin` → **E2E test user** creates an approved email/password account for `npm run e2e:prod`
   (sign-up on a separate Supabase client, so the admin stays signed in; then `set_member_status`). The page shows the
   `E2E_BASE_URL` / `E2E_EMAIL` / `E2E_PASSWORD` lines once and can write them into your local `.env` (Chrome/Edge:
-  *Save into .env …*, otherwise copy or download). With "Confirm email" on, the address is pre-approved and Supabase
-  sends a confirmation link – click it, and the account is approved automatically.
+  *Save into .env …*, otherwise copy or download).
 - A waiting learner gets in as soon as they reload, click **Check again** or come back to the tab after approval.
 - In SQL (e.g. to approve many at once): `update public.members set status = 'approved' where email like '%@example.com';`
 - Who counts as approved is decided by `public.has_access()` (approved member or admin). Row level security on
