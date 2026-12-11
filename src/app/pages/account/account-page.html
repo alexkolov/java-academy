@@ -13,7 +13,7 @@
       <h2>{{ text.pendingTitle }}</h2>
       <p>{{ text.pendingText }}</p>
     }
-    <p class="signed-in">{{ text.signedInAs(cloud.user()!.name) }}</p>
+    <p class="signed-in">{{ text.signedInAs(cloud.user()!) }}</p>
     <div class="actions">
       @if (cloud.access() !== 'rejected') {
         <button type="button" class="button" (click)="checkAgain()" [disabled]="busy()">
@@ -32,7 +32,7 @@
       </button>
     </details>
   } @else if (cloud.user(); as user) {
-    <p class="signed-in">{{ text.signedInAs(user.name) }}</p>
+    <p class="signed-in">{{ text.signedInAs(user) }}</p>
     @if (members) {
       @if (content.loadError(); as error) {
         <p class="message" role="alert">{{ text.courseLoadError(error) }}</p>
@@ -134,7 +134,7 @@
       />
       <p id="password-hint" class="hint">{{ text.passwordHint }}</p>
       <div class="actions">
-        <button type="submit" class="button" [disabled]="busy()">
+        <button type="submit" class="button" [disabled]="busy() || !ready()">
           {{ mode() === 'sign-in' ? text.signInAction : text.signUpAction }}
         </button>
         @if (invitation.value()) {

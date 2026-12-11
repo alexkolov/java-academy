@@ -192,7 +192,8 @@ export const UI_TEXT = {
     'Accounts aren’t set up on this site yet. You can move your progress via “Manage progress” on the home page.',
   courseUnavailable: 'This course isn’t open yet.',
   signingIn: 'Signing in …',
-  signedInAs: (name: string) => `Signed in as ${name}`,
+  signedInAs: (user: { name: string; email: string | null }) =>
+    user.email && user.email !== user.name ? `Signed in as ${user.name} (${user.email})` : `Signed in as ${user.name}`,
   syncing: 'Syncing …',
   syncedAt: (time: string) => `Saved at ${time}`,
   syncError: 'Sync failed – it will try again once you’re back online.',

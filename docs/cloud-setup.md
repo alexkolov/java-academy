@@ -126,7 +126,7 @@ update auth.users set encrypted_password = extensions.crypt('<temporary password
 where email = 'learner@example.com';
 ```
 
-Or delete the account (**Authentication → Users**) and send a new invitation link – the cloud progress of that account
+Or remove the account on `/admin` → **Members** → **Remove** and send a new invitation link – the cloud progress of that account
 is then lost. Google and GitHub logins never need a password.
 
 ## 9. Keep the free project awake
@@ -149,7 +149,9 @@ external scheduler such as cron-job.org (method POST, headers `apikey: <publisha
 - Pending or declined accounts see only the landing page and the account page ("Waiting for approval" / "No access"). They can't read the
   course content, keep progress in the cloud or run code.
 - Admins see the list on **`/admin` → Members**, newest first with waiting accounts on top, and **Approve**,
-  **Decline** or **Revoke access** (database function `set_member_status`). The sidebar shows "n new" at *Admin*
+  **Decline** or **Revoke access** (database function `set_member_status`; the account is kept, locked out) or
+  **Remove** it for good after a confirmation (function `delete_member`: deletes the auth user, member row and cloud
+  progress; not offered for your own account or other admins). The sidebar shows "n new" at *Admin*
   while accounts are waiting. There are no notification emails – check the dashboard now and then.
 - **Invitation links:** on **`/admin` → Invitation links** you enter the address of someone you expect and get a link
   `…/account?invite=<code>` (function `create_member_invitation`, table `member_invitations`). Send it yourself
@@ -157,17 +159,18 @@ external scheduler such as cron-job.org (method POST, headers `apikey: <publisha
   **creating an email/password account is only offered with a valid link**; Google and GitHub stay open to everyone
   (pending until approved). After signing in through the link (password, Google or GitHub – the code travels through
   the OAuth redirect in the return path), the app calls `redeem_member_invitation`: if the account's address is
-  exactly the invited one, it is approved at once and the link is used up; with another address the account waits
-  for a manual approval and the link stays valid.
+  exactly the invited one, it is approved at once and the invitation is deleted (migration
+  `20261211170000_member_removal.sql`); with another address the account waits for a manual approval and the link
+  stays valid.
   Codes are random (122 bits), stored only as SHA-256 hash (so a link is shown once – creating a new one for the same
   address replaces it), usable once and valid for 30 days; `invitation_email` lets the account page show the address.
-  Remove entries you no longer need (privacy page).
+  Remove unused entries you no longer need (privacy page).
   This replaced the email-based pre-approval (`member_invites`, migration `20261211120000_invitation_links.sql`).
 - **E2E test user:** `/admin` → **E2E test user** creates an approved email/password account for `npm run e2e:prod`
   with a random address (plus address of the admin's own mailbox, e.g. `you+e2e-x7k2q9ab@gmail.com` – no email is
   sent) and a random password (sign-up on a separate Supabase client, so the admin stays signed in; then
   `set_member_status`). The page copies the `E2E_BASE_URL` / `E2E_EMAIL` / `E2E_PASSWORD` lines to the clipboard and
-  shows them once, with the command to run. Paste them into your local `.env`; decline old test accounts you no longer use.
+  shows them once, with the command to run. Paste them into your local `.env`; remove old test accounts you no longer use.
 - **Member list:** `/admin` reads it through `public.admin_members()` (migration `20261211150000_admin_members.sql`),
   which adds each account's sign-in methods (`auth.users.raw_app_meta_data.providers`) and its admin flag.
 - A waiting learner gets in as soon as they reload, click **Check again** or come back to the tab after approval.

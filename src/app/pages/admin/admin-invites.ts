@@ -4,7 +4,7 @@ import { CloudService, MemberInvitation } from '@app/core/cloud.service';
 const TEXT = {
   title: 'Invitation links',
   intro:
-    'Enter the email address of someone you expect and send them the link (by chat or your own email). Whoever signs up through it with exactly this address – with a password, Google or GitHub – is approved at once; any other address waits for your approval above. A link works once and for 30 days.',
+    'Enter the email address of someone you expect and send them the link (by chat or your own email). Whoever signs up through it with exactly this address – with a password, Google or GitHub – is approved at once; any other address waits for your approval above. A link works once and for 30 days; once used, it disappears from this list.',
   email: 'Email address',
   create: 'Create link',
   creating: 'Creating …',
@@ -20,7 +20,6 @@ const TEXT = {
   since: 'Created',
   state: 'State',
   actions: 'Actions',
-  used: (date: string) => `Used ${date}`,
   expired: (date: string) => `Expired ${date}`,
   open: (date: string) => `Valid until ${date}`,
   remove: 'Remove',
@@ -49,7 +48,6 @@ export class AdminInvites {
   }
 
   protected state(invitation: MemberInvitation): string {
-    if (invitation.used_at) return this.t.used(this.date(invitation.used_at));
     if (Date.parse(invitation.expires_at) <= Date.now()) return this.t.expired(this.date(invitation.expires_at));
     return this.t.open(this.date(invitation.expires_at));
   }

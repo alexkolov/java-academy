@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, effect, inject, resource, signal } from '@angular/core';
+import { afterNextRender, Component, computed, effect, inject, resource, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CONTENT_SOURCE } from '@app/content/content-source';
@@ -33,6 +33,11 @@ export default class AccountPage {
   protected readonly message = signal('');
   protected readonly mode = signal<'sign-in' | 'sign-up'>('sign-in');
   protected readonly busy = signal(false);
+  /**
+   * The page is prerendered: until the app has taken it over, a click on the submit button would send the bare HTML
+   * form (a reload with empty fields) instead of signing in, so the button stays disabled until then.
+   */
+  protected readonly ready = signal(false);
   /** The address the invitation link is meant for; null for an unknown, expired or used link. */
   protected readonly invitation = resource({
     params: () => this.cloud.invite() ?? undefined,
@@ -75,6 +80,7 @@ export default class AccountPage {
     effect(() => {
       if (this.invitation.value()) this.mode.set('sign-up');
     });
+    afterNextRender(() => this.ready.set(true));
   }
 
   protected async checkAgain(): Promise<void> {

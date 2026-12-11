@@ -69,13 +69,14 @@ export interface Member {
   decided_at: string | null;
 }
 
-/** Row of the Supabase table "member_invitations": an invitation link for an expected address. */
+/**
+ * Row of the Supabase table "member_invitations": an open invitation link for an expected address. A redeemed link
+ * is deleted (the account it approved is in the member list).
+ */
 export interface MemberInvitation {
   email: string;
   created_at: string;
   expires_at: string;
-  /** When an account with this address was approved through the link. */
-  used_at: string | null;
 }
 
 /** Thrown when course content is requested without an approved account. */
@@ -310,12 +311,23 @@ export class CloudService {
     await this.countPending();
   }
 
+  /**
+   * Removes an account for good: sign-in, member row and cloud progress (Supabase function delete_member, admins
+   * only; not the own account and not other admins).
+   */
+  async deleteMember(userId: string): Promise<void> {
+    const client = await this.getClient();
+    const { error } = await client.rpc('delete_member', { p_user: userId });
+    if (error) throw error;
+    await this.countPending();
+  }
+
   /** Invitation links (table "member_invitations", admins only), newest first. */
   async invitations(): Promise<MemberInvitation[]> {
     const client = await this.getClient();
     const { data, error } = await client
       .from('member_invitations')
-      .select('email, created_at, expires_at, used_at')
+      .select('email, created_at, expires_at')
       .order('created_at', { ascending: false })
       .returns<MemberInvitation[]>();
     if (error) throw error;
@@ -323,8 +335,8 @@ export class CloudService {
   }
 
   /**
-   * Creates an invitation link for an address (valid 30 days, usable once); a link created before for the same
-   * address stops working. The code is only stored as a hash, so the link can be shown only now.
+   * Creates an invitation link for an address (valid 30 days, deleted once redeemed); a link created before for the
+   * same address stops working. The code is only stored as a hash, so the link can be shown only now.
    */
   async createInvitation(email: string): Promise<string> {
     const client = await this.getClient();

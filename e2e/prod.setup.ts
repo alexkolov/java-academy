@@ -12,9 +12,15 @@ setup('sign in as the e2e account', async ({ page }) => {
   await isolateCloudProgress(page);
   await page.goto('account');
   const form = page.locator('form').filter({ has: page.getByRole('textbox', { name: 'Email address' }) });
-  await form.getByRole('textbox', { name: 'Email address' }).fill(email);
-  await form.getByLabel('Password').fill(password);
-  await form.getByRole('button', { name: 'Sign in', exact: true }).click();
+  // /account is prerendered: a click before hydration submits the bare HTML form (a reload with empty fields)
+  // instead of signing in, so retry until the sign-in request actually goes out.
+  await expect(async () => {
+    await form.getByRole('textbox', { name: 'Email address' }).fill(email);
+    await form.getByLabel('Password').fill(password);
+    const signIn = page.waitForRequest((r) => r.url().includes('/auth/v1/token'), { timeout: 2000 });
+    await form.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await signIn;
+  }).toPass();
   // Approved accounts continue to the start page with the course navigation.
   await expect(page.getByRole('navigation', { name: 'Course navigation' })).toBeVisible({ timeout: 30_000 });
   await page.context().storageState({ path: PROD_AUTH_FILE });

@@ -3,7 +3,8 @@ import { CloudService, Member, MemberStatus } from '@app/core/cloud.service';
 
 const TEXT = {
   title: 'Members',
-  intro: 'New accounts can only see the course after you approve them. Declined accounts stay locked out.',
+  intro:
+    'New accounts can only see the course after you approve them. Declined accounts stay locked out but are kept; Remove deletes an account for good, e.g. so that someone who forgot their password can sign up again.',
   pending: (n: number) => (n === 1 ? '1 account is waiting for approval.' : `${n} accounts are waiting for approval.`),
   nonePending: 'No account is waiting for approval.',
   loading: 'Loading members …',
@@ -16,6 +17,9 @@ const TEXT = {
   approve: 'Approve',
   reject: 'Decline',
   revoke: 'Revoke access',
+  remove: 'Remove',
+  removeConfirm: (who: string) =>
+    `Remove the account of ${who} for good? Their sign-in, approval and cloud progress are deleted and can't be restored. They can sign up again (with an invitation link for a password account).`,
   actionLabel: (action: string, who: string) => `${action}: ${who}`,
   none: 'No accounts yet.',
   admin: '(Admin)',
@@ -75,6 +79,25 @@ export class AdminMembers {
       this.members.update((list) =>
         list?.map((m) => (m.user_id === member.user_id ? { ...m, status, decided_at: new Date().toISOString() } : m)),
       );
+    } catch (error) {
+      this.actionError.set(this.errorText(error));
+    } finally {
+      this.busy.set(null);
+    }
+  }
+
+  /** Whether the account may be removed here: not the own account and not another admin. */
+  protected removable(member: Member): boolean {
+    return !member.is_admin && member.user_id !== this.cloud.user()?.id;
+  }
+
+  protected async remove(member: Member): Promise<void> {
+    if (!confirm(this.t.removeConfirm(this.who(member)))) return;
+    this.actionError.set('');
+    this.busy.set(member.user_id);
+    try {
+      await this.cloud.deleteMember(member.user_id);
+      this.members.update((list) => list?.filter((m) => m.user_id !== member.user_id));
     } catch (error) {
       this.actionError.set(this.errorText(error));
     } finally {

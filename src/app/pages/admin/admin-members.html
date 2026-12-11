@@ -68,6 +68,17 @@
                       {{ t.revoke }}
                     </button>
                   }
+                  @if (removable(member)) {
+                    <button
+                      type="button"
+                      class="button secondary"
+                      [disabled]="busy() === member.user_id"
+                      [attr.aria-label]="t.actionLabel(t.remove, who(member))"
+                      (click)="remove(member)"
+                    >
+                      {{ t.remove }}
+                    </button>
+                  }
                 </td>
               </tr>
             }
