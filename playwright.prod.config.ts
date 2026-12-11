@@ -27,6 +27,9 @@ export default defineConfig({
     // A trailing slash keeps the repository subfolder (/java-academy/) for the relative paths in the tests.
     baseURL: baseURL.endsWith('/') ? baseURL : `${baseURL}/`,
     trace: 'retain-on-failure',
+    // Once the Angular service worker controls the page, it fetches from Supabase itself and page.route never sees
+    // it – the stubbed cloud progress (e2e/fixtures.ts) would then read and write the e2e account's real progress.
+    serviceWorkers: 'block',
     ...devices['Desktop Chrome'],
     channel: process.env['CI'] ? undefined : 'chrome',
   },
