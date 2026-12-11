@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, output, signal, viewChild } from '@angular/core';
 import { CHECK_MAIN_CLASS, Example, SourceFile } from '@app/content/content.model';
 import { ContentService } from '@app/content/content.service';
 import { BrowserStorage } from '@app/core/browser-storage';
@@ -48,15 +48,17 @@ export class Playground {
   /** Results of every "Check" run; compile errors fail all checks with the first error. */
   readonly checked = output<CheckResult[]>();
 
-  protected readonly state = signal<State>('idle');
-  protected readonly data = signal<Example | null>(null);
-  protected readonly files = signal<SourceFile[]>([]);
-  protected readonly activePath = signal('');
-  protected readonly stdin = signal('');
-  protected readonly showInput = signal(false);
+  // The component is reused when the router switches lessons, so everything tied to the
+  // example resets when the `example` input changes.
+  protected readonly state = linkedSignal<string, State>({ source: this.example, computation: () => 'idle' });
+  protected readonly data = linkedSignal<string, Example | null>({ source: this.example, computation: () => null });
+  protected readonly files = linkedSignal<string, SourceFile[]>({ source: this.example, computation: () => [] });
+  protected readonly activePath = linkedSignal({ source: this.example, computation: () => '' });
+  protected readonly stdin = linkedSignal({ source: this.example, computation: () => '' });
+  protected readonly showInput = linkedSignal({ source: this.example, computation: () => false });
   protected readonly busy = signal<'run' | 'check' | null>(null);
-  protected readonly outcome = signal<Outcome | null>(null);
-  protected readonly error = signal<string | null>(null);
+  protected readonly outcome = linkedSignal<string, Outcome | null>({ source: this.example, computation: () => null });
+  protected readonly error = linkedSignal<string, string | null>({ source: this.example, computation: () => null });
 
   protected readonly runnerEnabled = this.runner.enabled;
   protected readonly activeFile = computed(() => this.files().find((f) => f.path === this.activePath()));
@@ -70,10 +72,12 @@ export class Playground {
   private readonly draftKey = computed(() => `${SITE.storagePrefix}.code.${this.example()}`);
 
   protected async open(): Promise<void> {
+    const id = this.example();
     this.state.set('loading');
     try {
-      const example = await this.content.loadExample(this.example());
-      if (!example) throw new Error(`Unknown example "${this.example()}"`);
+      const example = await this.content.loadExample(id);
+      if (id !== this.example()) return; // navigated to another lesson meanwhile
+      if (!example) throw new Error(`Unknown example "${id}"`);
       this.data.set(example);
       const draft = this.checkable() ? this.storage.read<SourceFile[]>(this.draftKey()) : undefined;
       this.files.set(isDraftOf(draft, example) ? draft : example.files);
@@ -83,7 +87,7 @@ export class Playground {
       this.state.set('ready');
     } catch (error) {
       console.error(error);
-      this.state.set('error');
+      if (id === this.example()) this.state.set('error');
     }
   }
 
@@ -115,16 +119,19 @@ export class Playground {
   }
 
   private async execute(kind: 'run' | 'check', call: () => ReturnType<RunnerService['run']>): Promise<void> {
+    const id = this.example();
     this.busy.set(kind);
     this.error.set(null);
     try {
       const result = await call();
+      if (id !== this.example()) return; // result belongs to the previous lesson
       const outcome: Outcome = { kind, diagnostics: result.compile.diagnostics, compiled: result.compile.ok, run: result.run };
       if (kind === 'check') this.reportChecks(result.compile.ok, result.compile.diagnostics, result.run, outcome);
       this.outcome.set(outcome);
     } catch (e) {
-      this.error.set(e instanceof RunnerError ? e.message : this.text.runnerFailed);
       console.error(e);
+      if (id !== this.example()) return;
+      this.error.set(e instanceof RunnerError ? e.message : this.text.runnerFailed);
     } finally {
       this.busy.set(null);
     }

@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { Exercise as ExerciseDef, SolutionFile } from '@app/content/content.model';
 import { ContentService } from '@app/content/content.service';
 import { ProgressService } from '@app/core/progress.service';
@@ -40,8 +40,8 @@ export class Exercise {
     () => this.hasResults() && this.passedCount() === this.exercise().checks.length,
   );
 
-  protected readonly solution = signal<SolutionFile[] | null>(null);
-  protected readonly showSolution = signal(false);
+  protected readonly solution = linkedSignal<ExerciseDef, SolutionFile[] | null>({ source: this.exercise, computation: () => null });
+  protected readonly showSolution = linkedSignal({ source: this.exercise, computation: () => false });
 
   protected stateOf(checkId: string): CheckState {
     const result = this.results()[checkId];
@@ -62,7 +62,9 @@ export class Exercise {
 
   protected async toggleSolution(): Promise<void> {
     if (!this.solution()) {
-      const example = await this.content.loadExample(this.exercise().example);
+      const exercise = this.exercise();
+      const example = await this.content.loadExample(exercise.example);
+      if (exercise !== this.exercise()) return;
       this.solution.set(example?.solution ?? []);
     }
     this.showSolution.update((v) => !v);
